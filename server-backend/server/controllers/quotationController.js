@@ -66,31 +66,32 @@ async function createQuotation(req, res) {
       grandTotal,
     });
 
-    // The quotation is saved first. Email failures are reported separately
-    // so they don't hide a successfully stored request from the customer.
-    // Return the successful quotation response immediately.
-// Email delivery should not block quotation submission.
-res.status(201).json({
-  quotation,
-  customerEmailSent: false,
-});
+    // Wait for emails before responding so serverless runtimes (e.g. Vercel)
+    // do not freeze the function before both customer and admin emails send.
+    let customerEmailSent = false;
+    let adminEmailSent = false;
+    try {
+      const emailStatus = await sendQuotationEmails({
+        quotation,
+        customerName: quotation.customerName,
+        customerEmail: quotation.customerEmail,
+        planName: quotation.planName,
+      });
+      customerEmailSent = emailStatus.customerEmailSent;
+      adminEmailSent = emailStatus.adminEmailSent;
+      console.log("Quotation email process completed:", emailStatus);
+    } catch (emailError) {
+      console.error(
+        "Quotation saved but email delivery failed:",
+        emailError
+      );
+    }
 
-// Send emails in the background.
-sendQuotationEmails({
-  quotation,
-  customerName: quotation.customerName,
-  customerEmail: quotation.customerEmail,
-  planName: quotation.planName,
-})
-  .then((emailStatus) => {
-    console.log("Quotation email process completed:", emailStatus);
-  })
-  .catch((emailError) => {
-    console.error(
-      "Quotation saved but email delivery failed:",
-      emailError
-    );
-  });
+    res.status(201).json({
+      quotation,
+      customerEmailSent,
+      adminEmailSent,
+    });
   } catch (err) {
     res
       .status(500)
@@ -156,52 +157,51 @@ async function sendQuotationEmails({
     });
   }
 
-  let customerEmailSent = false;
-  if (customerEmail) {
-    customerEmailSent = await sendEmail({
-      to: customerEmail,
-      subject: "We received your quote request | Discover Websoft",
-      html: customerQuotationEmail({
-        displayName,
-        displayPlan,
-        serviceName: quotation.serviceSlug.replace(/-/g, " "),
-        quotationType: quotation.quotationType,
-        details: quotation.details,
-        subtotal: quotation.subtotal,
-        cgst: quotation.cgst,
-        sgst: quotation.sgst,
-        igst: quotation.igst,
-        grandTotal: quotation.grandTotal,
-        planPrice: quotation.planPrice,
-        adminNote,
-      }),
-      attachments,
-    });
-  }
-
   const adminEmail = process.env.ADMIN_EMAIL || process.env.EMAIL_USER;
-  let adminEmailSent = false;
-  if (notifyAdmin && adminEmail) {
-    adminEmailSent = await sendEmail({
-      to: adminEmail,
-      subject: `New quote request: ${displayPlan}`,
-      html: adminQuotationEmail({
-        customerName,
-        customerPhone: quotation.customerPhone,
-        customerEmail,
-        serviceSlug: quotation.serviceSlug,
-        displayPlan,
-        quotationType: quotation.quotationType,
-        planPrice: quotation.planPrice,
-        cgst: quotation.cgst,
-        sgst: quotation.sgst,
-        igst: quotation.igst,
-        grandTotal: quotation.grandTotal,
-        quotationId: quotation._id,
-      }),
-      attachments,
-    });
-  }
+  const [customerEmailSent, adminEmailSent] = await Promise.all([
+    customerEmail
+      ? sendEmail({
+          to: customerEmail,
+          subject: "We received your quote request | Discover Websoft",
+          html: customerQuotationEmail({
+            displayName,
+            displayPlan,
+            serviceName: quotation.serviceSlug.replace(/-/g, " "),
+            quotationType: quotation.quotationType,
+            details: quotation.details,
+            subtotal: quotation.subtotal,
+            cgst: quotation.cgst,
+            sgst: quotation.sgst,
+            igst: quotation.igst,
+            grandTotal: quotation.grandTotal,
+            planPrice: quotation.planPrice,
+            adminNote,
+          }),
+          attachments,
+        })
+      : Promise.resolve(false),
+    notifyAdmin && adminEmail
+      ? sendEmail({
+          to: adminEmail,
+          subject: `New quote request: ${displayPlan}`,
+          html: adminQuotationEmail({
+            customerName,
+            customerPhone: quotation.customerPhone,
+            customerEmail,
+            serviceSlug: quotation.serviceSlug,
+            displayPlan,
+            quotationType: quotation.quotationType,
+            planPrice: quotation.planPrice,
+            cgst: quotation.cgst,
+            sgst: quotation.sgst,
+            igst: quotation.igst,
+            grandTotal: quotation.grandTotal,
+            quotationId: quotation._id,
+          }),
+          attachments,
+        })
+      : Promise.resolve(false),
+  ]);
   return { customerEmailSent, adminEmailSent };
 }
 
