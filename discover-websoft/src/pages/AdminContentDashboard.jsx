@@ -148,6 +148,9 @@ export default function AdminContentDashboard() {
   const [serviceEdits, setServiceEdits] = useState({});
   const [customServices, setCustomServices] = useState([]);
   const [expandedService, setExpandedService] = useState(services[0]?.slug || "");
+  const [shopSubTab, setShopSubTab] = useState("overview");
+  const [selectedPlanKey, setSelectedPlanKey] = useState("");
+  const [selectedSubKey, setSelectedSubKey] = useState("");
   const [pricingSearch, setPricingSearch] = useState("");
   const [form, setForm] = useState(null);
   const [editingId, setEditingId] = useState("");
@@ -357,23 +360,23 @@ export default function AdminContentDashboard() {
   }
 
   return (
-    <main className="min-h-screen bg-[#F3F6FA] px-4 py-5 text-[#172033] sm:px-7 sm:py-8 lg:px-10">
+    <main className="min-h-screen bg-[#FDF6E8] px-4 py-5 text-[#202020] sm:px-7 sm:py-8 lg:px-10">
       <div className="mx-auto max-w-[1320px]">
-        <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#E0E6EF] bg-white p-4 shadow-sm sm:p-5">
+        <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#E7CF99] bg-white p-4 shadow-sm sm:p-5">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[.14em] text-[#F27A33]">Discover Websoft Admin</p>
+            <p className="text-xs font-bold uppercase tracking-[.14em] text-[#A66A0A]">Discover Websoft Admin</p>
             <h1 className="mt-1 text-2xl font-extrabold sm:text-3xl">Website Content</h1>
-            <p className="mt-1 text-sm text-slate-500">Manage blog posts and Shop service prices.</p>
+            <p className="mt-1 text-sm text-black">Manage blog posts and Shop service prices.</p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Link to="/admin/dashboard" className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold hover:bg-slate-50">Quote requests</Link>
-            <button type="button" onClick={logout} className="inline-flex items-center gap-2 rounded-lg bg-[#101B31] px-4 py-2 text-sm font-semibold text-white"><HiOutlineLogout />Sign out</button>
+            <Link to="/admin/dashboard" className="rounded-lg border border-[#E7CF99] px-4 py-2 text-sm font-semibold hover:bg-[#FDF6E8]">Quote requests</Link>
+            <button type="button" onClick={logout} className="inline-flex items-center gap-2 rounded-lg bg-[#202020] px-4 py-2 text-sm font-semibold text-[#F5C15C] hover:bg-black"><HiOutlineLogout />Sign out</button>
           </div>
         </header>
 
-        <nav className="mt-5 flex gap-2 overflow-x-auto rounded-xl border border-[#E0E6EF] bg-white p-2">
-          <button type="button" onClick={() => setSearchParams({ tab: "blog" })} className={`inline-flex shrink-0 items-center gap-2 rounded-lg px-4 py-3 text-sm font-bold ${tab === "blog" ? "bg-[#FFF0E7] text-[#E85B22]" : "text-slate-600 hover:bg-slate-50"}`}><HiOutlineDocumentText />Blog posts <span className="rounded-full bg-white px-2 py-0.5 text-xs">{publishedCount} live</span></button>
-          <button type="button" onClick={() => setSearchParams({ tab: "pricing" })} className={`inline-flex shrink-0 items-center gap-2 rounded-lg px-4 py-3 text-sm font-bold ${tab === "pricing" ? "bg-[#FFF0E7] text-[#E85B22]" : "text-slate-600 hover:bg-slate-50"}`}><HiOutlineCurrencyDollar />Shop &amp; services</button>
+        <nav className="mt-5 flex gap-2 overflow-x-auto rounded-xl border border-[#E7CF99] bg-white p-2">
+          <button type="button" onClick={() => setSearchParams({ tab: "blog" })} className={`inline-flex shrink-0 items-center gap-2 rounded-lg px-4 py-3 text-sm font-bold ${tab === "blog" ? "bg-[#FFE9B9] text-[#202020]" : "text-black hover:bg-[#FDF6E8]"}`}><HiOutlineDocumentText />Blog posts <span className="rounded-full bg-white px-2 py-0.5 text-xs">{publishedCount} live</span></button>
+          <button type="button" onClick={() => setSearchParams({ tab: "pricing" })} className={`inline-flex shrink-0 items-center gap-2 rounded-lg px-4 py-3 text-sm font-bold ${tab === "pricing" ? "bg-[#FFE9B9] text-[#202020]" : "text-black hover:bg-[#FDF6E8]"}`}><HiOutlineCurrencyDollar />Shop &amp; services</button>
         </nav>
 
         {notice && <p className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">{notice}</p>}
@@ -448,12 +451,12 @@ export default function AdminContentDashboard() {
             </div>
           </section>
         ) : (
-          <form onSubmit={savePrices} className="mt-5 grid gap-5 lg:grid-cols-[270px_minmax(0,1fr)]">
-            {/* LEFT SIDEBAR: Quick service switcher */}
-            <aside className="flex flex-col rounded-2xl bg-[#101B31] p-4 text-white shadow-sm lg:sticky lg:top-5 lg:max-h-[calc(100vh-3rem)]">
+          <form onSubmit={savePrices} className="mt-5 grid gap-5 lg:grid-cols-[260px_minmax(0,1fr)]">
+            {/* LEFT SIDEBAR: Brand-matched dark charcoal + gold */}
+            <aside className="flex flex-col rounded-2xl bg-[#202020] p-4 text-white shadow-sm lg:sticky lg:top-5 lg:max-h-[calc(100vh-3rem)]">
               <div className="mb-3 flex items-center justify-between">
                 <span className="text-xs font-bold uppercase tracking-wider text-[#F5C15C]">All Services</span>
-                <button type="button" onClick={addCustomService} className="inline-flex items-center gap-1 rounded-lg bg-[#FF5722] px-2.5 py-1.5 text-xs font-bold text-white hover:bg-[#e94a18]">
+                <button type="button" onClick={addCustomService} className="inline-flex items-center gap-1 rounded-lg bg-[#F5A623] px-2.5 py-1.5 text-xs font-bold text-[#202020] hover:bg-[#F7C66F]">
                   <HiOutlinePlus />New
                 </button>
               </div>
@@ -461,7 +464,7 @@ export default function AdminContentDashboard() {
                 value={pricingSearch}
                 onChange={(event) => setPricingSearch(event.target.value)}
                 placeholder="Search services..."
-                className="mb-3 h-9 w-full rounded-lg border border-white/15 bg-white/10 px-3 text-xs text-white placeholder:text-white/60 outline-none focus:border-[#FF5722]"
+                className="mb-3 h-9 w-full rounded-lg border border-white/15 bg-white/10 px-3 text-xs text-white placeholder:text-white/60 outline-none focus:border-[#F5A623]"
               />
               <div className="flex-1 space-y-1 overflow-y-auto pr-1">
                 {services
@@ -476,14 +479,18 @@ export default function AdminContentDashboard() {
                       <button
                         key={service.slug}
                         type="button"
-                        onClick={() => setExpandedService(service.slug)}
+                        onClick={() => {
+                          setExpandedService(service.slug);
+                          setSelectedPlanKey("");
+                          setSelectedSubKey("");
+                        }}
                         className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-xs font-semibold transition ${
-                          active ? "bg-[#FF5722] text-white" : "text-white/80 hover:bg-white/10"
+                          active ? "bg-[#F5A623] text-[#202020] font-bold" : "text-white/85 hover:bg-white/10"
                         }`}
                       >
                         <span className="truncate">{t}</span>
                         {serviceEdits[service.slug]?.hidden && (
-                          <span className="ml-2 rounded bg-black/30 px-1.5 py-0.5 text-[10px]">Hidden</span>
+                          <span className="ml-2 rounded bg-black/30 px-1.5 py-0.5 text-[10px] text-white">Hidden</span>
                         )}
                       </button>
                     );
@@ -496,9 +503,13 @@ export default function AdminContentDashboard() {
                       <button
                         key={cs.slug}
                         type="button"
-                        onClick={() => setExpandedService(cs.slug)}
+                        onClick={() => {
+                          setExpandedService(cs.slug);
+                          setSelectedPlanKey("");
+                          setSelectedSubKey("");
+                        }}
                         className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-xs font-semibold transition ${
-                          active ? "bg-[#FF5722] text-white" : "text-white/80 hover:bg-white/10"
+                          active ? "bg-[#F5A623] text-[#202020] font-bold" : "text-white/85 hover:bg-white/10"
                         }`}
                       >
                         <span className="truncate">{cs.title || "New Service"}</span>
@@ -509,18 +520,8 @@ export default function AdminContentDashboard() {
               </div>
             </aside>
 
-            {/* RIGHT PANEL: Active service editor */}
-            <div className="min-w-0 rounded-2xl border border-[#E0E6EF] bg-white p-4 shadow-sm sm:p-6">
-              <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
-                <div>
-                  <h2 className="text-xl font-extrabold">Shop services, plans &amp; prices</h2>
-                  <p className="mt-1 text-xs text-slate-500">Select any service from the left sidebar to edit its prices, plans, deliverables, and images.</p>
-                </div>
-                <button disabled={saving} className="rounded-lg bg-[#FF5722] px-5 py-2.5 text-sm font-bold text-white disabled:opacity-60">
-                  {saving ? "Saving…" : "Save and publish all shop changes"}
-                </button>
-              </div>
-
+            {/* RIGHT PANEL: Clean tabbed editor for active service */}
+            <div className="min-w-0 rounded-2xl border border-[#E7CF99] bg-white p-5 shadow-sm sm:p-6">
               {(() => {
                 const activeSlug = expandedService || services[0]?.slug;
                 const service = services.find((s) => s.slug === activeSlug);
@@ -530,208 +531,283 @@ export default function AdminContentDashboard() {
                   const entries = pricingEntriesForService(service);
                   const basePlans = service.plans || [];
                   const addedPlans = edit.addedPlans || [];
+                  const subServices = service.subServices || [];
+
+                  const activePlanKey =
+                    selectedPlanKey && basePlans.some((p) => planPriceKey(service, p) === selectedPlanKey)
+                      ? selectedPlanKey
+                      : basePlans[0]
+                      ? planPriceKey(service, basePlans[0])
+                      : "";
+                  const activePlan = basePlans.find((p) => planPriceKey(service, p) === activePlanKey);
+
+                  const activeSubKey =
+                    selectedSubKey && subServices.some((sub) => subServicePriceKey(service, sub) === selectedSubKey)
+                      ? selectedSubKey
+                      : subServices[0]
+                      ? subServicePriceKey(service, subServices[0])
+                      : "";
+                  const activeSub = subServices.find((sub) => subServicePriceKey(service, sub) === activeSubKey);
 
                   return (
                     <div className="space-y-5">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h3 className="text-lg font-extrabold">{serviceTitle}</h3>
-                        {edit.hidden && <span className="rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-bold text-slate-600">Hidden on Shop</span>}
-                      </div>
-
-                      {/* Quick price grid */}
-                      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                        {entries.map((entry) => (
-                          <label key={entry.key} className="rounded-lg bg-slate-50 p-3">
-                            <span className="block text-sm font-bold">{entry.label}</span>
-                            <span className="mt-1 block text-xs text-slate-500">{entry.kind}{entry.priceUnit ? ` · ${entry.priceUnit}` : ""}</span>
-                            <span className="mt-2 flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3">
-                              <span className="text-slate-500">₹</span>
-                              <input
-                                type="number"
-                                min="0"
-                                step="1"
-                                required
-                                value={prices[entry.key] ?? entry.price}
-                                onChange={(event) => setPrices((current) => ({ ...current, [entry.key]: event.target.value === "" ? "" : Number(event.target.value) }))}
-                                className="h-10 min-w-0 flex-1 bg-transparent text-sm font-semibold outline-none"
-                              />
-                            </span>
-                          </label>
-                        ))}
-                      </div>
-
-                      {/* Service details */}
-                      <div className="space-y-4 border-t border-slate-200 pt-4">
-                        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                          <label className="block text-xs font-bold text-slate-600">Service title<input value={edit.title ?? service.title} onChange={(e) => updateServiceField(service.slug, "title", e.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900" /></label>
-                          <label className="block text-xs font-bold text-slate-600">Category<input value={edit.category ?? service.category} onChange={(e) => updateServiceField(service.slug, "category", e.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900" /></label>
-                          <label className="block text-xs font-bold text-slate-600">Price unit<input value={edit.priceUnit ?? (service.priceUnit || "")} onChange={(e) => updateServiceField(service.slug, "priceUnit", e.target.value)} placeholder="e.g. /month" className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900" /></label>
-                          <label className="block text-xs font-bold text-slate-600 sm:col-span-2">Short description<input value={edit.description ?? (service.description || "")} onChange={(e) => updateServiceField(service.slug, "description", e.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900" /></label>
-                          <label className="flex items-center gap-2 self-end pb-2 text-xs font-bold text-slate-700"><input type="checkbox" checked={Boolean(edit.hidden)} onChange={(e) => updateServiceField(service.slug, "hidden", e.target.checked)} className="h-4 w-4 accent-[#FF5722]" />Hide service from Shop</label>
-                          <label className="block text-xs font-bold text-slate-600 sm:col-span-2">Custom image URL (optional)<input value={edit.image || ""} onChange={(e) => updateServiceField(service.slug, "image", e.target.value)} placeholder="Leave blank to use default image" className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900" /></label>
-                          <label className="block text-xs font-bold text-slate-600">Or upload image<input type="file" accept="image/*" onChange={(e) => readImageFile(e.target.files?.[0], (img) => updateServiceField(service.slug, "image", img), setError)} className="mt-1 block w-full text-xs text-slate-700 file:mr-2 file:rounded-lg file:border-0 file:bg-[#FFF0E7] file:px-2.5 file:py-1.5 file:font-bold file:text-[#E85B22]" /></label>
-                        </div>
-
-                        {/* Existing plans editor */}
-                        {basePlans.length > 0 && (
-                          <div className="space-y-3">
-                            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">Plans &amp; Single Product Page Content</h4>
-                            <div className="grid gap-4 md:grid-cols-2">
-                              {basePlans.map((plan) => {
-                                const pKey = planPriceKey(service, plan);
-                                const pEdit = edit.plans?.[pKey] || {};
-                                const qValues = plan.quotation?.values || {};
-                                const qEditValues = pEdit.quotationValues || {};
-                                return (
-                                  <div key={pKey} className="space-y-2.5 rounded-lg border border-slate-200 bg-slate-50 p-3.5">
-                                    <div className="flex items-center justify-between gap-2">
-                                      <input value={pEdit.name ?? plan.name} onChange={(e) => updatePlanField(service.slug, pKey, "name", e.target.value)} placeholder="Plan name" className="flex-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-sm font-bold" />
-                                      <input value={pEdit.tag ?? (plan.tag || "")} onChange={(e) => updatePlanField(service.slug, pKey, "tag", e.target.value)} placeholder="Badge (e.g. STANDARD)" className="w-28 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-semibold uppercase" />
-                                      <label className="flex items-center gap-1 text-xs font-semibold text-slate-600"><input type="checkbox" checked={Boolean(pEdit.hidden)} onChange={(e) => updatePlanField(service.slug, pKey, "hidden", e.target.checked)} className="h-3.5 w-3.5 accent-[#FF5722]" />Hide</label>
-                                    </div>
-                                    <textarea rows="2" value={pEdit.description ?? (plan.description || "")} onChange={(e) => updatePlanField(service.slug, pKey, "description", e.target.value)} placeholder="Plan description" className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs" />
-                                    <div className="grid grid-cols-2 gap-2">
-                                      <input value={pEdit.image || ""} onChange={(e) => updatePlanField(service.slug, pKey, "image", e.target.value)} placeholder="Plan image URL (optional)" className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs" />
-                                      <input type="file" accept="image/*" onChange={(e) => readImageFile(e.target.files?.[0], (img) => updatePlanField(service.slug, pKey, "image", img), setError)} className="block w-full text-xs text-slate-700 file:mr-2 file:rounded file:border-0 file:bg-[#FFF0E7] file:px-2 file:py-1 file:font-bold file:text-[#E85B22]" />
-                                    </div>
-                                    <div>
-                                      <span className="block text-[11px] font-bold text-slate-600">Deliverables (one per line)</span>
-                                      <textarea rows="3" value={featuresToText(pEdit.deliverables ?? plan.deliverables ?? plan.features)} onChange={(e) => updatePlanField(service.slug, pKey, "deliverables", e.target.value.split("\n").filter((l) => l.trim()))} placeholder="Deliverables (one per line)" className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs" />
-                                    </div>
-                                    <div>
-                                      <span className="block text-[11px] font-bold text-slate-600">Read More points (one per line)</span>
-                                      <textarea rows="2" value={featuresToText(pEdit.readMore ?? plan.readMore)} onChange={(e) => updatePlanField(service.slug, pKey, "readMore", e.target.value.split("\n").filter((l) => l.trim()))} placeholder="Read More points (one per line)" className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs" />
-                                    </div>
-                                    {Object.keys(qValues).length > 0 && (
-                                      <div className="rounded-lg border border-slate-200 bg-white p-2.5">
-                                        <span className="block text-[11px] font-bold text-slate-600">Customised Quotation Calculator Prices (₹)</span>
-                                        <div className="mt-1.5 grid grid-cols-2 gap-2">
-                                          {Object.entries(qValues).map(([qKey, qVal]) => typeof qVal === "number" ? (
-                                            <label key={qKey} className="text-[11px] text-slate-600">
-                                              <span className="capitalize">{qKey}</span>
-                                              <input
-                                                type="number"
-                                                min="0"
-                                                value={qEditValues[qKey] ?? qVal}
-                                                onChange={(e) => updatePlanField(service.slug, pKey, "quotationValues", { ...qEditValues, [qKey]: e.target.value === "" ? "" : Number(e.target.value) })}
-                                                className="mt-0.5 w-full rounded border border-slate-200 px-2 py-1 text-xs font-semibold"
-                                              />
-                                            </label>
-                                          ) : null)}
-                                          {plan.quotation?.extraPagePrice !== undefined && (
-                                            <label className="text-[11px] text-slate-600">
-                                              <span>Extra Page Price</span>
-                                              <input
-                                                type="number"
-                                                min="0"
-                                                value={pEdit.extraPagePrice ?? plan.quotation.extraPagePrice}
-                                                onChange={(e) => updatePlanField(service.slug, pKey, "extraPagePrice", e.target.value === "" ? "" : Number(e.target.value))}
-                                                className="mt-0.5 w-full rounded border border-slate-200 px-2 py-1 text-xs font-semibold"
-                                              />
-                                            </label>
-                                          )}
-                                        </div>
-                                      </div>
-                                    )}
-                                  </div>
-                                );
-                              })}
-                            </div>
+                      {/* Header + Publish */}
+                      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E7CF99] pb-4">
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <h2 className="text-xl font-extrabold text-[#202020]">{serviceTitle}</h2>
+                            {edit.hidden && <span className="rounded-full bg-[#FFE9B9] px-2.5 py-0.5 text-xs font-bold text-[#202020]">Hidden</span>}
                           </div>
-                        )}
+                          <p className="mt-0.5 text-xs text-black">{service.category}</p>
+                        </div>
+                        <button disabled={saving} className="rounded-xl bg-[#202020] px-5 py-2.5 text-sm font-bold text-[#F5C15C] hover:bg-black disabled:opacity-60">
+                          {saving ? "Saving…" : "Save & Publish"}
+                        </button>
+                      </div>
 
-                        {/* Sub-services & their plans (e.g. Graphic Designing) */}
-                        {Array.isArray(service.subServices) && service.subServices.length > 0 && (
-                          <div className="space-y-4">
-                            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">Sub-Services &amp; Plans</h4>
-                            {service.subServices.map((subService) => {
-                              const subKey = subServicePriceKey(service, subService);
-                              const subEdit = edit.subServices?.[subKey] || {};
+                      {/* Clean sub-tabs */}
+                      <div className="flex flex-wrap gap-2 border-b border-[#E7CF99] pb-3">
+                        <button
+                          type="button"
+                          onClick={() => setShopSubTab("overview")}
+                          className={`rounded-xl px-4 py-2 text-xs font-bold transition ${
+                            shopSubTab === "overview"
+                              ? "bg-[#FFE9B9] text-[#202020]"
+                              : "bg-[#FDF6E8] text-black hover:bg-[#FFE9B9]/60"
+                          }`}
+                        >
+                          Overview &amp; Prices
+                        </button>
+                        {(basePlans.length > 0 || addedPlans.length > 0) && (
+                          <button
+                            type="button"
+                            onClick={() => setShopSubTab("plans")}
+                            className={`rounded-xl px-4 py-2 text-xs font-bold transition ${
+                              shopSubTab === "plans"
+                                ? "bg-[#FFE9B9] text-[#202020]"
+                                : "bg-[#FDF6E8] text-black hover:bg-[#FFE9B9]/60"
+                            }`}
+                          >
+                            Plans &amp; Single Product Page ({basePlans.length + addedPlans.length})
+                          </button>
+                        )}
+                        {subServices.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => setShopSubTab("subservices")}
+                            className={`rounded-xl px-4 py-2 text-xs font-bold transition ${
+                              shopSubTab === "subservices"
+                                ? "bg-[#FFE9B9] text-[#202020]"
+                                : "bg-[#FDF6E8] text-black hover:bg-[#FFE9B9]/60"
+                            }`}
+                          >
+                            Sub-Services ({subServices.length})
+                          </button>
+                        )}
+                      </div>
+
+                      {/* SUB-TAB 1: Overview & Prices */}
+                      {shopSubTab === "overview" && (
+                        <div className="space-y-6">
+                          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                            {entries.map((entry) => (
+                              <label key={entry.key} className="rounded-xl border border-[#E7CF99] bg-[#FDF6E8] p-3">
+                                <span className="block text-xs font-bold text-[#202020]">{entry.label}</span>
+                                <span className="mt-0.5 block text-[11px] text-black">{entry.kind}{entry.priceUnit ? ` · ${entry.priceUnit}` : ""}</span>
+                                <span className="mt-2 flex items-center gap-2 rounded-lg border border-[#E7CF99] bg-white px-3">
+                                  <span className="text-xs font-bold text-[#202020]">₹</span>
+                                  <input
+                                    type="number"
+                                    min="0"
+                                    step="1"
+                                    required
+                                    value={prices[entry.key] ?? entry.price}
+                                    onChange={(event) => setPrices((current) => ({ ...current, [entry.key]: event.target.value === "" ? "" : Number(event.target.value) }))}
+                                    className="h-9 min-w-0 flex-1 bg-transparent text-sm font-bold text-[#202020] outline-none"
+                                  />
+                                </span>
+                              </label>
+                            ))}
+                          </div>
+
+                          <div className="grid gap-4 rounded-xl border border-[#E7CF99] bg-[#FFFDF9] p-4 sm:grid-cols-2 lg:grid-cols-3">
+                            <label className="block text-xs font-bold text-[#202020]">Service title<input value={edit.title ?? service.title} onChange={(e) => updateServiceField(service.slug, "title", e.target.value)} className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-sm" /></label>
+                            <label className="block text-xs font-bold text-[#202020]">Category<input value={edit.category ?? service.category} onChange={(e) => updateServiceField(service.slug, "category", e.target.value)} className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-sm" /></label>
+                            <label className="block text-xs font-bold text-[#202020]">Price unit<input value={edit.priceUnit ?? (service.priceUnit || "")} onChange={(e) => updateServiceField(service.slug, "priceUnit", e.target.value)} placeholder="e.g. /month" className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-sm" /></label>
+                            <label className="block text-xs font-bold text-[#202020] sm:col-span-2">Short description<input value={edit.description ?? (service.description || "")} onChange={(e) => updateServiceField(service.slug, "description", e.target.value)} className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-sm" /></label>
+                            <label className="flex items-center gap-2 self-end pb-2 text-xs font-bold text-[#202020]"><input type="checkbox" checked={Boolean(edit.hidden)} onChange={(e) => updateServiceField(service.slug, "hidden", e.target.checked)} className="h-4 w-4 accent-[#F5A623]" />Hide service from Shop</label>
+                            <label className="block text-xs font-bold text-[#202020] sm:col-span-2">Custom image URL (optional)<input value={edit.image || ""} onChange={(e) => updateServiceField(service.slug, "image", e.target.value)} placeholder="Leave blank for default" className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-sm" /></label>
+                            <label className="block text-xs font-bold text-[#202020]">Or upload image<input type="file" accept="image/*" onChange={(e) => readImageFile(e.target.files?.[0], (img) => updateServiceField(service.slug, "image", img), setError)} className="mt-1 block w-full text-xs file:mr-2 file:rounded-lg file:border-0 file:bg-[#FFE9B9] file:px-3 file:py-1.5 file:font-bold file:text-[#202020]" /></label>
+                          </div>
+                        </div>
+                      )}
+
+                      {/* SUB-TAB 2: Plans & Single Product Page (one plan at a time) */}
+                      {shopSubTab === "plans" && (
+                        <div className="space-y-5">
+                          <div className="flex flex-wrap items-center gap-2">
+                            {basePlans.map((plan) => {
+                              const pKey = planPriceKey(service, plan);
+                              const pEdit = edit.plans?.[pKey] || {};
+                              const isSel = pKey === activePlanKey;
                               return (
-                                <div key={subKey} className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-                                  <div className="grid gap-2 sm:grid-cols-2">
-                                    <input
-                                      value={subEdit.title ?? subService.title}
-                                      onChange={(e) => setServiceEdits((prev) => ({
-                                        ...prev,
-                                        [service.slug]: {
-                                          ...(prev[service.slug] || {}),
-                                          subServices: {
-                                            ...(prev[service.slug]?.subServices || {}),
-                                            [subKey]: { ...subEdit, title: e.target.value },
-                                          },
-                                        },
-                                      }))}
-                                      placeholder="Sub-service title"
-                                      className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-sm font-bold"
-                                    />
-                                    <input
-                                      value={subEdit.description ?? (subService.description || "")}
-                                      onChange={(e) => setServiceEdits((prev) => ({
-                                        ...prev,
-                                        [service.slug]: {
-                                          ...(prev[service.slug] || {}),
-                                          subServices: {
-                                            ...(prev[service.slug]?.subServices || {}),
-                                            [subKey]: { ...subEdit, description: e.target.value },
-                                          },
-                                        },
-                                      }))}
-                                      placeholder="Sub-service description"
-                                      className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs"
-                                    />
+                                <button
+                                  key={pKey}
+                                  type="button"
+                                  onClick={() => setSelectedPlanKey(pKey)}
+                                  className={`rounded-xl border px-3.5 py-2 text-xs font-bold transition ${
+                                    isSel
+                                      ? "border-[#202020] bg-[#202020] text-[#F5C15C]"
+                                      : "border-[#E7CF99] bg-[#FDF6E8] text-[#202020] hover:bg-[#FFE9B9]"
+                                  }`}
+                                >
+                                  {pEdit.name ?? plan.name}
+                                </button>
+                              );
+                            })}
+                            <button type="button" onClick={() => addPlanToService(service.slug)} className="inline-flex items-center gap-1 rounded-xl border border-dashed border-[#A66A0A] px-3.5 py-2 text-xs font-bold text-[#A66A0A] hover:bg-[#FDF6E8]">
+                              <HiOutlinePlus />Add Plan
+                            </button>
+                          </div>
+
+                          {activePlan && (() => {
+                            const pKey = planPriceKey(service, activePlan);
+                            const pEdit = edit.plans?.[pKey] || {};
+                            const qValues = activePlan.quotation?.values || {};
+                            const qEditValues = pEdit.quotationValues || {};
+                            return (
+                              <div className="grid gap-5 rounded-xl border border-[#E7CF99] bg-[#FDF6E8]/60 p-5 md:grid-cols-2">
+                                <div className="space-y-3">
+                                  <div className="grid grid-cols-[1fr_auto] gap-3">
+                                    <label className="block text-xs font-bold text-[#202020]">Plan Name<input value={pEdit.name ?? activePlan.name} onChange={(e) => updatePlanField(service.slug, pKey, "name", e.target.value)} className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-sm font-semibold" /></label>
+                                    <label className="block text-xs font-bold text-[#202020]">Badge<input value={pEdit.tag ?? (activePlan.tag || "")} onChange={(e) => updatePlanField(service.slug, pKey, "tag", e.target.value)} placeholder="STANDARD" className="mt-1 w-28 rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-xs font-bold uppercase" /></label>
                                   </div>
-                                  <div className="grid gap-3 md:grid-cols-2">
-                                    {(subService.plans || []).map((plan) => {
-                                      const pKey = planPriceKey(service, plan, subService);
-                                      const pEdit = edit.plans?.[pKey] || {};
-                                      return (
-                                        <div key={pKey} className="space-y-2 rounded-lg border border-slate-200 bg-white p-3">
-                                          <div className="flex items-center justify-between gap-2">
-                                            <input value={pEdit.name ?? plan.name} onChange={(e) => updatePlanField(service.slug, pKey, "name", e.target.value)} placeholder="Plan name" className="flex-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-bold" />
-                                            <input value={pEdit.tag ?? (plan.tag || "")} onChange={(e) => updatePlanField(service.slug, pKey, "tag", e.target.value)} placeholder="Badge" className="w-24 rounded-lg border border-slate-200 px-2 py-1 text-[11px] font-semibold uppercase" />
-                                            <label className="flex items-center gap-1 text-[11px] font-semibold"><input type="checkbox" checked={Boolean(pEdit.hidden)} onChange={(e) => updatePlanField(service.slug, pKey, "hidden", e.target.checked)} className="h-3.5 w-3.5 accent-[#FF5722]" />Hide</label>
-                                          </div>
-                                          <textarea rows="2" value={pEdit.description ?? (plan.description || "")} onChange={(e) => updatePlanField(service.slug, pKey, "description", e.target.value)} placeholder="Plan description" className="w-full rounded-lg border border-slate-200 px-2.5 py-1 text-xs" />
-                                          <div className="grid grid-cols-2 gap-2">
-                                            <input value={pEdit.image || ""} onChange={(e) => updatePlanField(service.slug, pKey, "image", e.target.value)} placeholder="Image URL" className="rounded-lg border border-slate-200 px-2 py-1 text-xs" />
-                                            <input type="file" accept="image/*" onChange={(e) => readImageFile(e.target.files?.[0], (img) => updatePlanField(service.slug, pKey, "image", img), setError)} className="block w-full text-[11px] file:mr-2 file:rounded file:border-0 file:bg-[#FFF0E7] file:px-2 file:py-1 file:font-bold file:text-[#E85B22]" />
-                                          </div>
-                                          <textarea rows="2" value={featuresToText(pEdit.deliverables ?? plan.deliverables ?? plan.features)} onChange={(e) => updatePlanField(service.slug, pKey, "deliverables", e.target.value.split("\n").filter((l) => l.trim()))} placeholder="Deliverables (one per line)" className="w-full rounded-lg border border-slate-200 px-2.5 py-1 text-xs" />
-                                        </div>
-                                      );
-                                    })}
+                                  <label className="block text-xs font-bold text-[#202020]">Description<textarea rows="3" value={pEdit.description ?? (activePlan.description || "")} onChange={(e) => updatePlanField(service.slug, pKey, "description", e.target.value)} className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-xs" /></label>
+                                  <div className="grid grid-cols-2 gap-2">
+                                    <label className="block text-xs font-bold text-[#202020]">Image URL<input value={pEdit.image || ""} onChange={(e) => updatePlanField(service.slug, pKey, "image", e.target.value)} placeholder="Optional" className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-xs" /></label>
+                                    <label className="block text-xs font-bold text-[#202020]">Upload Image<input type="file" accept="image/*" onChange={(e) => readImageFile(e.target.files?.[0], (img) => updatePlanField(service.slug, pKey, "image", img), setError)} className="mt-1 block w-full text-xs file:mr-2 file:rounded-lg file:border-0 file:bg-[#FFE9B9] file:px-2.5 file:py-1.5 file:font-bold file:text-[#202020]" /></label>
                                   </div>
+                                  <label className="flex items-center gap-2 pt-1 text-xs font-bold text-[#202020]"><input type="checkbox" checked={Boolean(pEdit.hidden)} onChange={(e) => updatePlanField(service.slug, pKey, "hidden", e.target.checked)} className="h-4 w-4 accent-[#F5A623]" />Hide this plan</label>
                                 </div>
+
+                                <div className="space-y-3">
+                                  <label className="block text-xs font-bold text-[#202020]">Deliverables (one per line)<textarea rows="5" value={featuresToText(pEdit.deliverables ?? activePlan.deliverables ?? activePlan.features)} onChange={(e) => updatePlanField(service.slug, pKey, "deliverables", e.target.value.split("\n").filter((l) => l.trim()))} className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-xs" /></label>
+                                  <label className="block text-xs font-bold text-[#202020]">Read More Points (one per line)<textarea rows="3" value={featuresToText(pEdit.readMore ?? activePlan.readMore)} onChange={(e) => updatePlanField(service.slug, pKey, "readMore", e.target.value.split("\n").filter((l) => l.trim()))} className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-xs" /></label>
+                                  {Object.keys(qValues).length > 0 && (
+                                    <div className="rounded-lg border border-[#E7CF99] bg-white p-3">
+                                      <span className="block text-xs font-bold text-[#202020]">Customised Quotation Prices (₹)</span>
+                                      <div className="mt-2 grid grid-cols-2 gap-2.5">
+                                        {Object.entries(qValues).map(([qKey, qVal]) => typeof qVal === "number" ? (
+                                          <label key={qKey} className="text-[11px] font-semibold text-[#202020]">
+                                            <span className="capitalize">{qKey}</span>
+                                            <input type="number" min="0" value={qEditValues[qKey] ?? qVal} onChange={(e) => updatePlanField(service.slug, pKey, "quotationValues", { ...qEditValues, [qKey]: e.target.value === "" ? "" : Number(e.target.value) })} className="mt-0.5 w-full rounded border border-[#E7CF99] px-2 py-1 text-xs font-bold" />
+                                          </label>
+                                        ) : null)}
+                                        {activePlan.quotation?.extraPagePrice !== undefined && (
+                                          <label className="text-[11px] font-semibold text-[#202020]">
+                                            <span>Extra Page Price</span>
+                                            <input type="number" min="0" value={pEdit.extraPagePrice ?? activePlan.quotation.extraPagePrice} onChange={(e) => updatePlanField(service.slug, pKey, "extraPagePrice", e.target.value === "" ? "" : Number(e.target.value))} className="mt-0.5 w-full rounded border border-[#E7CF99] px-2 py-1 text-xs font-bold" />
+                                          </label>
+                                        )}
+                                      </div>
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                            );
+                          })()}
+
+                          {addedPlans.length > 0 && (
+                            <div className="space-y-3">
+                              <h4 className="text-xs font-bold uppercase tracking-wider text-[#A66A0A]">Added Custom Plans</h4>
+                              <div className="grid gap-3 md:grid-cols-2">
+                                {addedPlans.map((plan, idx) => (
+                                  <div key={plan.slug} className="space-y-2 rounded-xl border border-[#E7CF99] bg-[#FDF6E8] p-3.5">
+                                    <div className="flex items-center gap-2">
+                                      <input value={plan.name} onChange={(e) => updateAddedPlan(service.slug, idx, "name", e.target.value)} placeholder="Plan name" className="flex-1 rounded-lg border border-[#E7CF99] bg-white px-2.5 py-1.5 text-sm font-bold" />
+                                      <input type="number" min="0" value={plan.price} onChange={(e) => updateAddedPlan(service.slug, idx, "price", Number(e.target.value))} placeholder="Price" className="w-24 rounded-lg border border-[#E7CF99] bg-white px-2.5 py-1.5 text-sm font-semibold" />
+                                      <button type="button" onClick={() => removeAddedPlan(service.slug, idx)} className="text-xs font-bold text-rose-600">Remove</button>
+                                    </div>
+                                    <input value={plan.description || ""} onChange={(e) => updateAddedPlan(service.slug, idx, "description", e.target.value)} placeholder="Plan description" className="w-full rounded-lg border border-[#E7CF99] bg-white px-2.5 py-1.5 text-xs" />
+                                    <textarea rows="3" value={featuresToText(plan.features)} onChange={(e) => updateAddedPlan(service.slug, idx, "features", e.target.value.split("\n"))} placeholder="Deliverables (one per line)" className="w-full rounded-lg border border-[#E7CF99] bg-white px-2.5 py-1.5 text-xs" />
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      {/* SUB-TAB 3: Sub-Services (one sub-service at a time, e.g. Graphic Designing) */}
+                      {shopSubTab === "subservices" && activeSub && (
+                        <div className="space-y-4">
+                          <div className="flex flex-wrap gap-2">
+                            {subServices.map((sub) => {
+                              const sKey = subServicePriceKey(service, sub);
+                              const sEdit = edit.subServices?.[sKey] || {};
+                              return (
+                                <button
+                                  key={sKey}
+                                  type="button"
+                                  onClick={() => setSelectedSubKey(sKey)}
+                                  className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
+                                    sKey === activeSubKey
+                                      ? "border-[#202020] bg-[#202020] text-[#F5C15C]"
+                                      : "border-[#E7CF99] bg-[#FDF6E8] text-[#202020] hover:bg-[#FFE9B9]"
+                                  }`}
+                                >
+                                  {sEdit.title ?? sub.title}
+                                </button>
                               );
                             })}
                           </div>
-                        )}
 
-                        {/* Added plans */}
-                        {addedPlans.length > 0 && (
-                          <div className="space-y-3">
-                            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">Added Plans</h4>
-                            <div className="grid gap-3 md:grid-cols-2">
-                              {addedPlans.map((plan, idx) => (
-                                <div key={plan.slug} className="space-y-2 rounded-lg border border-orange-200 bg-[#FFF8F3] p-3">
-                                  <div className="flex items-center gap-2">
-                                    <input value={plan.name} onChange={(e) => updateAddedPlan(service.slug, idx, "name", e.target.value)} placeholder="Plan name" className="flex-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-sm font-bold" />
-                                    <input type="number" min="0" value={plan.price} onChange={(e) => updateAddedPlan(service.slug, idx, "price", Number(e.target.value))} placeholder="Price" className="w-24 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-sm font-semibold" />
-                                    <button type="button" onClick={() => removeAddedPlan(service.slug, idx)} className="text-xs font-bold text-rose-600">Remove</button>
-                                  </div>
-                                  <input value={plan.description || ""} onChange={(e) => updateAddedPlan(service.slug, idx, "description", e.target.value)} placeholder="Plan description" className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs" />
-                                  <textarea rows="3" value={featuresToText(plan.features)} onChange={(e) => updateAddedPlan(service.slug, idx, "features", e.target.value.split("\n"))} placeholder="Features (one per line)" className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs" />
+                          {(() => {
+                            const subEdit = edit.subServices?.[activeSubKey] || {};
+                            return (
+                              <div className="space-y-4 rounded-xl border border-[#E7CF99] bg-[#FDF6E8]/60 p-4">
+                                <div className="grid gap-3 sm:grid-cols-2">
+                                  <label className="block text-xs font-bold text-[#202020]">Sub-service Title
+                                    <input
+                                      value={subEdit.title ?? activeSub.title}
+                                      onChange={(e) => setServiceEdits((prev) => ({ ...prev, [service.slug]: { ...(prev[service.slug] || {}), subServices: { ...(prev[service.slug]?.subServices || {}), [activeSubKey]: { ...subEdit, title: e.target.value } } } }))}
+                                      className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-sm font-bold"
+                                    />
+                                  </label>
+                                  <label className="block text-xs font-bold text-[#202020]">Sub-service Description
+                                    <input
+                                      value={subEdit.description ?? (activeSub.description || "")}
+                                      onChange={(e) => setServiceEdits((prev) => ({ ...prev, [service.slug]: { ...(prev[service.slug] || {}), subServices: { ...(prev[service.slug]?.subServices || {}), [activeSubKey]: { ...subEdit, description: e.target.value } } } }))}
+                                      className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-xs"
+                                    />
+                                  </label>
                                 </div>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-
-                        <button type="button" onClick={() => addPlanToService(service.slug)} className="inline-flex items-center gap-1.5 rounded-lg bg-[#FFF0E7] px-3 py-2 text-xs font-bold text-[#E85B22]">
-                          <HiOutlinePlus />Add plan to {serviceTitle}
-                        </button>
-                      </div>
+                                <div className="grid gap-3 md:grid-cols-2">
+                                  {(activeSub.plans || []).map((plan) => {
+                                    const pKey = planPriceKey(service, plan, activeSub);
+                                    const pEdit = edit.plans?.[pKey] || {};
+                                    return (
+                                      <div key={pKey} className="space-y-2 rounded-lg border border-[#E7CF99] bg-white p-3">
+                                        <div className="flex items-center justify-between gap-2">
+                                          <input value={pEdit.name ?? plan.name} onChange={(e) => updatePlanField(service.slug, pKey, "name", e.target.value)} placeholder="Plan name" className="flex-1 rounded-lg border border-[#E7CF99] px-2.5 py-1 text-xs font-bold" />
+                                          <input value={pEdit.tag ?? (plan.tag || "")} onChange={(e) => updatePlanField(service.slug, pKey, "tag", e.target.value)} placeholder="Badge" className="w-24 rounded-lg border border-[#E7CF99] px-2 py-1 text-[11px] font-semibold uppercase" />
+                                          <label className="flex items-center gap-1 text-[11px] font-semibold"><input type="checkbox" checked={Boolean(pEdit.hidden)} onChange={(e) => updatePlanField(service.slug, pKey, "hidden", e.target.checked)} className="h-3.5 w-3.5 accent-[#F5A623]" />Hide</label>
+                                        </div>
+                                        <textarea rows="2" value={pEdit.description ?? (plan.description || "")} onChange={(e) => updatePlanField(service.slug, pKey, "description", e.target.value)} placeholder="Plan description" className="w-full rounded-lg border border-[#E7CF99] px-2.5 py-1 text-xs" />
+                                        <div className="grid grid-cols-2 gap-2">
+                                          <input value={pEdit.image || ""} onChange={(e) => updatePlanField(service.slug, pKey, "image", e.target.value)} placeholder="Image URL" className="rounded-lg border border-[#E7CF99] px-2 py-1 text-xs" />
+                                          <input type="file" accept="image/*" onChange={(e) => readImageFile(e.target.files?.[0], (img) => updatePlanField(service.slug, pKey, "image", img), setError)} className="block w-full text-[11px] file:mr-2 file:rounded file:border-0 file:bg-[#FFE9B9] file:px-2 file:py-1 file:font-bold file:text-[#202020]" />
+                                        </div>
+                                        <textarea rows="3" value={featuresToText(pEdit.deliverables ?? plan.deliverables ?? plan.features)} onChange={(e) => updatePlanField(service.slug, pKey, "deliverables", e.target.value.split("\n").filter((l) => l.trim()))} placeholder="Deliverables (one per line)" className="w-full rounded-lg border border-[#E7CF99] px-2.5 py-1 text-xs" />
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+                            );
+                          })()}
+                        </div>
+                      )}
                     </div>
                   );
                 }
@@ -741,17 +817,20 @@ export default function AdminContentDashboard() {
                   const cs = customServices[sIdx];
                   return (
                     <div className="space-y-4">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h3 className="text-lg font-extrabold">{cs.title || "New Service"} <span className="ml-2 rounded-full bg-[#FFF0E7] px-2 py-0.5 text-xs text-[#E85B22]">Custom Service</span></h3>
-                        <button type="button" onClick={() => { setCustomServices((prev) => prev.filter((_, i) => i !== sIdx)); setExpandedService(services[0]?.slug || ""); }} className="text-xs font-bold text-rose-600">Delete service</button>
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E7CF99] pb-4">
+                        <h3 className="text-lg font-extrabold">{cs.title || "New Service"} <span className="ml-2 rounded-full bg-[#FFE9B9] px-2.5 py-0.5 text-xs text-[#202020]">Custom Service</span></h3>
+                        <div className="flex items-center gap-3">
+                          <button type="button" onClick={() => { setCustomServices((prev) => prev.filter((_, i) => i !== sIdx)); setExpandedService(services[0]?.slug || ""); }} className="text-xs font-bold text-rose-600">Delete service</button>
+                          <button disabled={saving} className="rounded-xl bg-[#202020] px-5 py-2.5 text-sm font-bold text-[#F5C15C] hover:bg-black disabled:opacity-60">{saving ? "Saving…" : "Save & Publish"}</button>
+                        </div>
                       </div>
                       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                        <label className="block text-xs font-bold text-slate-600">Title<input value={cs.title} onChange={(e) => { const next = [...customServices]; next[sIdx] = { ...cs, title: e.target.value }; setCustomServices(next); }} className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm" /></label>
-                        <label className="block text-xs font-bold text-slate-600">Category<input value={cs.category} onChange={(e) => { const next = [...customServices]; next[sIdx] = { ...cs, category: e.target.value }; setCustomServices(next); }} className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm" /></label>
-                        <label className="block text-xs font-bold text-slate-600">Starting Price (₹)<input type="number" min="0" value={cs.price} onChange={(e) => { const next = [...customServices]; next[sIdx] = { ...cs, price: Number(e.target.value) }; setCustomServices(next); }} className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm" /></label>
-                        <label className="block text-xs font-bold text-slate-600">Image URL<input value={cs.image || ""} onChange={(e) => { const next = [...customServices]; next[sIdx] = { ...cs, image: e.target.value }; setCustomServices(next); }} className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm" /></label>
-                        <label className="block text-xs font-bold text-slate-600 sm:col-span-3">Description<input value={cs.description || ""} onChange={(e) => { const next = [...customServices]; next[sIdx] = { ...cs, description: e.target.value }; setCustomServices(next); }} className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm" /></label>
-                        <label className="flex items-center gap-2 self-end pb-2 text-xs font-bold text-slate-700"><input type="checkbox" checked={Boolean(cs.hidden)} onChange={(e) => { const next = [...customServices]; next[sIdx] = { ...cs, hidden: e.target.checked }; setCustomServices(next); }} className="h-4 w-4 accent-[#FF5722]" />Hide</label>
+                        <label className="block text-xs font-bold text-[#202020]">Title<input value={cs.title} onChange={(e) => { const next = [...customServices]; next[sIdx] = { ...cs, title: e.target.value }; setCustomServices(next); }} className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-sm" /></label>
+                        <label className="block text-xs font-bold text-[#202020]">Category<input value={cs.category} onChange={(e) => { const next = [...customServices]; next[sIdx] = { ...cs, category: e.target.value }; setCustomServices(next); }} className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-sm" /></label>
+                        <label className="block text-xs font-bold text-[#202020]">Starting Price (₹)<input type="number" min="0" value={cs.price} onChange={(e) => { const next = [...customServices]; next[sIdx] = { ...cs, price: Number(e.target.value) }; setCustomServices(next); }} className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-sm" /></label>
+                        <label className="block text-xs font-bold text-[#202020]">Image URL<input value={cs.image || ""} onChange={(e) => { const next = [...customServices]; next[sIdx] = { ...cs, image: e.target.value }; setCustomServices(next); }} className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-sm" /></label>
+                        <label className="block text-xs font-bold text-[#202020] sm:col-span-3">Description<input value={cs.description || ""} onChange={(e) => { const next = [...customServices]; next[sIdx] = { ...cs, description: e.target.value }; setCustomServices(next); }} className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-sm" /></label>
+                        <label className="flex items-center gap-2 self-end pb-2 text-xs font-bold text-[#202020]"><input type="checkbox" checked={Boolean(cs.hidden)} onChange={(e) => { const next = [...customServices]; next[sIdx] = { ...cs, hidden: e.target.checked }; setCustomServices(next); }} className="h-4 w-4 accent-[#F5A623]" />Hide</label>
                       </div>
                     </div>
                   );
