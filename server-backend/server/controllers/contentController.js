@@ -137,7 +137,7 @@ async function savePricing(req, res) {
   const prices = {};
   for (const [slug, price] of Object.entries(incoming)) {
     if (price === "" || price === null || price === undefined) continue;
-    if (!/^[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]+)?(?:::[a-zA-Z0-9_-]+)?$/.test(slug) || !Number.isFinite(Number(price)) || Number(price) < 0) {
+    if (!/^[a-zA-Z0-9_.-]+(?:\/[a-zA-Z0-9_.-]+)?(?:::[a-zA-Z0-9_.-]+)?$/.test(slug) || !Number.isFinite(Number(price)) || Number(price) < 0) {
       return res.status(400).json({ message: `Invalid price for "${slug}".` });
     }
     prices[slug] = Number(price);
