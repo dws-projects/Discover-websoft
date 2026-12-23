@@ -67,33 +67,36 @@ export default function Cart() {
           {items.map((item) => (
             <div
               key={item.slug}
-              className="flex items-center gap-4 rounded-[16px] border border-[#E5E0D5] bg-white p-4 shadow-[0_4px_16px_rgba(0,0,0,0.04)]"
+              className="flex flex-col gap-4 rounded-[16px] border border-[#E5E0D5] bg-white p-4 shadow-[0_4px_16px_rgba(0,0,0,0.04)] sm:flex-row sm:items-center"
             >
-              <img
-                src={item.image}
-                alt={item.name}
-                className="h-20 w-20 shrink-0 rounded-[10px] object-cover"
-              />
+              <div className="flex min-w-0 flex-1 items-center gap-4">
+                <img
+                  src={item.image}
+                  alt={item.name}
+                  className="h-16 w-16 sm:h-20 sm:w-20 shrink-0 rounded-[10px] object-cover"
+                />
 
-              <div className="min-w-0 flex-1">
-                <Link
-                  to={`/service/${item.serviceSlug}/${item.slug}`}
-                  className="block truncate text-[16px] font-bold text-[#1F1F1F] hover:text-[#F5A623]"
-                >
-                  {item.name}
-                </Link>
-                {item.serviceTitle && (
-                  <p className="mt-0.5 text-[13px] text-[#888]">
-                    {item.serviceTitle}
+                <div className="min-w-0 flex-1">
+                  <Link
+                    to={`/service/${item.serviceSlug}/${item.slug}`}
+                    className="block text-[15px] sm:text-[16px] font-bold text-[#1F1F1F] hover:text-[#F5A623]"
+                  >
+                    {item.name}
+                  </Link>
+                  {item.serviceTitle && (
+                    <p className="mt-0.5 text-[13px] text-[#888]">
+                      {item.serviceTitle}
+                    </p>
+                  )}
+                  <p className="mt-1 text-[15px] font-bold text-[#F5A623]">
+                    ₹{item.price.toLocaleString()}/-
                   </p>
-                )}
-                <p className="mt-1 text-[15px] font-bold text-[#F5A623]">
-                  ₹{item.price.toLocaleString()}/-
-                </p>
+                </div>
               </div>
 
-              {/* Quantity stepper */}
-              <div className="flex items-center gap-2 rounded-[10px] border border-[#E5E0D5] px-2 py-1">
+              {/* Quantity stepper + remove */}
+              <div className="flex items-center justify-between gap-3 sm:justify-end">
+                <div className="flex items-center gap-2 rounded-[10px] border border-[#E5E0D5] px-2 py-1">
                 <button
                   onClick={() =>
                     dispatch(
@@ -132,6 +135,7 @@ export default function Cart() {
               >
                 <HiOutlineTrash size={18} />
               </button>
+              </div>
             </div>
           ))}
         </div>

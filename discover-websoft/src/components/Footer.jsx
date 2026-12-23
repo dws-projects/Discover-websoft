@@ -237,8 +237,13 @@ text-white/60">
           className="
             mt-6
             flex
+            flex-col
             items-center
-            justify-between
+            gap-3
+            text-center
+            sm:flex-row
+            sm:justify-between
+            sm:text-left
           "
         >
           <p

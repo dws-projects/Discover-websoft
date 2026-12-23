@@ -197,6 +197,7 @@ function HeroSection() {
       className="relative isolate min-h-[calc(100svh-88px)] overflow-hidden bg-[#fff8ed]"
     >
       <img src={heroImg} alt="" aria-hidden="true" className="absolute inset-0 z-0 h-full w-full object-cover object-center" />
+      <div aria-hidden="true" className="absolute inset-0 z-0 bg-[#fff8ed]/75 lg:hidden" />
       <div className="relative z-10 mx-auto flex min-h-[calc(100svh-88px)] max-w-[1600px] items-center px-[6.7%] py-12 lg:py-0">
 
           {/* ── Left Content ── */}
@@ -532,19 +533,19 @@ function WhyChooseUsSection() {
 <div className="pointer-events-none absolute right-[30%] top-[22%] z-0 h-4 w-4 rounded-full bg-[#FFD68A] opacity-60" />
 
 
-        <div className="relative z-10 mt-12 flex items-center justify-between">
-          <div className="left-column flex w-[42%] flex-col gap-8">
+        <div className="relative z-10 mt-10 flex flex-col gap-6 lg:mt-12 lg:flex-row lg:items-center lg:justify-between">
+          <div className="left-column flex w-full flex-col gap-6 lg:w-[42%] lg:gap-8">
             {leftFeatures.map((item) => (
-              <div key={item.id} className="feature fade-item flex items-center gap-5">
-                <div className="feature-icon-badge floating flex h-[60px] w-[60px] shrink-0 items-center justify-center">
+              <div key={item.id} className="feature fade-item flex items-center gap-4 sm:gap-5">
+                <div className="feature-icon-badge floating flex h-[52px] w-[52px] sm:h-[60px] sm:w-[60px] shrink-0 items-center justify-center">
                   <img
                     src={item.icon}
                     alt={item.title}
-                    className="h-12 w-12 object-contain select-none"
+                    className="h-10 w-10 sm:h-12 sm:w-12 object-contain select-none"
                     draggable="false"
                   />
                 </div>
-                <h3 className="text-[24px] font-medium text-[#262626]">
+                <h3 className="text-[18px] sm:text-[22px] lg:text-[24px] font-medium text-[#262626]">
                   {item.title}
                 </h3>
               </div>
@@ -554,18 +555,18 @@ function WhyChooseUsSection() {
 <div className="hidden h-[240px] w-px bg-[#F5B041]/60 lg:block"></div>
 
 
-          <div className="right-column flex w-[42%] flex-col gap-8">
+          <div className="right-column flex w-full flex-col gap-6 lg:w-[42%] lg:gap-8">
             {rightFeatures.map((item) => (
-              <div key={item.id} className="feature fade-item flex items-center gap-5">
-                <div className="feature-icon-badge floating flex h-[60px] w-[60px] shrink-0 items-center justify-center">
+              <div key={item.id} className="feature fade-item flex items-center gap-4 sm:gap-5">
+                <div className="feature-icon-badge floating flex h-[52px] w-[52px] sm:h-[60px] sm:w-[60px] shrink-0 items-center justify-center">
                   <img
                     src={item.icon}
                     alt={item.title}
-                    className="h-12 w-12 object-contain select-none"
+                    className="h-10 w-10 sm:h-12 sm:w-12 object-contain select-none"
                     draggable="false"
                   />
                 </div>
-                <h3 className="text-[24px] font-medium text-[#262626]">
+                <h3 className="text-[18px] sm:text-[22px] lg:text-[24px] font-medium text-[#262626]">
                   {item.title}
                 </h3>
               </div>
@@ -829,17 +830,23 @@ function StatisticsFaqSection() {
           {/* Statistics Cards */}
           <div
             className="
-              absolute
-              left-1/2
-              bottom-[-180px]
+              relative
+              mt-8
               z-30
+              mx-auto
               grid
               w-full
               max-w-[1320px]
-              -translate-x-1/2
-              grid-cols-4
+              grid-cols-2
               justify-items-center
-              gap-[26px]
+              gap-4
+              lg:absolute
+              lg:bottom-[-180px]
+              lg:left-1/2
+              lg:mt-0
+              lg:-translate-x-1/2
+              lg:grid-cols-4
+              lg:gap-[26px]
             "
           >
             {statistics.map((item, index) => (
@@ -848,8 +855,10 @@ function StatisticsFaqSection() {
                 className="
                   group
                   relative
-                  h-[140px]
-                  w-[214px]
+                  h-[120px]
+                  sm:h-[140px]
+                  w-full
+                  max-w-[214px]
                   overflow-hidden
                   rounded-[22px]
                   border
@@ -897,12 +906,12 @@ function StatisticsFaqSection() {
                 />
 
                 {/* Content */}
-                <div className="relative z-10 flex h-full w-full flex-col items-center justify-between px-5 pt-[18px] pb-[18px] text-center">
-                  <h3 className="text-[56px] font-extrabold leading-none tracking-[-1px] text-black">
+                <div className="relative z-10 flex h-full w-full flex-col items-center justify-between px-3 py-4 sm:px-5 sm:py-[18px] text-center">
+                  <h3 className="text-[32px] sm:text-[44px] lg:text-[56px] font-extrabold leading-none tracking-[-1px] text-black">
                     {counts[index].toLocaleString()}
                     {item.suffix}
                   </h3>
-                  <p className="mt-[10px] text-[16px] font-medium text-[#202020]">
+                  <p className="mt-2 text-[13px] sm:text-[16px] font-medium text-[#202020]">
                     {item.title}
                   </p>
                 </div>

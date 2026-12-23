@@ -49,6 +49,7 @@ export default function WebsiteQuotation({
   return (
     <div
       className="
+        min-w-[560px]
         overflow-hidden
         rounded-[28px]
         border
