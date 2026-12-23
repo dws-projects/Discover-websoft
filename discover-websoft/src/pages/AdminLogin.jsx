@@ -27,10 +27,16 @@ const [securityKey, setSecurityKey] = useState("");
       setAdminToken(token);
       navigate("/admin/dashboard");
     } catch (err) {
-      setError(
-        err.response?.data?.message ||
-          "Invalid security key. Please try again."
-      );
+      const status = err.response?.status;
+      if (!err.response) {
+        setError("Cannot reach the local backend. Start the server on port 5000 and check its MongoDB connection.");
+      } else if (status === 401) {
+        setError("Invalid security key. Please try again.");
+      } else if (status >= 500) {
+        setError("The backend could not complete login. Check the server terminal for its database or configuration error.");
+      } else {
+        setError(err.response.data?.message || "Could not log in. Check the backend API configuration.");
+      }
     } finally {
       setSubmitting(false);
     }

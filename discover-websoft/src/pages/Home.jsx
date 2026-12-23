@@ -4,7 +4,6 @@
 // ═══════════════════════════════════════════════════════════════════════════════
 
 import { useEffect, useRef, useState } from "react";
-import heroBg from "../assets/hero-bg.png";
 import heroImg from "../assets/hero-img.png";
 import servicesBg from "../assets/bg.png";
 import serviceBg from "../assets/service-bg.png";
@@ -195,45 +194,34 @@ const faqData = [
 function HeroSection() {
   return (
     <section
-      className="relative overflow-hidden bg-cover bg-center bg-no-repeat"
-      style={{ backgroundImage: `url(${heroBg})` }}
+      className="relative isolate min-h-[calc(100svh-88px)] overflow-hidden bg-[#fff8ed]"
     >
-      <div className="mx-auto max-w-[1440px] px-6 py-12 sm:px-10 lg:px-16 lg:py-0">
-        <div className="flex min-h-[calc(100vh-88px)] flex-col items-center justify-center gap-8 lg:flex-row lg:justify-between lg:gap-10">
+      <img src={heroImg} alt="" aria-hidden="true" className="absolute inset-0 z-0 h-full w-full object-cover object-center" />
+      <div className="relative z-10 mx-auto flex min-h-[calc(100svh-88px)] max-w-[1600px] items-center px-[6.7%] py-12 lg:py-0">
 
           {/* ── Left Content ── */}
-          <div className="w-full max-w-[560px] shrink-0 lg:w-[40%]">
+          <div className="w-full max-w-[600px]">
 
-            <h1 className="text-[clamp(3rem,4.2vw,4.5rem)] font-extrabold leading-[1.05] tracking-[-.035em] text-[#1B1B1B]">
+            <h1 className="text-[clamp(3.5rem,5.6vw,5rem)] font-extrabold leading-[1.04] tracking-[-.035em] text-[#1B1B1B]">
               Web & App
               <br />
               Design
             </h1>
 
-            <div className="mt-6 h-[3px] w-14 rounded-full bg-[#F5B041]" />
+            <div className="mt-5 h-[4px] w-[54px] rounded-full bg-[#F5A623]" />
 
-            <p className="mt-6 text-[22px] font-medium leading-[34px] text-[#3E3E3E]">
+            <p className="mt-4 text-[clamp(1.25rem,2vw,1.75rem)] font-medium leading-[1.25] text-[#292929]">
               Creating Seamless
               <br />
               Digital Experiences
             </p>
 
-            <button className="mt-10 rounded-full bg-[#252120] px-9 py-4 text-[15px] font-semibold uppercase tracking-widest text-white transition duration-300 hover:bg-[#F5B041] hover:text-black">
-              GET A QUOTE →
+            <button className="mt-10 rounded-full bg-[#252120] px-8 py-4 text-[15px] font-semibold uppercase tracking-wide text-[#F5B041] shadow-[0_3px_2px_rgba(0,0,0,.2)] transition duration-300 hover:bg-[#F5B041] hover:text-black">
+              GET A QUOTE &rarr;
             </button>
 
           </div>
 
-          {/* ── Right Image ── */}
-          <div className="w-full max-w-[560px] shrink-0 lg:w-[52%]">
-            <img
-              src={heroImg}
-              alt="Web & App Design Showcase"
-              className="w-full object-contain"
-            />
-          </div>
-
-        </div>
       </div>
     </section>
   );
@@ -250,8 +238,9 @@ function ServiceCard({ service }) {
         group
         relative
         translate-y-2
-        h-[335px]
-w-[252px]
+        h-[320px]
+        w-full
+        max-w-[250px]
         transition-all
         duration-500
         hover:-translate-y-2
@@ -283,7 +272,7 @@ scale-[1.02]
         className="
           absolute
           left-5
-          top-4
+          top-3
           z-20
           text-[30px]
           font-extrabold
@@ -299,10 +288,12 @@ scale-[1.02]
         className="
           absolute
           left-1/2
-          top-[52px]
+          top-[46px]
           flex
-          h-[265px]
-          w-[214px]
+          h-[245px]
+          w-[calc(100%-32px)]
+          max-w-[218px]
+          overflow-hidden
           -translate-x-1/2
           flex-col
           items-center
@@ -310,8 +301,8 @@ scale-[1.02]
           border
           border-white
           bg-[#FFD992]/90
-         px-6
-pt-7
+          px-3
+          pt-5
           text-center
           shadow-[0_4px_10px_rgba(0,0,0,.06)]
           backdrop-blur-sm
@@ -326,9 +317,9 @@ pt-7
           <div
             className="
               mx-auto
-              mt-2
-              h-[8px]
-              w-[48px]
+              mt-1
+              h-[6px]
+              w-[44px]
               rounded-full
               bg-black/10
               blur-[2px]
@@ -338,14 +329,14 @@ pt-7
 
         <h3
           className="
-            mt-4
+            mt-1
             flex
-            min-h-[58px]
+            min-h-[48px]
             items-center
             justify-center
             text-center
-            text-[18px]
-            leading-[24px]
+            text-[17px]
+            leading-[23px]
             font-extrabold
             text-[#202020]
             transition-colors
@@ -359,10 +350,11 @@ pt-7
         <p
           className="
             // mt-1
-           w-[194px]
-text-[12px]
-leading-[20px]
-font-medium
+            w-full
+            max-w-[216px]
+            text-[12px]
+            leading-[18px]
+            font-medium
             text-center
           
            text-[#202020]
@@ -387,7 +379,7 @@ pb-[110px]"
         backgroundSize: "cover",
       }}
     >
-      <div className="mx-auto max-w-[1520px] px-10">
+      <div className="mx-auto max-w-[1600px] px-8 sm:px-10">
         <div className="mx-auto max-w-[820px] text-center">
           <h2
             className="
@@ -418,12 +410,15 @@ pb-[110px]"
 
         <div
           className="
-            mt-[72px]
-            flex
-            flex-wrap
+            mt-[88px]
+            grid
+            grid-cols-1
             items-start
-            justify-center
+            justify-items-center
             gap-8
+            sm:grid-cols-2
+            lg:grid-cols-3
+            xl:grid-cols-5
           "
         >
           {services.map((service) => (
@@ -471,7 +466,7 @@ function WhyChooseUsSection() {
   return (
     <section
       ref={sectionRef}
-      className="relative overflow-hidden bg-cover bg-center bg-no-repeat py-20"
+      className="relative overflow-hidden bg-cover bg-center bg-no-repeat py-10"
       style={{ backgroundImage: `url(${whyBg})` }}
     >
       <style>{`
@@ -511,11 +506,11 @@ function WhyChooseUsSection() {
       `}</style>
 
       <div className="relative z-10 mx-auto max-w-[1320px] px-6 lg:px-10 ">
-        <div className="fade-item text-center">
-          <h2 className="text-[56px] font-extrabold leading-none tracking-[-1px] text-[#202020]">
+        <div className="fade-item relative z-10 text-center">
+          <h2 className="text-[50px] font-extrabold leading-none tracking-[-1px] text-[#202020]">
             Why Choose <span className="text-[#F5A623]">Us</span>
           </h2>
-          <p className="mx-auto mt-6 max-w-300 text-[18px] leading-8 text-[#000000]">
+          <p className="mx-auto mt-4 max-w-300 text-[16px] leading-[26px] text-[#000000]">
             We deliver creative, user-focused, and result-driven solutions that
             help businesses grow. Our commitment to quality, innovation, and
             customer satisfaction ensures every project exceeds expectations.
@@ -524,53 +519,53 @@ function WhyChooseUsSection() {
 
 {/* Decorative Bubbles */}
 
-<div className="pointer-events-none absolute left-[3%] top-[10%] h-5 w-5 rounded-full bg-[#FFD68A] opacity-70" />
+<div className="pointer-events-none absolute left-[3%] top-[10%] z-0 h-5 w-5 rounded-full bg-[#FFD68A] opacity-70" />
 
-<div className="pointer-events-none absolute left-[-70px] bottom-[8%] h-[220px] w-[220px] rounded-full bg-gradient-to-br from-white via-[#FFE4AE] to-[#FFC75A] opacity-45 blur-[1px]" />
+<div className="pointer-events-none absolute left-[-70px] bottom-[8%] z-0 h-[220px] w-[220px] rounded-full bg-gradient-to-br from-white via-[#FFE4AE] to-[#FFC75A] opacity-45 blur-[1px]" />
 
-<div className="pointer-events-none absolute right-[6%] top-[8%] h-[120px] w-[120px] rounded-full bg-gradient-to-br from-white via-[#FFE4AE] to-[#FFC75A] opacity-80" />
+<div className="pointer-events-none absolute right-[6%] top-[8%] z-0 h-[120px] w-[120px] rounded-full bg-gradient-to-br from-white via-[#FFE4AE] to-[#FFC75A] opacity-80" />
 
-<div className="pointer-events-none absolute right-[12%] bottom-[6%] h-[180px] w-[180px] rounded-full bg-gradient-to-br from-white via-[#FFE4AE] to-[#FFC75A] opacity-35" />
+<div className="pointer-events-none absolute right-[12%] bottom-[6%] z-0 h-[180px] w-[180px] rounded-full bg-gradient-to-br from-white via-[#FFE4AE] to-[#FFC75A] opacity-35" />
 
-<div className="pointer-events-none absolute left-[22%] top-[18%] h-3 w-3 rounded-full bg-[#FFD68A] opacity-70" />
+<div className="pointer-events-none absolute left-[22%] top-[18%] z-0 h-3 w-3 rounded-full bg-[#FFD68A] opacity-70" />
 
-<div className="pointer-events-none absolute right-[30%] top-[22%] h-4 w-4 rounded-full bg-[#FFD68A] opacity-60" />
+<div className="pointer-events-none absolute right-[30%] top-[22%] z-0 h-4 w-4 rounded-full bg-[#FFD68A] opacity-60" />
 
 
-        <div className="mt-16 flex items-center justify-between">
-          <div className="left-column flex w-[42%] flex-col gap-10">
+        <div className="relative z-10 mt-12 flex items-center justify-between">
+          <div className="left-column flex w-[42%] flex-col gap-8">
             {leftFeatures.map((item) => (
-              <div key={item.id} className="feature fade-item flex items-center gap-6">
-                <div className="feature-icon-badge floating flex shrink-0 items-center justify-center ">
+              <div key={item.id} className="feature fade-item flex items-center gap-5">
+                <div className="feature-icon-badge floating flex h-[60px] w-[60px] shrink-0 items-center justify-center">
                   <img
                     src={item.icon}
                     alt={item.title}
-                    className="h-18 w-20 object-contain select-none"
+                    className="h-12 w-12 object-contain select-none"
                     draggable="false"
                   />
                 </div>
-                <h3 className="text-[28px] font-medium text-[#262626]">
+                <h3 className="text-[24px] font-medium text-[#262626]">
                   {item.title}
                 </h3>
               </div>
             ))}
           </div>
 
-<div className="hidden h-[270px] w-px bg-[#F5B041]/60 lg:block"></div>
+<div className="hidden h-[240px] w-px bg-[#F5B041]/60 lg:block"></div>
 
 
-          <div className="right-column flex w-[42%] flex-col gap-10">
+          <div className="right-column flex w-[42%] flex-col gap-8">
             {rightFeatures.map((item) => (
-              <div key={item.id} className="feature fade-item flex items-center gap-6">
-                <div className="feature-icon-badge floating flex h-[64px] w-[64px] shrink-0 items-center justify-center">
+              <div key={item.id} className="feature fade-item flex items-center gap-5">
+                <div className="feature-icon-badge floating flex h-[60px] w-[60px] shrink-0 items-center justify-center">
                   <img
                     src={item.icon}
                     alt={item.title}
-                    className="h-18 w-20 object-contain select-none"
+                    className="h-12 w-12 object-contain select-none"
                     draggable="false"
                   />
                 </div>
-                <h3 className="text-[28px] font-medium text-[#262626]">
+                <h3 className="text-[24px] font-medium text-[#262626]">
                   {item.title}
                 </h3>
               </div>
@@ -865,16 +860,21 @@ function StatisticsFaqSection() {
                   hover:-translate-y-[6px]
                 "
               >
-                {/* Layer 1 + Layer 2 — dual tone base */}
-                <div className="absolute inset-0 overflow-hidden rounded-[22px]">
-                  <div className="absolute inset-x-0 top-0 h-[56%] bg-[#F8CF83]" />
-                  <div className="absolute inset-x-0 bottom-0 h-[44%] bg-[#FFE5AF]" />
-                  {/* Layer 3 — glossy overlay */}
+                {/* Frosted amber glass surface */}
+                <div className="absolute inset-0 overflow-hidden rounded-[22px] border border-white/55 backdrop-blur-xl">
                   <div
                     className="absolute inset-0"
                     style={{
                       background:
-                        "linear-gradient(180deg, rgba(255,255,255,.20), rgba(255,255,255,.05), transparent)",
+                        "linear-gradient(155deg, rgba(255,255,255,.24) 0%, rgba(255,221,168,.28) 30%, rgba(255,185,64,.42) 62%, rgba(255,239,207,.22) 100%)",
+                    }}
+                  />
+                  {/* Soft reflective glass highlights */}
+                  <div
+                    className="absolute inset-0"
+                    style={{
+                      background:
+                        "linear-gradient(145deg, rgba(255,255,255,.24) 0%, rgba(255,255,255,.09) 36%, rgba(255,255,255,.03) 68%, rgba(255,255,255,.08) 100%)",
                     }}
                   />
                 </div>

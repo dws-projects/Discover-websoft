@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { services } from "../../data/services";
+import useManagedServices from "../../hooks/useManagedServices";
 
 // Picks one representative plan from a service, regardless of whether
 // it's flat (service.plans) or branching (service.subServices[].plans).
@@ -22,6 +22,7 @@ function getRepresentativePlan(service) {
 }
 
 export default function RelatedServices({ currentService }) {
+  const services = useManagedServices();
   // Exclude current service, and any service with no plan to show yet
   const relatedCards = services
     .filter((service) => service.slug !== currentService.slug)

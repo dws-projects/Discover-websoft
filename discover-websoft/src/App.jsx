@@ -4,6 +4,7 @@ import Header from "./components/Header";
 import Home from "./pages/Home";
 import About from "./pages/About";
 import Blog from "./pages/Blog";
+import BlogPost from "./pages/BlogPost";
 import Contact from "./pages/Contact";
 import Footer from "./components/Footer";
 import Shop from "./pages/Shop";
@@ -18,6 +19,7 @@ import Wishlist from "./pages/Wishlist";
 import Checkout from "./pages/Checkout";
 import AdminLogin from "./pages/AdminLogin";
 import AdminDashboard from "./pages/AdminDashboard";
+import AdminContentDashboard from "./pages/AdminContentDashboard";
 import AdminRoute from "./components/AdminRoute";
 import CartWishlistSync from "./components/system/CartWishlistSync";
 function ScrollToTopOnNavigation() {
@@ -56,11 +58,13 @@ function RoutedPlanPage() {
 }
 
 function App() {
+  const location = useLocation();
+  const isAdminPage = location.pathname.startsWith("/admin");
   return (
     <>
       <ScrollToTopOnNavigation />
-      <CartWishlistSync />
-      <Header />
+      {!isAdminPage && <CartWishlistSync />}
+      {!isAdminPage && <Header />}
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/about" element={<About />} />
@@ -97,11 +101,16 @@ function App() {
             </AdminRoute>
           }
         />
+        <Route
+          path="/admin/content"
+          element={<AdminRoute><AdminContentDashboard /></AdminRoute>}
+        />
 
         <Route path="/blog" element={<Blog />} />
+        <Route path="/blog/:slug" element={<BlogPost />} />
         <Route path="/contact" element={<Contact />} />
       </Routes>
-      <Footer />
+      {!isAdminPage && <Footer />}
     </>
   );
 }

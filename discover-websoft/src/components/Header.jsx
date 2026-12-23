@@ -1,16 +1,13 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import {
-  HiOutlineHeart,
   HiOutlineShoppingCart,
-  HiOutlineUser,
   HiOutlineMenuAlt3,
   HiOutlineX,
 } from "react-icons/hi";
 
 import logo from "../assets/DWS LOGO PNG.png";
-import { useAuth } from "../context/AuthContext";
 
 const navItems = [
   { name: "Home", path: "/" },
@@ -22,47 +19,15 @@ const navItems = [
 
 export default function Header() {
   const [open, setOpen] = useState(false);
-  const [userMenuOpen, setUserMenuOpen] = useState(false);
-  const { user, logout } = useAuth();
   const navigate = useNavigate();
-  const userMenuRef = useRef(null);
 
-  const wishlistCount = useSelector((state) => state.wishlist.items.length);
   const cartCount = useSelector((state) =>
     state.cart.items.reduce((total, item) => total + (item.quantity || 1), 0)
   );
 
   const iconLinks = [
-    { Icon: HiOutlineHeart, path: "/wishlist", count: wishlistCount, label: "Wishlist" },
     { Icon: HiOutlineShoppingCart, path: "/cart", count: cartCount, label: "Cart" },
   ];
-
-  // Close the dropdown when clicking anywhere outside of it.
-  useEffect(() => {
-    function handleClickOutside(e) {
-      if (userMenuRef.current && !userMenuRef.current.contains(e.target)) {
-        setUserMenuOpen(false);
-      }
-    }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
-  const handleUserIconClick = () => {
-    if (user) {
-      // Logged in -- toggle a dropdown with account/logout options,
-      // rather than logging the person out on a single click.
-      setUserMenuOpen((v) => !v);
-    } else {
-      navigate("/login");
-    }
-  };
-
-  const handleLogout = () => {
-    setUserMenuOpen(false);
-    logout();
-    navigate("/");
-  };
 
   return (
     <header className="sticky top-0 z-50 border-b border-[#F5B041] bg-[#242323]">
@@ -126,39 +91,6 @@ export default function Header() {
               </button>
             ))}
 
-            <div className="relative" ref={userMenuRef}>
-              <button
-                onClick={handleUserIconClick}
-                title={user ? user.name : "Log in"}
-                className="flex h-12 w-12 items-center justify-center rounded-xl border border-white/15 bg-white/5 text-[#F5B041] shadow-[0_0_15px_rgba(255,255,255,0.08)] transition-all duration-300 hover:border-[#F5B041] hover:bg-[#F5B041] hover:text-white"
-              >
-                <HiOutlineUser size={20} />
-              </button>
-
-              {user && userMenuOpen && (
-                <div className="absolute right-0 mt-2 w-48 overflow-hidden rounded-xl border border-[#F5B041]/30 bg-[#242323] shadow-lg">
-                  <p className="truncate border-b border-white/10 px-4 py-3 text-[13px] text-white/70">
-                    Signed in as{" "}
-                    <span className="font-semibold text-white">
-                      {user.name}
-                    </span>
-                  </p>
-                  <NavLink
-                    to="/account"
-                    onClick={() => setUserMenuOpen(false)}
-                    className="block px-4 py-3 text-[14px] text-white transition hover:bg-white/5 hover:text-[#F5B041]"
-                  >
-                    My Account
-                  </NavLink>
-                  <button
-                    onClick={handleLogout}
-                    className="block w-full px-4 py-3 text-left text-[14px] text-white transition hover:bg-white/5 hover:text-[#F5B041]"
-                  >
-                    Log Out
-                  </button>
-                </div>
-              )}
-            </div>
           </div>
 
           {/* MOBILE MENU BUTTON */}

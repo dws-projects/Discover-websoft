@@ -54,7 +54,8 @@ variables in Project Settings > Environment Variables:
 
 - `MONGO_URI`: connection string from the new MongoDB Atlas database user.
 - `JWT_SECRET` and `ADMIN_JWT_SECRET`: two different, long random secrets.
-- `ADMIN_SECURITY_KEY`: strong initial admin credential; used by the seed step.
+- `ADMIN_SECURITY_KEY`: the admin login credential. With the current backend,
+  a successful login using this value also synchronizes the stored admin hash.
 - `CLIENT_URLS`: allowed frontend origins, comma-separated, including scheme
   and port where applicable. Set it to the frontend project's Vercel domain,
   for example `https://your-frontend-project.vercel.app`.
@@ -72,9 +73,11 @@ valid MongoDB username and password are still required. For a restricted
 allowlist, use Vercel's paid static IP feature or a backend host with fixed
 outbound IPs, then allowlist only those addresses.
 
-After setting the backend environment, create the admin record once from the
-backend project folder in a shell where the Production `MONGO_URI` and
-`ADMIN_SECURITY_KEY` values are available:
+After setting the backend environment, log in using the exact
+`ADMIN_SECURITY_KEY` value configured on the backend. The backend creates or
+updates the admin record after that key matches. You can also reset/create the
+record manually from the backend project folder in a shell where the Production
+`MONGO_URI` and `ADMIN_SECURITY_KEY` values are available:
 
 ```sh
 npm run seed:admin

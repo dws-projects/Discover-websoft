@@ -59,7 +59,7 @@ export default function FAQ({
                 src={girlImg}
                 alt="FAQ Girl"
                 draggable="false"
-                className="w-full max-w-[355px] object-contain select-none"
+                className="h-auto max-h-[420px] w-auto max-w-full object-contain select-none lg:max-h-[565px]"
               />
             </div>
 

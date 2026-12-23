@@ -2,7 +2,7 @@ import { Link, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { HiHeart, HiOutlineHeart, HiOutlineShoppingCart } from "react-icons/hi";
 
-import { services } from "../data/services";
+import useManagedServices from "../hooks/useManagedServices";
 import FAQ from "../components/FAQ";
 import {
   addToWishlist,
@@ -19,6 +19,7 @@ import faqCloseIcon from "../assets/faq-icon.png";
 
 export default function SubServicePage() {
   const { serviceSlug, subServiceSlug } = useParams();
+  const services = useManagedServices();
   const dispatch = useDispatch();
   const wishlistItems = useSelector((state) => state.wishlist.items);
   const cartItems = useSelector((state) => state.cart.items);

@@ -8,12 +8,14 @@ require("dotenv").config();
 
 const express = require("express");
 const cors = require("cors");
+const mongoose = require("mongoose");
 const connectDB = require("./config/db");
 
 const authRoutes = require("./routes/authRoutes");
 const adminRoutes = require("./routes/adminRoutes");
 const quotationRoutes = require("./routes/quotationRoutes");
 const cartRoutes = require("./routes/cartRoutes");
+const contentRoutes = require("./routes/contentRoutes");
 
 const app = express();
 
@@ -56,7 +58,7 @@ app.use(
 // MIDDLEWARE
 // ===============================
 
-app.use(express.json());
+app.use(express.json({ limit: "15mb" }));
 
 // Vercel reuses warm function instances, so connect once and reuse
 // Mongoose's connection. Local development still connects before opening
@@ -84,6 +86,7 @@ app.get("/api/health", (req, res) => {
 
 app.use("/api/auth", authRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api", contentRoutes);
 app.use("/api/quotations", quotationRoutes);
 app.use("/api", cartRoutes); // exposes /api/cart and /api/wishlist
 
@@ -93,6 +96,12 @@ app.use("/api", cartRoutes); // exposes /api/cart and /api/wishlist
 
 app.use((err, req, res, next) => {
   console.error("Server Error:", err.message);
+
+  if (mongoose.connection.readyState !== 1) {
+    return res.status(503).json({
+      message: "Backend database is unavailable. Check the MongoDB connection and Atlas network access settings.",
+    });
+  }
 
   res.status(500).json({
     message: "Something went wrong",

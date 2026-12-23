@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { services } from "../data/services";
+import useManagedServices from "../hooks/useManagedServices";
 
 import ProductHero from "../components/plans/ProductHero";
 import QuotationRenderer from "../components/plans/quotation/QuotationRenderer";
@@ -23,6 +23,7 @@ export default function PlanPage() {
   subServiceSlug,
   planSlug,
 } = useParams();
+const services = useManagedServices();
 
  // ==========================================================
 // FIND CURRENT SERVICE
@@ -71,6 +72,9 @@ const currentService = subService || service;
   // return early only after every hook has already been called.
   // ==========================================================
   const [selectedPlan, setSelectedPlan] = useState(plan);
+  useEffect(() => {
+    setSelectedPlan(plan);
+  }, [plan]);
 const [quotationSelection, setQuotationSelection] = useState(() => {
   const values = {};
 

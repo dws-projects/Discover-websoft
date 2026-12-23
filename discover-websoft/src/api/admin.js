@@ -90,3 +90,37 @@ export async function downloadQuotationPdf(id) {
   link.remove();
   window.URL.revokeObjectURL(url);
 }
+
+export async function fetchAdminBlogPosts() {
+  const { data } = await adminClient.get("/admin/blog");
+  return data;
+}
+
+export async function fetchAdminBlogPost(id) {
+  const { data } = await adminClient.get(`/admin/blog/${encodeURIComponent(id)}`);
+  return data.post;
+}
+
+export async function createAdminBlogPost(post) {
+  const { data } = await adminClient.post("/admin/blog", post);
+  return data.post;
+}
+
+export async function upsertAdminBlogPost(post) {
+  const { data } = await adminClient.put(`/admin/blog/slug/${encodeURIComponent(post.slug)}`, post);
+  return data.post;
+}
+
+export async function updateAdminBlogPost(id, post) {
+  const { data } = await adminClient.put(`/admin/blog/${id}`, post);
+  return data.post;
+}
+
+export async function deleteAdminBlogPost(id) {
+  await adminClient.delete(`/admin/blog/${id}`);
+}
+
+export async function saveAdminShopPrices(prices) {
+  const { data } = await adminClient.put("/admin/pricing", { prices });
+  return data.prices;
+}

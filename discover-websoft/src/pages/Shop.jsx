@@ -16,8 +16,8 @@ import headingBg from "../assets/heading-bg.png";
 import girlImg from "../assets/faq.png";
 import faqOpenIcon from "../assets/faq-icon1.png";
 import faqCloseIcon from "../assets/faq-icon.png";
-import { services } from "../data/services";
 import FilterSidebar from "../components/FilterSidebar";
+import useManagedServices from "../hooks/useManagedServices";
 
 
 // List of categories shown in the sidebar filter checkboxes
@@ -106,7 +106,6 @@ function DecorativeBubbles() {
 }
 
 export default function Shop() {
-  console.log(services);
   // ==========================================================
   // STATE
   // ==========================================================
@@ -115,6 +114,7 @@ export default function Shop() {
     "All Services",
   ]);
   const [price, setPrice] = useState(1000000);
+  const serviceCatalog = useManagedServices();
 
 
   // Handles checkbox toggling logic for category filters
@@ -143,9 +143,7 @@ export default function Shop() {
   };
 
   // Filters the services list based on search text, selected categories, and price
- const filteredServices = services.filter((service) => {
-  console.log(service.title, service.category, service.price);
-
+ const filteredServices = serviceCatalog.filter((service) => {
   const matchesSearch = service.title
     .toLowerCase()
     .includes(search.toLowerCase());

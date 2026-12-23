@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   fetchQuotations,
   updateQuotationStatus,
@@ -16,6 +16,16 @@ const STATUS_STYLES = {
 };
 
 const STATUS_OPTIONS = ["pending", "contacted", "converted", "closed"];
+
+function getQuotationLoadError(err) {
+  if (!err.response) {
+    return "Cannot reach the backend API. Check that the backend is deployed and VITE_API_URL points to its /api URL.";
+  }
+  if (err.response.status >= 500) {
+    return "The backend or its database is unavailable. Check the backend deployment logs and MongoDB connection.";
+  }
+  return err.response.data?.message || "Could not load quotations.";
+}
 
 export default function AdminDashboard() {
   const navigate = useNavigate();
@@ -38,9 +48,7 @@ export default function AdminDashboard() {
         navigate("/admin/login");
         return;
       }
-      setError(
-        err.response?.data?.message || "Could not load quotations."
-      );
+      setError(getQuotationLoadError(err));
     } finally {
       setLoading(false);
     }
@@ -90,12 +98,17 @@ export default function AdminDashboard() {
             </p>
           </div>
 
-          <button
-            onClick={handleLogout}
-            className="h-[42px] rounded-xl border border-[#202020] px-5 text-[13px] font-semibold text-[#202020] hover:bg-black/5"
-          >
-            Log Out
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <Link to="/admin/content" className="inline-flex h-[42px] items-center rounded-xl bg-[#202020] px-5 text-[13px] font-semibold text-[#F5C15C] hover:bg-black">
+              Blog &amp; Shop Pricing
+            </Link>
+            <button
+              onClick={handleLogout}
+              className="h-[42px] rounded-xl border border-[#202020] px-5 text-[13px] font-semibold text-[#202020] hover:bg-black/5"
+            >
+              Log Out
+            </button>
+          </div>
         </div>
 
         {/* Status filter tabs */}

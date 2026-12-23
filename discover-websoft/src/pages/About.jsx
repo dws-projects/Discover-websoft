@@ -1,21 +1,24 @@
-import { useState } from "react";
+import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import {
   HiArrowRight,
   HiCheck,
-  HiOutlineColorSwatch,
+  HiOutlineChartBar,
   HiOutlineGlobe,
-  HiOutlineSearchCircle,
+  HiOutlinePhotograph,
   HiOutlineShoppingCart,
   HiStar,
 } from "react-icons/hi";
 
 import teamPhoto from "../assets/about-team.png";
-import brandWorkspace from "../assets/about-workspace.png";
+import aboutUsPhoto from "../assets/about-us-photo.png";
 import brandLogo from "../assets/DWS LOGO PNG.png";
+import bubbleBg from "../assets/bubble.png";
+import headingBg from "../assets/heading-bg.png";
 import faqGirl from "../assets/faq.png";
 import faqOpenIcon from "../assets/faq-icon1.png";
 import faqClosedIcon from "../assets/faq-icon.png";
+import FAQ from "../components/FAQ";
 
 const capabilities = [
   {
@@ -29,14 +32,14 @@ const capabilities = [
     title: "SEO & SMM",
     description:
       "Data-driven optimization strategies designed to elevate digital visibility.",
-    Icon: HiOutlineSearchCircle,
+    Icon: HiOutlineChartBar,
     span: "md:col-span-5",
   },
   {
     title: "Graphic Design",
     description:
       "Premium visual communications,\nstriking visual identities.",
-    Icon: HiOutlineColorSwatch,
+    Icon: HiOutlinePhotograph,
     span: "md:col-span-4",
   },
   {
@@ -83,26 +86,31 @@ const principles = [
 
 const faqs = [
   {
+    id: "about-services",
     question: "What services does a Digital Solutions Company provide?",
     answer:
       "A digital solutions company can support your business with website design and development, e-commerce, digital marketing, SEO, branding, graphic design, and professional IT services.",
   },
   {
+    id: "about-web-development",
     question: "How can a Website Development Company help my business?",
     answer:
       "A thoughtfully built website gives customers a clear way to discover your business, understand your services, and contact or buy from you on any device.",
   },
   {
+    id: "about-marketing",
     question: "Why should I choose a professional Digital Marketing Agency?",
     answer:
       "A professional team brings strategy, creative execution, and measurement together so your campaigns reach the right audience and improve over time.",
   },
   {
+    id: "about-seo",
     question: "How does your SEO Company improve website rankings?",
     answer:
       "We improve technical performance, on-page content, and search visibility with a measured plan tailored to your audience and business goals.",
   },
   {
+    id: "about-difference",
     question: "What makes your Company different from others?",
     answer:
       "We combine design, engineering, and ongoing support around your business objectives, with clear communication from the first conversation through delivery.",
@@ -128,8 +136,6 @@ function Dot({ className = "" }) {
 }
 
 export default function About() {
-  const [openFaq, setOpenFaq] = useState(0);
-
   return (
     <main className="overflow-hidden bg-[#FDF6E8] text-[#242323]">
       {/* Hero */}
@@ -246,7 +252,7 @@ export default function About() {
         <div className="relative z-10 mx-auto grid w-full max-w-[1320px] items-center gap-10 lg:grid-cols-[.95fr_1.05fr] lg:gap-[70px]">
           <div className="relative">
             <img
-              src={brandWorkspace}
+              src={aboutUsPhoto}
               alt="A digital workspace and website project"
               className="aspect-[1.08/1] w-full rounded-[7px] object-cover shadow-[0_5px_14px_rgba(0,0,0,.18)]"
             />
@@ -288,7 +294,7 @@ export default function About() {
       </section>
 
       {/* Brand principles */}
-      <section className="relative isolate bg-[#FDF6E8] px-6 py-16 sm:px-10 sm:py-[78px]">
+      <section className="relative isolate bg-[#FDF6E8] px-6 pt-8 pb-20 sm:px-10 sm:pt-8 sm:pb-24">
         <PageDecor className="left-[22%] top-10 h-20 w-20 opacity-60" />
         <PageDecor className="right-[4%] top-[130px] h-24 w-24 opacity-75" />
         <PageDecor className="left-[38%] bottom-10 h-16 w-16 opacity-50" />
@@ -297,107 +303,67 @@ export default function About() {
         <Dot className="right-[12%] bottom-[95px] h-2.5 w-2.5" />
 
         <div className="relative z-10 mx-auto w-full max-w-[1440px]">
-          <div className="text-center">
+          <motion.div
+            className="text-center"
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.4 }}
+            transition={{ duration: 0.5, ease: [0.22, 0.61, 0.36, 1] }}
+          >
             <h2 className="text-[clamp(2rem,3.4vw,3.125rem)] font-extrabold leading-tight tracking-[-.9px]">
               Smart Branding, <span className="text-[#F5A623]">Strong Business</span>
             </h2>
-            <p className="mx-auto mt-3 max-w-[700px] text-[clamp(14px,1.1vw,17px)] leading-[1.4] text-black">
+            <p className="mx-auto mt-3 max-w-[700px] text-[clamp(15px,1.25vw,18px)] leading-[1.4] text-[#4B4B4B]">
               Build a memorable brand identity that attracts customers, creates
               trust, and drives long-term business growth.
             </p>
-          </div>
+          </motion.div>
 
-          <div className="mx-auto mt-12 grid max-w-[1320px] gap-y-9 lg:mt-16 lg:grid-cols-2 lg:gap-x-[4vw]">
+          <div className="mx-auto mt-12 grid max-w-[1320px] gap-y-9 lg:mt-20 lg:grid-cols-2 lg:gap-x-[4vw]">
             <div className="space-y-9 lg:space-y-12 lg:border-r lg:border-[#F5BD58] lg:pr-[7vw]">
-              {principles.slice(0, 3).map((item) => (
-                <Principle key={item.number} item={item} />
+              {principles.slice(0, 3).map((item, index) => (
+                <Principle key={item.number} item={item} index={index} />
               ))}
             </div>
             <div className="space-y-9 lg:space-y-12 lg:pl-1">
-              {principles.slice(3).map((item) => (
-                <Principle key={item.number} item={item} />
+              {principles.slice(3).map((item, index) => (
+                <Principle key={item.number} item={item} index={index + 3} />
               ))}
             </div>
           </div>
         </div>
       </section>
 
-      {/* About page FAQ */}
-      <section className="relative isolate bg-[#FDF6E8] px-6 pb-20 pt-10 sm:px-10 sm:pb-24">
-        <PageDecor className="left-[2%] top-[100px] h-16 w-16 opacity-60" />
-        <PageDecor className="right-[1%] top-[180px] h-20 w-20 opacity-50" />
-        <PageDecor className="left-[49%] bottom-10 h-16 w-16 opacity-50" />
-        <Dot className="left-[27%] top-[95px] h-2 w-2" />
-        <Dot className="right-[29%] top-[125px]" />
-
-        <div className="relative z-10 mx-auto w-full max-w-[1320px]">
-          <div className="text-center">
-            <h2 className="text-[clamp(2.25rem,4vw,3.5rem)] font-extrabold leading-tight tracking-[-.9px]">
-              Frequently <span className="text-[#F5A623]">Asked Questions</span>
-            </h2>
-            <p className="mx-auto mt-3 max-w-[760px] text-[clamp(15px,1.3vw,19px)] leading-[1.45] text-black">
-              Discover how our services have helped businesses grow through
-              real experiences, success stories, and client feedback.
-            </p>
-          </div>
-
-          <div className="mt-10 grid items-end gap-7 md:grid-cols-[.72fr_1.28fr] md:gap-12 lg:mt-12">
-            <div className="mx-auto flex w-full max-w-[340px] items-end self-end md:mx-0 md:max-w-none">
-              <img
-                src={faqGirl}
-                alt="Discover Websoft assistant"
-                className="max-h-[460px] w-full object-contain object-bottom"
-              />
-            </div>
-            <div className="space-y-3">
-              {faqs.map((faq, index) => {
-                const expanded = openFaq === index;
-                return (
-                  <article
-                    key={faq.question}
-                    className={`overflow-hidden rounded-[12px] border border-[#F3D08A] bg-gradient-to-r from-[#FFE7B2] to-[#FFD78D] shadow-[0_5px_12px_rgba(0,0,0,.06)] ${index % 2 ? "md:ml-8" : "md:mr-8"}`}
-                  >
-                    <button
-                      type="button"
-                      aria-expanded={expanded}
-                      onClick={() => setOpenFaq(expanded ? -1 : index)}
-                      className="flex min-h-[54px] w-full items-center justify-between gap-4 px-4 py-4 text-left text-[clamp(14px,1.1vw,17px)] font-medium sm:px-5"
-                    >
-                      <span>{faq.question}</span>
-                      <img
-                        src={expanded ? faqOpenIcon : faqClosedIcon}
-                        alt=""
-                        className="h-[14px] w-[14px] shrink-0"
-                      />
-                    </button>
-                    {expanded && (
-                      <p className="border-t border-[#F2D08E] px-4 py-3 text-[13px] leading-[1.5] text-black sm:px-5 sm:text-[15px]">
-                        {faq.answer}
-                      </p>
-                    )}
-                  </article>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      </section>
+      <FAQ
+        faqData={faqs}
+        bubbleBg={bubbleBg}
+        headingBg={headingBg}
+        girlImg={faqGirl}
+        faqOpenIcon={faqOpenIcon}
+        faqCloseIcon={faqClosedIcon}
+      />
     </main>
   );
 }
 
-function Principle({ item }) {
+function Principle({ item, index }) {
   return (
-    <article className="flex items-start gap-4 sm:gap-6">
+    <motion.article
+      className="flex items-start gap-4 sm:gap-6"
+      initial={{ opacity: 0, y: 14 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.35 }}
+      transition={{ duration: 0.45, delay: index * 0.07, ease: [0.22, 0.61, 0.36, 1] }}
+    >
       <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[6px] bg-[#FFD789] text-sm font-bold shadow-[0_2px_3px_rgba(0,0,0,.2)] sm:h-10 sm:w-10 sm:text-base">
         {item.number}
       </span>
       <div>
-        <h3 className="text-[clamp(18px,1.8vw,27px)] font-semibold leading-tight">{item.title}</h3>
-        <p className="mt-2 max-w-[540px] text-[clamp(15px,1.25vw,18px)] leading-[1.4] text-black">
+        <h3 className="text-[clamp(18px,1.8vw,30px)] font-semibold leading-tight">{item.title}</h3>
+        <p className="mt-2 max-w-[540px] text-[clamp(15px,1.3vw,20px)] leading-[1.4] text-[#4B4B4B]">
           {item.description}
         </p>
       </div>
-    </article>
+    </motion.article>
   );
 }

@@ -7,8 +7,9 @@ import {
   HiOutlinePhone,
 } from "react-icons/hi";
 import {
-  FaGlobe,
-  FaShareAlt,
+  FaInstagram,
+  FaFacebookF,
+  FaWhatsapp,
 } from "react-icons/fa";
 
 const quickLinks = [
@@ -50,30 +51,44 @@ text-white/55"
               brand's digital presence globally.
             </p>
             <div className="mt-8 flex items-center gap-5">
-              <button
-                className="
-                  transition
-                  hover:text-[#F5A623]
-                "
+              <a
+                href="https://www.instagram.com/discoverwebsoft/"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Discover Websoft on Instagram"
+                title="Instagram"
+                className="transition hover:text-[#F5A623]"
               >
-                <FaGlobe />
-              </button>
-              <button
-                className="
-                  transition
-                  hover:text-[#F5A623]
-                "
+                <FaInstagram />
+              </a>
+              <a
+                href="https://www.facebook.com/discoverwebsoft/"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Discover Websoft on Facebook"
+                title="Facebook"
+                className="transition hover:text-[#F5A623]"
               >
-                <FaShareAlt />
-              </button>
-              <button
-                className="
-                  transition
-                  hover:text-[#F5A623]
-                "
+                <FaFacebookF />
+              </a>
+              <a
+                href="https://wa.me/917489963385"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Chat with Discover Websoft on WhatsApp"
+                title="WhatsApp"
+                className="transition hover:text-[#F5A623]"
+              >
+                <FaWhatsapp />
+              </a>
+              <a
+                href="mailto:info@discoverwebsoft.com"
+                aria-label="Email Discover Websoft"
+                title="Email"
+                className="transition hover:text-[#F5A623]"
               >
                 <HiOutlineMail />
-              </button>
+              </a>
             </div>
           </div>
 
