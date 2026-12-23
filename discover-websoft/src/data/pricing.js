@@ -69,14 +69,40 @@ export function applyPricingOverrides(services, overrides = {}) {
 
 function mergePlanEdits(plan, edit) {
   if (!edit) return plan;
+  const nextQuotation = plan.quotation
+    ? {
+        ...plan.quotation,
+        values: edit.quotationValues
+          ? { ...(plan.quotation.values || {}), ...edit.quotationValues }
+          : plan.quotation.values,
+        extraPagePrice:
+          edit.extraPagePrice !== undefined && edit.extraPagePrice !== ""
+            ? Number(edit.extraPagePrice)
+            : plan.quotation.extraPagePrice,
+        perProductPrice:
+          edit.perProductPrice !== undefined && edit.perProductPrice !== ""
+            ? Number(edit.perProductPrice)
+            : plan.quotation.perProductPrice,
+        mockupPrice:
+          edit.mockupPrice !== undefined && edit.mockupPrice !== ""
+            ? Number(edit.mockupPrice)
+            : plan.quotation.mockupPrice,
+      }
+    : plan.quotation;
+
   return {
     ...plan,
+    tag: edit.tag !== undefined && edit.tag !== "" ? edit.tag : plan.tag,
     name: edit.name || plan.name,
     title: edit.name || plan.title,
     price: edit.price !== undefined && edit.price !== "" ? Number(edit.price) : plan.price,
     priceUnit: edit.priceUnit !== undefined ? edit.priceUnit : plan.priceUnit,
     description: edit.description !== undefined ? edit.description : plan.description,
+    image: edit.image || plan.image,
+    deliverables: Array.isArray(edit.deliverables) ? edit.deliverables : plan.deliverables,
+    readMore: Array.isArray(edit.readMore) ? edit.readMore : plan.readMore,
     features: Array.isArray(edit.features) ? edit.features : plan.features,
+    quotation: nextQuotation,
     hidden: Boolean(edit.hidden),
   };
 }

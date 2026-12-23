@@ -250,7 +250,12 @@ export default function AdminContentDashboard() {
     setError("");
     setNotice("");
     try {
-      const updated = await saveAdminShopPrices(prices, serviceEdits, customServices);
+      const cleanPrices = Object.fromEntries(
+        Object.entries(prices)
+          .filter(([, val]) => val !== "" && val !== null && val !== undefined && Number.isFinite(Number(val)))
+          .map(([k, val]) => [k, Number(val)])
+      );
+      const updated = await saveAdminShopPrices(cleanPrices, serviceEdits, customServices);
       setPrices((current) => ({ ...current, ...(updated.prices || {}) }));
       setServiceEdits(updated.serviceEdits || {});
       setCustomServices(Array.isArray(updated.customServices) ? updated.customServices : []);
@@ -516,22 +521,67 @@ export default function AdminContentDashboard() {
                           <label className="block text-xs font-bold text-slate-600">Or upload image<input type="file" accept="image/*" onChange={(e) => readImageFile(e.target.files?.[0], (img) => updateServiceField(service.slug, "image", img), setError)} className="mt-1 block w-full text-xs text-slate-700 file:mr-2 file:rounded-lg file:border-0 file:bg-[#FFF0E7] file:px-2.5 file:py-1.5 file:font-bold file:text-[#E85B22]" /></label>
                         </div>
 
-                        {/* Existing plans editor */}
+                        {/* Existing plans editor (Single Product / Plan Page fields) */}
                         {basePlans.length > 0 && (
                           <div className="space-y-3">
-                            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">Plans</h4>
-                            <div className="grid gap-3 md:grid-cols-2">
+                            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">Plans &amp; Single Product Page Content</h4>
+                            <div className="grid gap-4 md:grid-cols-2">
                               {basePlans.map((plan) => {
                                 const pKey = planPriceKey(service, plan);
                                 const pEdit = edit.plans?.[pKey] || {};
+                                const qValues = plan.quotation?.values || {};
+                                const qEditValues = pEdit.quotationValues || {};
                                 return (
-                                  <div key={pKey} className="space-y-2 rounded-lg border border-slate-200 bg-slate-50 p-3">
+                                  <div key={pKey} className="space-y-2.5 rounded-lg border border-slate-200 bg-slate-50 p-3.5">
                                     <div className="flex items-center justify-between gap-2">
-                                      <input value={pEdit.name ?? plan.name} onChange={(e) => updatePlanField(service.slug, pKey, "name", e.target.value)} className="flex-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-sm font-bold" />
-                                      <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-600"><input type="checkbox" checked={Boolean(pEdit.hidden)} onChange={(e) => updatePlanField(service.slug, pKey, "hidden", e.target.checked)} className="h-3.5 w-3.5 accent-[#FF5722]" />Hide</label>
+                                      <input value={pEdit.name ?? plan.name} onChange={(e) => updatePlanField(service.slug, pKey, "name", e.target.value)} placeholder="Plan name" className="flex-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-sm font-bold" />
+                                      <input value={pEdit.tag ?? (plan.tag || "")} onChange={(e) => updatePlanField(service.slug, pKey, "tag", e.target.value)} placeholder="Badge (e.g. STANDARD)" className="w-28 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-semibold uppercase" />
+                                      <label className="flex items-center gap-1 text-xs font-semibold text-slate-600"><input type="checkbox" checked={Boolean(pEdit.hidden)} onChange={(e) => updatePlanField(service.slug, pKey, "hidden", e.target.checked)} className="h-3.5 w-3.5 accent-[#FF5722]" />Hide</label>
                                     </div>
-                                    <input value={pEdit.description ?? (plan.description || "")} onChange={(e) => updatePlanField(service.slug, pKey, "description", e.target.value)} placeholder="Plan description" className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs" />
-                                    <textarea rows="3" value={featuresToText(pEdit.features ?? plan.features ?? plan.deliverables)} onChange={(e) => updatePlanField(service.slug, pKey, "features", e.target.value.split("\n"))} placeholder="Features (one per line)" className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs" />
+                                    <textarea rows="2" value={pEdit.description ?? (plan.description || "")} onChange={(e) => updatePlanField(service.slug, pKey, "description", e.target.value)} placeholder="Plan description" className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs" />
+                                    <div className="grid grid-cols-2 gap-2">
+                                      <input value={pEdit.image || ""} onChange={(e) => updatePlanField(service.slug, pKey, "image", e.target.value)} placeholder="Plan image URL (optional)" className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs" />
+                                      <input type="file" accept="image/*" onChange={(e) => readImageFile(e.target.files?.[0], (img) => updatePlanField(service.slug, pKey, "image", img), setError)} className="block w-full text-xs text-slate-700 file:mr-2 file:rounded file:border-0 file:bg-[#FFF0E7] file:px-2 file:py-1 file:font-bold file:text-[#E85B22]" />
+                                    </div>
+                                    <div>
+                                      <span className="block text-[11px] font-bold text-slate-600">Deliverables (one per line)</span>
+                                      <textarea rows="3" value={featuresToText(pEdit.deliverables ?? plan.deliverables ?? plan.features)} onChange={(e) => updatePlanField(service.slug, pKey, "deliverables", e.target.value.split("\n").filter((l) => l.trim()))} placeholder="Deliverables (one per line)" className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs" />
+                                    </div>
+                                    <div>
+                                      <span className="block text-[11px] font-bold text-slate-600">Read More points (one per line)</span>
+                                      <textarea rows="2" value={featuresToText(pEdit.readMore ?? plan.readMore)} onChange={(e) => updatePlanField(service.slug, pKey, "readMore", e.target.value.split("\n").filter((l) => l.trim()))} placeholder="Read More points (one per line)" className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs" />
+                                    </div>
+                                    {Object.keys(qValues).length > 0 && (
+                                      <div className="rounded-lg border border-slate-200 bg-white p-2.5">
+                                        <span className="block text-[11px] font-bold text-slate-600">Customised Quotation Calculator Prices (₹)</span>
+                                        <div className="mt-1.5 grid grid-cols-2 gap-2">
+                                          {Object.entries(qValues).map(([qKey, qVal]) => typeof qVal === "number" ? (
+                                            <label key={qKey} className="text-[11px] text-slate-600">
+                                              <span className="capitalize">{qKey}</span>
+                                              <input
+                                                type="number"
+                                                min="0"
+                                                value={qEditValues[qKey] ?? qVal}
+                                                onChange={(e) => updatePlanField(service.slug, pKey, "quotationValues", { ...qEditValues, [qKey]: e.target.value === "" ? "" : Number(e.target.value) })}
+                                                className="mt-0.5 w-full rounded border border-slate-200 px-2 py-1 text-xs font-semibold"
+                                              />
+                                            </label>
+                                          ) : null)}
+                                          {plan.quotation?.extraPagePrice !== undefined && (
+                                            <label className="text-[11px] text-slate-600">
+                                              <span>Extra Page Price</span>
+                                              <input
+                                                type="number"
+                                                min="0"
+                                                value={pEdit.extraPagePrice ?? plan.quotation.extraPagePrice}
+                                                onChange={(e) => updatePlanField(service.slug, pKey, "extraPagePrice", e.target.value === "" ? "" : Number(e.target.value))}
+                                                className="mt-0.5 w-full rounded border border-slate-200 px-2 py-1 text-xs font-semibold"
+                                              />
+                                            </label>
+                                          )}
+                                        </div>
+                                      </div>
+                                    )}
                                   </div>
                                 );
                               })}
