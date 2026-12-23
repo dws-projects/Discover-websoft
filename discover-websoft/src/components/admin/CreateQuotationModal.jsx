@@ -1,7 +1,8 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { HiX } from "react-icons/hi";
 import useManagedServices from "../../hooks/useManagedServices";
 import { createAdminQuotation, downloadQuotationPdf } from "../../api/admin";
+import QuotationRenderer from "../plans/quotation/QuotationRenderer";
 
 function collectServicePlans(service) {
   if (!service) return [];
@@ -13,6 +14,7 @@ function collectServicePlans(service) {
         slug: p.slug,
         name: p.name,
         price: Number(p.price) || 0,
+        raw: p,
       });
     }
   }
@@ -25,6 +27,8 @@ function collectServicePlans(service) {
             slug: p.slug,
             name: `${sub.title} - ${p.name}`,
             price: Number(p.price) || 0,
+            subServiceSlug: sub.slug,
+            raw: p,
           });
         }
       }
@@ -32,6 +36,67 @@ function collectServicePlans(service) {
   }
 
   return plans;
+}
+
+function buildInitialSelection(service, planSlug) {
+  const values = {};
+  if (service?.quotationStructure) {
+    service.quotationStructure.forEach((item) => {
+      values[item.id] = planSlug;
+    });
+  }
+  return {
+    selections: values,
+    extraPages: 1,
+    products: 1,
+    mockups: 1,
+    quantity: 1,
+    selectedPlan: planSlug,
+    platforms: {},
+  };
+}
+
+function computeQuotationSubtotal(service, quotationSelection) {
+  if (!service) return 0;
+  const quotationType = service.quotationType;
+
+  if (quotationType === "social") {
+    const platforms = quotationSelection?.platforms || {};
+    return Object.values(platforms).reduce(
+      (sum, item) => sum + (Number(item?.price) || 0) * (Number(item?.count) || 1),
+      0
+    );
+  }
+
+  if (quotationType === "quantity" || quotationType === "bundle") {
+    const selectedPlan =
+      service.plans?.find((p) => p.slug === quotationSelection?.selectedPlan) ||
+      service.plans?.[0];
+    return (Number(selectedPlan?.price) || 0) * (Number(quotationSelection?.quantity) || 1);
+  }
+
+  if (service.quotationStructure && Array.isArray(service.plans)) {
+    let sum = 0;
+    service.quotationStructure.forEach((feature) => {
+      const selectedPlanSlug = quotationSelection?.selections?.[feature.id];
+      const selectedPlan = service.plans.find((p) => p.slug === selectedPlanSlug);
+      const val = selectedPlan?.quotation?.values?.[feature.id];
+      if (typeof val === "number") sum += val;
+    });
+
+    const selectedWebsitePlan =
+      service.plans.find((p) => p.slug === quotationSelection?.selections?.website) || {};
+    const extraPagePrice = selectedWebsitePlan?.quotation?.extraPagePrice || 0;
+    const perProductPrice = selectedWebsitePlan?.quotation?.perProductPrice || 0;
+    const mockupPrice = selectedWebsitePlan?.quotation?.mockupPrice || 0;
+
+    sum += (Number(quotationSelection?.extraPages) || 0) * extraPagePrice;
+    sum += (Number(quotationSelection?.products) || 0) * perProductPrice;
+    sum += (Number(quotationSelection?.mockups) || 0) * mockupPrice;
+    return sum;
+  }
+
+  return 0;
 }
 
 export default function CreateQuotationModal({ onClose, onCreated }) {
@@ -50,6 +115,9 @@ export default function CreateQuotationModal({ onClose, onCreated }) {
   const [baseAmount, setBaseAmount] = useState(
     initialPlan?.price ? String(initialPlan.price) : ""
   );
+  const [quotationSelection, setQuotationSelection] = useState(() =>
+    buildInitialSelection(initialService, initialPlan?.slug)
+  );
   const [customRequirements, setCustomRequirements] = useState("");
   const [adminNote, setAdminNote] = useState("");
 
@@ -67,6 +135,27 @@ export default function CreateQuotationModal({ onClose, onCreated }) {
     [selectedService]
   );
 
+  const selectedPlanObj = useMemo(
+    () =>
+      selectedService?.plans?.find((p) => p.slug === planSlug) ||
+      selectedService?.plans?.[0],
+    [selectedService, planSlug]
+  );
+
+  const hasInteractiveQuotation = Boolean(
+    quotationMode === "custom" &&
+      selectedService?.quotationType &&
+      (selectedService?.plans?.length || selectedService?.quotationStructure)
+  );
+
+  useEffect(() => {
+    if (!hasInteractiveQuotation) return;
+    const computed = computeQuotationSubtotal(selectedService, quotationSelection);
+    if (computed > 0) {
+      setBaseAmount(String(computed));
+    }
+  }, [hasInteractiveQuotation, selectedService, quotationSelection]);
+
   function handleServiceChange(nextSlug) {
     setServiceSlug(nextSlug);
     const nextService = services.find((s) => s.slug === nextSlug);
@@ -76,10 +165,12 @@ export default function CreateQuotationModal({ onClose, onCreated }) {
       setPlanSlug(first.slug);
       setCustomPlanName(first.name);
       setBaseAmount(first.price ? String(first.price) : "");
+      setQuotationSelection(buildInitialSelection(nextService, first.slug));
     } else {
       setPlanSlug("custom-plan");
       setCustomPlanName("");
       setBaseAmount("");
+      setQuotationSelection(buildInitialSelection(nextService, ""));
     }
   }
 
@@ -93,6 +184,7 @@ export default function CreateQuotationModal({ onClose, onCreated }) {
     if (found) {
       setCustomPlanName(found.name);
       setBaseAmount(found.price ? String(found.price) : "");
+      setQuotationSelection(buildInitialSelection(selectedService, found.slug));
     }
   }
 
@@ -124,6 +216,19 @@ export default function CreateQuotationModal({ onClose, onCreated }) {
       availablePlans.find((p) => p.slug === planSlug)?.name ||
       planSlug;
 
+    const detailsPayload = hasInteractiveQuotation
+      ? {
+          ...quotationSelection,
+          ...(customRequirements.trim() ? { note: customRequirements.trim() } : {}),
+        }
+      : {
+          note:
+            customRequirements.trim() ||
+            (quotationMode === "quick_quote"
+              ? "Created by admin (Quick Quote)"
+              : "Created by admin (Customised Quotation)"),
+        };
+
     const payload = {
       customerName: customerName.trim(),
       customerEmail: customerEmail.trim() || undefined,
@@ -140,14 +245,7 @@ export default function CreateQuotationModal({ onClose, onCreated }) {
       cgst: quotationMode === "custom" ? cgst : undefined,
       sgst: quotationMode === "custom" ? sgst : undefined,
       grandTotal: numericBase > 0 ? grandTotal : undefined,
-      details: customRequirements.trim()
-        ? { note: customRequirements.trim() }
-        : {
-            note:
-              quotationMode === "quick_quote"
-                ? "Created by admin (Quick Quote)"
-                : "Created by admin (Customised Quotation)",
-          },
+      details: detailsPayload,
       adminNote: adminNote.trim() || undefined,
       sendEmail: action === "send",
     };
@@ -181,7 +279,9 @@ export default function CreateQuotationModal({ onClose, onCreated }) {
       onClick={onClose}
     >
       <div
-        className="max-h-[90vh] w-full max-w-[680px] overflow-y-auto rounded-[20px] border border-[#E7CF99] bg-[#FDF6E8] shadow-[0_20px_45px_rgba(0,0,0,.25)]"
+        className={`max-h-[92vh] w-full overflow-y-auto rounded-[20px] border border-[#E7CF99] bg-[#FDF6E8] shadow-[0_20px_45px_rgba(0,0,0,.25)] ${
+          hasInteractiveQuotation ? "max-w-[980px]" : "max-w-[680px]"
+        }`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -205,7 +305,7 @@ export default function CreateQuotationModal({ onClose, onCreated }) {
 
         <div className="space-y-4 p-6">
           {/* Type toggle */}
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <button
               type="button"
               onClick={() => setQuotationMode("quick_quote")}
@@ -306,6 +406,18 @@ export default function CreateQuotationModal({ onClose, onCreated }) {
               </select>
             </div>
           </div>
+
+          {/* Same Customised Quotation configurator as Shop/Plan pages */}
+          {hasInteractiveQuotation && (
+            <div className="overflow-x-auto rounded-2xl border border-[#E7CF99] bg-[#FDF6E8] p-2">
+              <QuotationRenderer
+                service={selectedService}
+                selectedPlan={selectedPlanObj}
+                quotationSelection={quotationSelection}
+                setQuotationSelection={setQuotationSelection}
+              />
+            </div>
+          )}
 
           {/* Plan display name & amount */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

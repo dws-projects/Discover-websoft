@@ -22,6 +22,17 @@ import {
 } from "../api/admin";
 import { fetchShopConfig } from "../api/content";
 
+function featuresToText(val) {
+  if (Array.isArray(val)) return val.join("\n");
+  if (typeof val === "string") return val;
+  if (val && typeof val === "object") {
+    return Object.entries(val)
+      .map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(", ") : String(v)}`)
+      .join("\n");
+  }
+  return "";
+}
+
 const newPost = () => ({
   title: "",
   slug: "",
@@ -520,7 +531,7 @@ export default function AdminContentDashboard() {
                                       <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-600"><input type="checkbox" checked={Boolean(pEdit.hidden)} onChange={(e) => updatePlanField(service.slug, pKey, "hidden", e.target.checked)} className="h-3.5 w-3.5 accent-[#FF5722]" />Hide</label>
                                     </div>
                                     <input value={pEdit.description ?? (plan.description || "")} onChange={(e) => updatePlanField(service.slug, pKey, "description", e.target.value)} placeholder="Plan description" className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs" />
-                                    <textarea rows="3" value={(pEdit.features ?? plan.features ?? []).join("\n")} onChange={(e) => updatePlanField(service.slug, pKey, "features", e.target.value.split("\n"))} placeholder="Features (one per line)" className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs" />
+                                    <textarea rows="3" value={featuresToText(pEdit.features ?? plan.features ?? plan.deliverables)} onChange={(e) => updatePlanField(service.slug, pKey, "features", e.target.value.split("\n"))} placeholder="Features (one per line)" className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs" />
                                   </div>
                                 );
                               })}
@@ -541,7 +552,7 @@ export default function AdminContentDashboard() {
                                     <button type="button" onClick={() => removeAddedPlan(service.slug, idx)} className="text-xs font-bold text-rose-600">Remove</button>
                                   </div>
                                   <input value={plan.description || ""} onChange={(e) => updateAddedPlan(service.slug, idx, "description", e.target.value)} placeholder="Plan description" className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs" />
-                                  <textarea rows="3" value={(plan.features || []).join("\n")} onChange={(e) => updateAddedPlan(service.slug, idx, "features", e.target.value.split("\n"))} placeholder="Features (one per line)" className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs" />
+                                  <textarea rows="3" value={featuresToText(plan.features)} onChange={(e) => updateAddedPlan(service.slug, idx, "features", e.target.value.split("\n"))} placeholder="Features (one per line)" className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs" />
                                 </div>
                               ))}
                             </div>
