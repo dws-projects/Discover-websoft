@@ -12,7 +12,7 @@ export default function QuotationSection({
 
       <div className="absolute left-[45%] top-[150px] h-[12px] w-[12px] rounded-full bg-[#F5A623]/50"></div>
 
-      <div className="mx-auto max-w-[1440px] px-10">
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-10">
 
         {/* Heading */}
 
@@ -44,7 +44,7 @@ export default function QuotationSection({
 
           {/* Left */}
 
-          <div className="flex-1">
+          <div className="min-w-0 flex-1 overflow-x-auto">
 
             {children}
 
