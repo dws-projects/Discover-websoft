@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 const {
   createQuotation,
+  createAdminQuotation,
   listQuotations,
   getQuotation,
   updateQuotationStatus,
@@ -17,6 +18,7 @@ const { attachUserIfPresent } = require("../middleware/optionalAuthMiddleware");
 router.post("/", attachUserIfPresent, createQuotation);
 
 // Admin only -- viewing and managing submitted quotations
+router.post("/admin", requireAdmin, createAdminQuotation);
 router.get("/", requireAdmin, listQuotations);
 router.get("/:id", requireAdmin, getQuotation);
 router.patch("/:id/status", requireAdmin, updateQuotationStatus);

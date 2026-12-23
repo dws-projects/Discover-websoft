@@ -66,6 +66,11 @@ export async function updateQuotationStatus(id, status) {
 // by email, with an optional note attached -- e.g. a summary of a call
 // or in-person discussion. The note is saved on the quotation too, so
 // it's visible next time this record is opened.
+export async function createAdminQuotation(payload) {
+  const { data } = await adminClient.post("/quotations/admin", payload);
+  return data;
+}
+
 export async function sendQuotationToCustomer(id, adminNote) {
   const { data } = await adminClient.post(`/quotations/${id}/send`, {
     adminNote,
@@ -120,7 +125,11 @@ export async function deleteAdminBlogPost(id) {
   await adminClient.delete(`/admin/blog/${id}`);
 }
 
-export async function saveAdminShopPrices(prices) {
-  const { data } = await adminClient.put("/admin/pricing", { prices });
-  return data.prices;
+export async function saveAdminShopPrices(prices, serviceEdits = {}, customServices = []) {
+  const { data } = await adminClient.put("/admin/pricing", {
+    prices,
+    serviceEdits,
+    customServices,
+  });
+  return data;
 }

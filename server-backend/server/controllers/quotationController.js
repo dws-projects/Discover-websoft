@@ -356,8 +356,96 @@ async function sendQuotationToCustomer(req, res) {
   }
 }
 
+// POST /api/quotations/admin  (admin only)
+// Allows the admin to create a quick or customised quotation for any customer
+// and optionally email it (with PDF + T&C + adminNote) immediately.
+async function createAdminQuotation(req, res) {
+  try {
+    const {
+      customerName,
+      customerPhone,
+      customerEmail,
+      serviceSlug,
+      subServiceSlug,
+      subSubServiceSlug,
+      planSlug,
+      planName,
+      quotationType = "quick_quote",
+      planPrice,
+      details,
+      subtotal,
+      cgst,
+      sgst,
+      igst,
+      grandTotal,
+      adminNote,
+      sendEmail: shouldSendEmail = false,
+    } = req.body;
+
+    if (!serviceSlug || !planSlug) {
+      return res.status(400).json({ message: "Service and plan are required" });
+    }
+
+    if (shouldSendEmail && !customerEmail) {
+      return res.status(400).json({
+        message: "Customer email is required to send the quotation.",
+      });
+    }
+
+    const quotation = await Quotation.create({
+      customerName,
+      customerPhone,
+      customerEmail,
+      serviceSlug,
+      subServiceSlug,
+      subSubServiceSlug,
+      planSlug,
+      planName,
+      quotationType,
+      planPrice,
+      details,
+      subtotal,
+      cgst,
+      sgst,
+      igst,
+      grandTotal,
+      adminNote: adminNote?.trim() || undefined,
+      lastSentAt: shouldSendEmail ? new Date() : undefined,
+    });
+
+    if (!shouldSendEmail) {
+      return res.status(201).json({ quotation, customerEmailSent: false });
+    }
+
+    const emailStatus = await sendQuotationEmails({
+      quotation,
+      customerName: quotation.customerName,
+      customerEmail: quotation.customerEmail,
+      planName: quotation.planName,
+      adminNote: quotation.adminNote,
+      notifyAdmin: false,
+    });
+
+    if (!emailStatus.customerEmailSent) {
+      return res.status(502).json({
+        message:
+          "Quotation saved, but the email could not be delivered. Check the SMTP configuration and server logs.",
+        quotation,
+        customerEmailSent: false,
+      });
+    }
+
+    res.status(201).json({ quotation, ...emailStatus });
+  } catch (err) {
+    res
+      .status(500)
+      .json({ message: "Could not create quotation", error: err.message });
+  }
+}
+
 module.exports = {
   createQuotation,
+  createAdminQuotation,
   listQuotations,
   getQuotation,
   updateQuotationStatus,

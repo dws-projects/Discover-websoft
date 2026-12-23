@@ -1,16 +1,16 @@
 import { useEffect, useState } from "react";
 import { services as defaultServices } from "../data/services";
-import { fetchShopPriceOverrides } from "../api/content";
-import { applyPricingOverrides } from "../data/pricing";
+import { fetchShopConfig } from "../api/content";
+import { applyShopConfig } from "../data/pricing";
 
 export default function useManagedServices() {
   const [services, setServices] = useState(defaultServices);
 
   useEffect(() => {
     let active = true;
-    fetchShopPriceOverrides()
-      .then((overrides) => {
-        if (active) setServices(applyPricingOverrides(defaultServices, overrides));
+    fetchShopConfig()
+      .then((config) => {
+        if (active) setServices(applyShopConfig(defaultServices, config));
       })
       .catch(() => {
         if (active) setServices(defaultServices);

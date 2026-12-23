@@ -39,19 +39,34 @@ export default function BlogPost() {
     const previousTitle = document.title;
     const title = post.pageTitle || `${post.title} | Discover Websoft`;
     document.title = title;
-    let descriptionMeta = document.querySelector('meta[name="description"]');
-    const createdMeta = !descriptionMeta;
-    if (!descriptionMeta) {
-      descriptionMeta = document.createElement("meta");
-      descriptionMeta.name = "description";
-      document.head.appendChild(descriptionMeta);
-    }
-    const previousDescription = descriptionMeta.content;
-    descriptionMeta.content = post.pageDescription || post.excerpt || "";
+
+    const cleanups = [];
+    const setMeta = (attrName, attrValue, content) => {
+      let el = document.querySelector(`meta[${attrName}="${attrValue}"]`);
+      const created = !el;
+      const prev = el?.content || "";
+      if (!el) {
+        el = document.createElement("meta");
+        el.setAttribute(attrName, attrValue);
+        document.head.appendChild(el);
+      }
+      el.content = content;
+      cleanups.push(() => {
+        if (created) el.remove();
+        else el.content = prev;
+      });
+    };
+
+    const description = post.pageDescription || post.excerpt || "";
+    setMeta("name", "description", description);
+    setMeta("property", "og:title", title);
+    setMeta("property", "og:description", description);
+    if (post.image) setMeta("property", "og:image", post.image);
+    if (post.imageLocation) setMeta("name", "geo.placename", post.imageLocation);
+
     return () => {
       document.title = previousTitle;
-      if (createdMeta) descriptionMeta.remove();
-      else descriptionMeta.content = previousDescription;
+      cleanups.forEach((fn) => fn());
     };
   }, [post]);
 

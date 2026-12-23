@@ -218,14 +218,17 @@ export default function Shop() {
 
           {/* ---------------- SERVICE CARDS GRID ---------------- */}
           <div className="w-full min-w-0 flex-1 self-start">
-            <div className="grid grid-cols-1 gap-x-[18px] gap-y-[28px] sm:grid-cols-2 xl:grid-cols-4">
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
               {filteredServices.map((service) => (
                 <div
                   key={service.id}
                   className="
                     group
                     relative
-                    h-[294px]
+                    flex
+                    min-h-[304px]
+                    flex-col
+                    items-center
                     overflow-hidden
                     rounded-[18px]
                     border
@@ -233,7 +236,7 @@ export default function Shop() {
                     bg-gradient-to-b
                     from-[#FFEFCF]
                     to-[#FFE2A7]
-                    p-[18px]
+                    p-5
                     shadow-[0_10px_22px_rgba(0,0,0,.08)]
                     transition-all
                     duration-300
@@ -276,7 +279,11 @@ export default function Shop() {
                   {/* Service title */}
                   <h3
                     className="
-                      mt-5
+                      mt-4
+                      flex
+                      min-h-[48px]
+                      items-center
+                      justify-center
                       text-center
                       text-[18px]
                       font-bold
@@ -292,8 +299,12 @@ export default function Shop() {
                     className="
                       mx-auto
                       mt-2
-                      h-[36px]
-                      w-[170px]
+                      flex
+                      min-h-[40px]
+                      w-full
+                      max-w-[190px]
+                      items-center
+                      justify-center
                       text-center
                       text-[13px]
                       leading-[18px]
@@ -304,37 +315,35 @@ export default function Shop() {
                   </p>
 
                   {/* Plans button */}
-                  <Link
-                    to={`/shop/${service.slug}`}
-                    className="
-                      absolute
-                      bottom-[18px]
-                      left-1/2
-                      flex
-                      h-[42px]
-                      w-[132px]
-                      -translate-x-1/2
-                      items-center
-                      justify-center
-                      rounded-[10px]
-                      border
-                      border-white
-                      bg-gradient-to-b
-                      from-[#FFE6AF]
-                      to-[#FFD488]
-                      text-[14px]
-                      font-semibold
-                      text-[#202020]
-                      shadow-[0_4px_8px_rgba(0,0,0,.08)]
-                      transition-all
-                      duration-300
-                      hover:scale-105
-                      hover:from-[#F5A623]
-                      hover:to-[#F8B038]
-                    "
-                  >
-                  View Plans
-                  </Link>
+                  <div className="mt-auto pt-4">
+                    <Link
+                      to={`/shop/${service.slug}`}
+                      className="
+                        flex
+                        h-[42px]
+                        w-[132px]
+                        items-center
+                        justify-center
+                        rounded-[10px]
+                        border
+                        border-white
+                        bg-gradient-to-b
+                        from-[#FFE6AF]
+                        to-[#FFD488]
+                        text-[14px]
+                        font-semibold
+                        text-[#202020]
+                        shadow-[0_4px_8px_rgba(0,0,0,.08)]
+                        transition-all
+                        duration-300
+                        hover:scale-105
+                        hover:from-[#F5A623]
+                        hover:to-[#F8B038]
+                      "
+                    >
+                      View Plans
+                    </Link>
+                  </div>
                 </div>
               ))}
             </div>

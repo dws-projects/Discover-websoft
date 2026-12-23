@@ -122,7 +122,11 @@ async function deletePost(req, res) {
 async function publicPricing(req, res) {
   res.set("Cache-Control", "no-store");
   const doc = await SitePricing.findOne({ key: "shop-services" }).lean();
-  res.json({ prices: doc?.prices || {} });
+  res.json({
+    prices: doc?.prices || {},
+    serviceEdits: doc?.serviceEdits || {},
+    customServices: Array.isArray(doc?.customServices) ? doc.customServices : [],
+  });
 }
 
 async function savePricing(req, res) {
@@ -137,12 +141,25 @@ async function savePricing(req, res) {
     }
     prices[slug] = Number(price);
   }
+
+  const updateFields = { prices };
+  if (req.body?.serviceEdits && typeof req.body.serviceEdits === "object" && !Array.isArray(req.body.serviceEdits)) {
+    updateFields.serviceEdits = req.body.serviceEdits;
+  }
+  if (Array.isArray(req.body?.customServices)) {
+    updateFields.customServices = req.body.customServices;
+  }
+
   const doc = await SitePricing.findOneAndUpdate(
     { key: "shop-services" },
-    { $set: { prices } },
+    { $set: updateFields },
     { upsert: true, new: true, runValidators: true }
   ).lean();
-  res.json({ prices: doc.prices || {} });
+  res.json({
+    prices: doc.prices || {},
+    serviceEdits: doc.serviceEdits || {},
+    customServices: Array.isArray(doc.customServices) ? doc.customServices : [],
+  });
 }
 
 module.exports = { publicPosts, publicPost, adminPosts, adminPost, createPost, upsertPostBySlug, updatePost, deletePost, publicPricing, savePricing };

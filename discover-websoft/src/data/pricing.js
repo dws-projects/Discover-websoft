@@ -66,3 +66,102 @@ export function applyPricingOverrides(services, overrides = {}) {
     })),
   }));
 }
+
+function mergePlanEdits(plan, edit) {
+  if (!edit) return plan;
+  return {
+    ...plan,
+    name: edit.name || plan.name,
+    title: edit.name || plan.title,
+    price: edit.price !== undefined && edit.price !== "" ? Number(edit.price) : plan.price,
+    priceUnit: edit.priceUnit !== undefined ? edit.priceUnit : plan.priceUnit,
+    description: edit.description !== undefined ? edit.description : plan.description,
+    features: Array.isArray(edit.features) ? edit.features : plan.features,
+    hidden: Boolean(edit.hidden),
+  };
+}
+
+export function applyShopConfig(services, config = {}, { includeHidden = false } = {}) {
+  const prices = config.prices || {};
+  const serviceEdits = config.serviceEdits || {};
+  const customServices = Array.isArray(config.customServices) ? config.customServices : [];
+
+  const withPrices = applyPricingOverrides(services, prices);
+
+  const mergedBase = withPrices
+    .map((service) => {
+      const edit = serviceEdits[service.slug] || {};
+      const planEdits = edit.plans || {};
+
+      const basePlans = (service.plans || []).map((plan) =>
+        mergePlanEdits(plan, planEdits[planPriceKey(service, plan)])
+      );
+      const addedPlans = Array.isArray(edit.addedPlans)
+        ? edit.addedPlans.map((p) => ({
+            ...p,
+            price: Number(p.price) || 0,
+            features: Array.isArray(p.features) ? p.features : [],
+          }))
+        : [];
+      const allPlans = [...basePlans, ...addedPlans].filter((p) => includeHidden || !p.hidden);
+
+      const mergedSubServices = service.subServices?.map((subService) => {
+        const subKey = subServicePriceKey(service, subService);
+        const subEdit = edit.subServices?.[subKey] || {};
+        const subPlans = (subService.plans || [])
+          .map((plan) => mergePlanEdits(plan, planEdits[planPriceKey(service, plan, subService)]))
+          .filter((p) => includeHidden || !p.hidden);
+        return {
+          ...subService,
+          title: subEdit.title || subService.title,
+          description: subEdit.description !== undefined ? subEdit.description : subService.description,
+          price: subEdit.price !== undefined && subEdit.price !== "" ? Number(subEdit.price) : subService.price,
+          plans: subPlans,
+        };
+      });
+
+      return {
+        ...service,
+        title: edit.title || service.title,
+        category: edit.category || service.category,
+        description: edit.description !== undefined ? edit.description : service.description,
+        pageTitle: edit.pageTitle || service.pageTitle,
+        pageDescription: edit.pageDescription !== undefined ? edit.pageDescription : service.pageDescription,
+        price: edit.price !== undefined && edit.price !== "" ? Number(edit.price) : service.price,
+        priceUnit: edit.priceUnit !== undefined ? edit.priceUnit : service.priceUnit,
+        image: edit.image || service.image,
+        hidden: Boolean(edit.hidden),
+        plans: service.plans || addedPlans.length ? allPlans : undefined,
+        subServices: mergedSubServices,
+      };
+    })
+    .filter((s) => includeHidden || !s.hidden);
+
+  const normalizedCustom = customServices
+    .filter((s) => s && s.slug && (includeHidden || !s.hidden))
+    .map((s, idx) => ({
+      id: `custom-${s.slug}-${idx}`,
+      slug: s.slug,
+      title: s.title || s.slug,
+      category: s.category || "Website Designing",
+      price: Number(s.price) || 0,
+      priceUnit: s.priceUnit || "",
+      description: s.description || "",
+      pageTitle: s.pageTitle || s.title || s.slug,
+      pageDescription: s.pageDescription || s.description || "",
+      image: s.image || withPrices[0]?.image || "",
+      quotationType: "website",
+      hidden: Boolean(s.hidden),
+      plans: Array.isArray(s.plans)
+        ? s.plans
+            .filter((p) => includeHidden || !p.hidden)
+            .map((p) => ({
+              ...p,
+              price: Number(p.price) || 0,
+              features: Array.isArray(p.features) ? p.features : [],
+            }))
+        : [],
+    }));
+
+  return [...mergedBase, ...normalizedCustom];
+}

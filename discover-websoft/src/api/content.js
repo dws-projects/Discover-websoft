@@ -10,6 +10,15 @@ export async function fetchPublishedBlogPost(slug) {
   return data;
 }
 
+export async function fetchShopConfig() {
+  const { data } = await apiClient.get("/pricing");
+  return {
+    prices: data.prices || {},
+    serviceEdits: data.serviceEdits || {},
+    customServices: Array.isArray(data.customServices) ? data.customServices : [],
+  };
+}
+
 export async function fetchShopPriceOverrides() {
   const { data } = await apiClient.get("/pricing");
   return data.prices || {};

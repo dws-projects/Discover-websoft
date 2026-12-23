@@ -7,6 +7,7 @@ import {
 } from "../api/admin";
 import AdminChatPanel from "../components/admin/AdminChatPanel";
 import QuotationActionsModal from "../components/admin/QuotationActionsModal";
+import CreateQuotationModal from "../components/admin/CreateQuotationModal";
 
 const STATUS_STYLES = {
   pending: "bg-[#FDECC8] text-[#8A6D1E]",
@@ -36,6 +37,7 @@ export default function AdminDashboard() {
   const [updatingId, setUpdatingId] = useState(null);
   const [chatQuotation, setChatQuotation] = useState(null);
   const [actionsQuotation, setActionsQuotation] = useState(null);
+  const [createOpen, setCreateOpen] = useState(false);
 
   const loadQuotations = useCallback(async () => {
     setLoading(true);
@@ -99,6 +101,12 @@ export default function AdminDashboard() {
           </div>
 
           <div className="flex flex-wrap gap-2">
+            <button
+              onClick={() => setCreateOpen(true)}
+              className="inline-flex h-[42px] items-center rounded-xl bg-[#F5C15C] px-5 text-[13px] font-semibold text-[#202020] hover:bg-[#eab145]"
+            >
+              + New Quotation
+            </button>
             <Link to="/admin/content" className="inline-flex h-[42px] items-center rounded-xl bg-[#202020] px-5 text-[13px] font-semibold text-[#F5C15C] hover:bg-black">
               Blog &amp; Shop Pricing
             </Link>
@@ -250,6 +258,18 @@ export default function AdminDashboard() {
             setQuotations((prev) =>
               prev.map((q) => (q._id === updated._id ? updated : q))
             );
+          }}
+        />
+      )}
+
+      {createOpen && (
+        <CreateQuotationModal
+          onClose={() => setCreateOpen(null)}
+          onCreated={(created) => {
+            setQuotations((prev) => [
+              created,
+              ...prev.filter((q) => q._id !== created._id),
+            ]);
           }}
         />
       )}

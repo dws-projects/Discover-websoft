@@ -148,149 +148,160 @@ export default function Checkout() {
   }
 
   return (
-    <section className="mx-auto max-w-[760px] px-6 py-12 sm:px-10">
-      <button
-        onClick={() => navigate(-1)}
-        className="mb-6 flex items-center gap-1.5 text-[13px] font-semibold text-[#666] hover:text-[#202020]"
-      >
-        <HiArrowLeft />
-        Back
-      </button>
-
-      <h1 className="text-[26px] font-black text-[#1F1F1F]">Checkout</h1>
-      <p className="mt-1 text-[14px] text-[#666]">
-        {items.length} {items.length === 1 ? "item" : "items"}
-      </p>
+    <section className="mx-auto max-w-[1040px] px-5 py-6 sm:px-8 sm:py-8">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <button
+            onClick={() => navigate(-1)}
+            className="mb-2 flex items-center gap-1.5 text-[13px] font-semibold text-black hover:opacity-75"
+          >
+            <HiArrowLeft />
+            Back
+          </button>
+          <h1 className="text-[26px] font-black text-[#1F1F1F]">Checkout</h1>
+        </div>
+        <p className="text-[14px] font-medium text-black">
+          {items.length} {items.length === 1 ? "item" : "items"}
+        </p>
+      </div>
 
       <form
         onSubmit={handleSubmit}
-        className="mt-8 rounded-[24px] border border-[#EACB8B] bg-[#FFE9B9] px-6 py-6 shadow-[0_10px_24px_rgba(0,0,0,.08)]"
+        className="mt-5 grid grid-cols-1 items-start gap-6 lg:grid-cols-[1.05fr_0.95fr]"
       >
-        {/* Items being checked out */}
-        <div className="space-y-2">
-          {items.map((item) => (
-            <div
-              key={item.slug}
-              className="flex items-center justify-between text-[13px]"
-            >
-              <span className="font-medium text-[#202020]">{item.name}</span>
-              <span className="font-semibold text-[#202020]">
-                ₹{(item.price || 0).toLocaleString()}
-              </span>
-            </div>
-          ))}
-        </div>
-
-        <div className="my-5 border-t border-[#E7CF99]" />
-
-        {!user && (
-          <>
-            <p className="mb-3 text-[13px] font-semibold text-[#202020]">
-              Your details
-            </p>
-            <div className="space-y-3">
-              <input
-                type="text"
-                name="name"
-                required
-                placeholder="Your name"
-                value={guestInfo.name}
-                onChange={handleGuestChange}
-                className="w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2.5 text-[13px] outline-none focus:border-[#F5A623]"
-              />
-              <input
-                type="tel"
-                name="phone"
-                required
-                placeholder="Phone number"
-                value={guestInfo.phone}
-                onChange={handleGuestChange}
-                className="w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2.5 text-[13px] outline-none focus:border-[#F5A623]"
-              />
-              <input
-                type="email"
-                name="email"
-                required
-                placeholder="Email address"
-                value={guestInfo.email}
-                onChange={handleGuestChange}
-                className="w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2.5 text-[13px] outline-none focus:border-[#F5A623]"
-              />
-            </div>
-            <div className="my-5 border-t border-[#E7CF99]" />
-          </>
-        )}
-
-        <p className="mb-1 text-[13px] font-semibold text-[#202020]">
-          Delivery Pincode
-        </p>
-        <p className="mb-2 text-[11.5px] text-[#6B5A32]">
-          Determines whether GST applies as CGST+SGST or IGST.
-        </p>
-        <input
-          type="text"
-          inputMode="numeric"
-          required
-          maxLength={6}
-          placeholder="e.g. 462001"
-          value={pincode}
-          onChange={(e) =>
-            setPincode(e.target.value.replace(/\D/g, "").slice(0, 6))
-          }
-          className="w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2.5 text-[13px] outline-none focus:border-[#F5A623]"
-        />
-
-        <div className="my-5 border-t border-[#E7CF99]" />
-
-        <div className="space-y-2.5">
-          <Row
-            label="Subtotal"
-            value={`₹${subtotal.toLocaleString()}`}
-          />
-
-          {gst.type === "combined" && (
-            <Row
-              label="GST (18%) -- enter pincode for exact split"
-              value={`₹${gst.gst.toLocaleString()}`}
-            />
-          )}
-          {gst.type === "split" && (
+        {/* LEFT COLUMN -- Customer & Delivery Pincode */}
+        <div className="rounded-[24px] border border-[#EACB8B] bg-[#FFE9B9] px-6 py-5 shadow-[0_10px_24px_rgba(0,0,0,.08)]">
+          {!user && (
             <>
-              <Row label="CGST (9%)" value={`₹${gst.cgst.toLocaleString()}`} />
-              <Row label="SGST (9%)" value={`₹${gst.sgst.toLocaleString()}`} />
+              <p className="mb-3 text-[14px] font-bold text-[#202020]">
+                Your details
+              </p>
+              <div className="space-y-3">
+                <input
+                  type="text"
+                  name="name"
+                  required
+                  placeholder="Your name"
+                  value={guestInfo.name}
+                  onChange={handleGuestChange}
+                  className="w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2.5 text-[13px] outline-none focus:border-[#F5A623]"
+                />
+                <input
+                  type="tel"
+                  name="phone"
+                  required
+                  placeholder="Phone number"
+                  value={guestInfo.phone}
+                  onChange={handleGuestChange}
+                  className="w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2.5 text-[13px] outline-none focus:border-[#F5A623]"
+                />
+                <input
+                  type="email"
+                  name="email"
+                  required
+                  placeholder="Email address"
+                  value={guestInfo.email}
+                  onChange={handleGuestChange}
+                  className="w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2.5 text-[13px] outline-none focus:border-[#F5A623]"
+                />
+              </div>
+              <div className="my-4 border-t border-[#E7CF99]" />
             </>
           )}
-          {gst.type === "igst" && (
-            <Row label="IGST (18%)" value={`₹${gst.igst.toLocaleString()}`} />
-          )}
+
+          <p className="mb-1 text-[14px] font-bold text-[#202020]">
+            Delivery Pincode
+          </p>
+          <p className="mb-2.5 text-[12px] text-black">
+            Determines whether GST applies as CGST+SGST or IGST.
+          </p>
+          <input
+            type="text"
+            inputMode="numeric"
+            required
+            maxLength={6}
+            placeholder="e.g. 462001"
+            value={pincode}
+            onChange={(e) =>
+              setPincode(e.target.value.replace(/\D/g, "").slice(0, 6))
+            }
+            className="w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2.5 text-[13px] outline-none focus:border-[#F5A623]"
+          />
         </div>
 
-        <div className="my-5 border-t border-[#E7CF99]" />
-
-        <Row
-          label="GRAND TOTAL"
-          value={`₹${gst.grandTotal.toLocaleString()}`}
-          large
-          bold
-        />
-
-        {error && (
-          <p className="mt-4 text-[12.5px] font-medium text-[#E53935]">
-            {error}
+        {/* RIGHT COLUMN -- Order Summary & Submit */}
+        <div className="rounded-[24px] border border-[#EACB8B] bg-[#FFE9B9] px-6 py-5 shadow-[0_10px_24px_rgba(0,0,0,.08)]">
+          <p className="mb-3 text-[14px] font-bold text-[#202020]">
+            Order Summary
           </p>
-        )}
 
-        <button
-          type="submit"
-          disabled={submitting}
-          className="mt-6 h-[46px] w-full rounded-xl bg-[#202020] text-[13px] font-bold tracking-[2px] text-[#F7D38A] transition-all hover:bg-black disabled:opacity-60"
-        >
-          {submitting ? "SUBMITTING..." : "SUBMIT REQUEST"}
-        </button>
+          {/* Items being checked out */}
+          <div className="space-y-2">
+            {items.map((item) => (
+              <div
+                key={item.slug}
+                className="flex items-center justify-between text-[13px]"
+              >
+                <span className="font-medium text-[#202020]">{item.name}</span>
+                <span className="font-semibold text-[#202020]">
+                  ₹{(item.price || 0).toLocaleString()}
+                </span>
+              </div>
+            ))}
+          </div>
 
-        <p className="mt-3 text-center text-[10px] text-[#202020]">
-          * TERMS AND CONDITIONS APPLY
-        </p>
+          <div className="my-4 border-t border-[#E7CF99]" />
+
+          <div className="space-y-2">
+            <Row
+              label="Subtotal"
+              value={`₹${subtotal.toLocaleString()}`}
+            />
+
+            {gst.type === "combined" && (
+              <Row
+                label="GST (18%) -- enter pincode for exact split"
+                value={`₹${gst.gst.toLocaleString()}`}
+              />
+            )}
+            {gst.type === "split" && (
+              <>
+                <Row label="CGST (9%)" value={`₹${gst.cgst.toLocaleString()}`} />
+                <Row label="SGST (9%)" value={`₹${gst.sgst.toLocaleString()}`} />
+              </>
+            )}
+            {gst.type === "igst" && (
+              <Row label="IGST (18%)" value={`₹${gst.igst.toLocaleString()}`} />
+            )}
+          </div>
+
+          <div className="my-4 border-t border-[#E7CF99]" />
+
+          <Row
+            label="GRAND TOTAL"
+            value={`₹${gst.grandTotal.toLocaleString()}`}
+            large
+            bold
+          />
+
+          {error && (
+            <p className="mt-3 text-[12.5px] font-medium text-[#E53935]">
+              {error}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            disabled={submitting}
+            className="mt-5 h-[46px] w-full rounded-xl bg-[#202020] text-[13px] font-bold tracking-[2px] text-[#F7D38A] transition-all hover:bg-black disabled:opacity-60"
+          >
+            {submitting ? "SUBMITTING..." : "SUBMIT REQUEST"}
+          </button>
+
+          <p className="mt-2.5 text-center text-[10px] text-[#202020]">
+            * TERMS AND CONDITIONS APPLY
+          </p>
+        </div>
       </form>
     </section>
   );

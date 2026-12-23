@@ -80,7 +80,7 @@ const handleAddToCart = () => {
 };
 
   return (
-    <section className="relative overflow-hidden bg-[#FDF6E8] pt-[70px] pb-[110px]">
+    <section className="relative overflow-hidden bg-[#FDF6E8] pt-6 pb-10 sm:pt-8 sm:pb-12 lg:pt-8 lg:pb-12">
       {/* Left Bubble */}
       <div className="pointer-events-none absolute left-[-60px] top-[80px] h-[230px] w-[230px] rounded-full bg-gradient-to-br from-white via-[#FFE6AE] to-[#F5B041] opacity-30 blur-[4px]" />
 
@@ -94,11 +94,11 @@ const handleAddToCart = () => {
       <div className="pointer-events-none absolute left-[220px] top-[10px] h-2.5 w-2.5 rounded-full bg-[#F5B041] opacity-60" />
       <div className="pointer-events-none absolute right-[120px] bottom-[60px] h-4 w-4 rounded-full bg-gradient-to-br from-white via-[#FFE6AE] to-[#F5B041] opacity-40" />
 
-      <div className="relative z-10 mx-auto flex max-w-[1440px] flex-col items-stretch gap-8 px-5 sm:px-8 lg:flex-row lg:items-start lg:gap-[60px] lg:px-[32px]">
+      <div className="relative z-10 mx-auto flex max-w-[1320px] flex-col items-stretch gap-6 px-5 sm:px-8 lg:flex-row lg:items-start lg:gap-10 lg:px-8">
         {/* =======================================================
               LEFT IMAGE — full-bleed, no white card/padding
         ======================================================= */}
-        <div className="w-full shrink-0 lg:w-[49%]">
+        <div className="w-full shrink-0 lg:w-[42%] xl:w-[44%]">
           <div
             className="
               group
@@ -113,7 +113,7 @@ const handleAddToCart = () => {
               alt={plan.name}
               draggable="false"
               className="
-                h-auto aspect-[1.08/1] lg:h-[690px] lg:aspect-auto
+                h-auto aspect-[1.08/1] max-h-[380px] sm:max-h-[440px] lg:h-[430px] xl:h-[480px] lg:aspect-auto
                 w-full
                 object-cover
                 transition-all
@@ -154,7 +154,7 @@ const handleAddToCart = () => {
         ======================================================= */}
         <div className="flex-1 pt-2">
           {/* Top Row */}
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             {/* Badge */}
             <span
               className="
@@ -234,8 +234,8 @@ const handleAddToCart = () => {
           <h1
             className="
               mt-8
-             text-[38px]
-leading-[46px]
+             text-[26px] sm:text-[32px] lg:text-[34px]
+leading-tight lg:leading-[40px]
 font-black
               
               text-[#1F1F1F]
@@ -248,7 +248,7 @@ font-black
           <h2
             className="
               mt-4
-              text-[30px]
+              text-[24px] sm:text-[28px]
               font-extrabold
               text-[#F5A623]
             "
@@ -262,7 +262,7 @@ font-black
               mt-6
               max-w-[560px]
               text-[16px]
-              leading-[24px]
+              leading-[22px]
               text-[#202020]
             "
           >
@@ -272,12 +272,13 @@ font-black
           {/* ================================
       ACTION BUTTON — black bg, orange text, arrow
 ================================ */}
-          <div className="mt-8">
+          <div className="mt-5">
             <button
               onClick={handleAddToCart}
               className="
                 flex
-                h-[58px]
+                h-[48px]
+                sm:h-[52px]
                 w-full
                 max-w-[520px]
                 items-center
@@ -302,17 +303,17 @@ font-black
           </div>
 
           {/* Divider */}
-          <div className="my-8 h-px w-full bg-[#E6D4A4]" />
+          <div className="my-5 h-px w-full bg-[#E6D4A4]" />
 
           {/* ================================
       DELIVERABLES — outlined ring icons
 ================================ */}
           <div>
-            <h3 className="text-[22px] font-bold text-[#202020]">
+            <h3 className="text-[19px] sm:text-[20px] font-bold text-[#202020]">
               Deliverables
             </h3>
 
-            <div className="mt-6 grid grid-cols-2 gap-x-10 gap-y-4">
+            <div className="mt-3 grid grid-cols-1 gap-x-6 gap-y-2.5 sm:grid-cols-2">
               {plan.deliverables.map((item, index) => (
                 <div
                   key={index}
@@ -349,7 +350,7 @@ font-black
       READ MORE
 ================================ */}
           {service.readMore && service.readMore.length > 0 && (
-            <div className="mt-8">
+            <div className="mt-5">
               <button
                 onClick={() => setReadMoreOpen((v) => !v)}
                 aria-expanded={readMoreOpen}
