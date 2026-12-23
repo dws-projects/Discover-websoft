@@ -589,6 +589,74 @@ export default function AdminContentDashboard() {
                           </div>
                         )}
 
+                        {/* Sub-services & their plans (e.g. Graphic Designing) */}
+                        {Array.isArray(service.subServices) && service.subServices.length > 0 && (
+                          <div className="space-y-4">
+                            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">Sub-Services &amp; Plans</h4>
+                            {service.subServices.map((subService) => {
+                              const subKey = subServicePriceKey(service, subService);
+                              const subEdit = edit.subServices?.[subKey] || {};
+                              return (
+                                <div key={subKey} className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+                                  <div className="grid gap-2 sm:grid-cols-2">
+                                    <input
+                                      value={subEdit.title ?? subService.title}
+                                      onChange={(e) => setServiceEdits((prev) => ({
+                                        ...prev,
+                                        [service.slug]: {
+                                          ...(prev[service.slug] || {}),
+                                          subServices: {
+                                            ...(prev[service.slug]?.subServices || {}),
+                                            [subKey]: { ...subEdit, title: e.target.value },
+                                          },
+                                        },
+                                      }))}
+                                      placeholder="Sub-service title"
+                                      className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-sm font-bold"
+                                    />
+                                    <input
+                                      value={subEdit.description ?? (subService.description || "")}
+                                      onChange={(e) => setServiceEdits((prev) => ({
+                                        ...prev,
+                                        [service.slug]: {
+                                          ...(prev[service.slug] || {}),
+                                          subServices: {
+                                            ...(prev[service.slug]?.subServices || {}),
+                                            [subKey]: { ...subEdit, description: e.target.value },
+                                          },
+                                        },
+                                      }))}
+                                      placeholder="Sub-service description"
+                                      className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs"
+                                    />
+                                  </div>
+                                  <div className="grid gap-3 md:grid-cols-2">
+                                    {(subService.plans || []).map((plan) => {
+                                      const pKey = planPriceKey(service, plan, subService);
+                                      const pEdit = edit.plans?.[pKey] || {};
+                                      return (
+                                        <div key={pKey} className="space-y-2 rounded-lg border border-slate-200 bg-white p-3">
+                                          <div className="flex items-center justify-between gap-2">
+                                            <input value={pEdit.name ?? plan.name} onChange={(e) => updatePlanField(service.slug, pKey, "name", e.target.value)} placeholder="Plan name" className="flex-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-bold" />
+                                            <input value={pEdit.tag ?? (plan.tag || "")} onChange={(e) => updatePlanField(service.slug, pKey, "tag", e.target.value)} placeholder="Badge" className="w-24 rounded-lg border border-slate-200 px-2 py-1 text-[11px] font-semibold uppercase" />
+                                            <label className="flex items-center gap-1 text-[11px] font-semibold"><input type="checkbox" checked={Boolean(pEdit.hidden)} onChange={(e) => updatePlanField(service.slug, pKey, "hidden", e.target.checked)} className="h-3.5 w-3.5 accent-[#FF5722]" />Hide</label>
+                                          </div>
+                                          <textarea rows="2" value={pEdit.description ?? (plan.description || "")} onChange={(e) => updatePlanField(service.slug, pKey, "description", e.target.value)} placeholder="Plan description" className="w-full rounded-lg border border-slate-200 px-2.5 py-1 text-xs" />
+                                          <div className="grid grid-cols-2 gap-2">
+                                            <input value={pEdit.image || ""} onChange={(e) => updatePlanField(service.slug, pKey, "image", e.target.value)} placeholder="Image URL" className="rounded-lg border border-slate-200 px-2 py-1 text-xs" />
+                                            <input type="file" accept="image/*" onChange={(e) => readImageFile(e.target.files?.[0], (img) => updatePlanField(service.slug, pKey, "image", img), setError)} className="block w-full text-[11px] file:mr-2 file:rounded file:border-0 file:bg-[#FFF0E7] file:px-2 file:py-1 file:font-bold file:text-[#E85B22]" />
+                                          </div>
+                                          <textarea rows="2" value={featuresToText(pEdit.deliverables ?? plan.deliverables ?? plan.features)} onChange={(e) => updatePlanField(service.slug, pKey, "deliverables", e.target.value.split("\n").filter((l) => l.trim()))} placeholder="Deliverables (one per line)" className="w-full rounded-lg border border-slate-200 px-2.5 py-1 text-xs" />
+                                        </div>
+                                      );
+                                    })}
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+
                         {/* Added plans */}
                         {addedPlans.length > 0 && (
                           <div className="space-y-3">
