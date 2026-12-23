@@ -147,7 +147,7 @@ export default function AdminContentDashboard() {
   const [prices, setPrices] = useState(() => initialPricingValues(services));
   const [serviceEdits, setServiceEdits] = useState({});
   const [customServices, setCustomServices] = useState([]);
-  const [expandedService, setExpandedService] = useState("");
+  const [expandedService, setExpandedService] = useState(services[0]?.slug || "");
   const [pricingSearch, setPricingSearch] = useState("");
   const [form, setForm] = useState(null);
   const [editingId, setEditingId] = useState("");
@@ -448,69 +448,120 @@ export default function AdminContentDashboard() {
             </div>
           </section>
         ) : (
-          <form onSubmit={savePrices} className="mt-5 rounded-2xl border border-[#E0E6EF] bg-white p-4 shadow-sm sm:p-6">
-            <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <h2 className="text-xl font-extrabold">Shop services, plans &amp; prices</h2>
-                <p className="mt-1 text-sm text-slate-500">Edit service titles, categories, descriptions, images, visibility, and every plan&apos;s name, price &amp; features — or add new services and plans.</p>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <button type="button" onClick={addCustomService} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-3 text-sm font-bold text-slate-800 hover:bg-slate-50">
-                  <HiOutlinePlus />Add new service
+          <form onSubmit={savePrices} className="mt-5 grid gap-5 lg:grid-cols-[270px_minmax(0,1fr)]">
+            {/* LEFT SIDEBAR: Quick service switcher */}
+            <aside className="flex flex-col rounded-2xl bg-[#101B31] p-4 text-white shadow-sm lg:sticky lg:top-5 lg:max-h-[calc(100vh-3rem)]">
+              <div className="mb-3 flex items-center justify-between">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#F5C15C]">All Services</span>
+                <button type="button" onClick={addCustomService} className="inline-flex items-center gap-1 rounded-lg bg-[#FF5722] px-2.5 py-1.5 text-xs font-bold text-white hover:bg-[#e94a18]">
+                  <HiOutlinePlus />New
                 </button>
-                <button disabled={saving} className="rounded-lg bg-[#FF5722] px-5 py-3 text-sm font-bold text-white disabled:opacity-60">
+              </div>
+              <input
+                value={pricingSearch}
+                onChange={(event) => setPricingSearch(event.target.value)}
+                placeholder="Search services..."
+                className="mb-3 h-9 w-full rounded-lg border border-white/15 bg-white/10 px-3 text-xs text-white placeholder:text-white/60 outline-none focus:border-[#FF5722]"
+              />
+              <div className="flex-1 space-y-1 overflow-y-auto pr-1">
+                {services
+                  .filter((s) => {
+                    const t = serviceEdits[s.slug]?.title ?? s.title;
+                    return `${t} ${s.category}`.toLowerCase().includes(pricingSearch.trim().toLowerCase());
+                  })
+                  .map((service) => {
+                    const t = serviceEdits[service.slug]?.title ?? service.title;
+                    const active = (expandedService || services[0]?.slug) === service.slug;
+                    return (
+                      <button
+                        key={service.slug}
+                        type="button"
+                        onClick={() => setExpandedService(service.slug)}
+                        className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-xs font-semibold transition ${
+                          active ? "bg-[#FF5722] text-white" : "text-white/80 hover:bg-white/10"
+                        }`}
+                      >
+                        <span className="truncate">{t}</span>
+                        {serviceEdits[service.slug]?.hidden && (
+                          <span className="ml-2 rounded bg-black/30 px-1.5 py-0.5 text-[10px]">Hidden</span>
+                        )}
+                      </button>
+                    );
+                  })}
+                {customServices
+                  .filter((cs) => `${cs.title} ${cs.category}`.toLowerCase().includes(pricingSearch.trim().toLowerCase()))
+                  .map((cs) => {
+                    const active = expandedService === cs.slug;
+                    return (
+                      <button
+                        key={cs.slug}
+                        type="button"
+                        onClick={() => setExpandedService(cs.slug)}
+                        className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-xs font-semibold transition ${
+                          active ? "bg-[#FF5722] text-white" : "text-white/80 hover:bg-white/10"
+                        }`}
+                      >
+                        <span className="truncate">{cs.title || "New Service"}</span>
+                        <span className="ml-2 rounded bg-white/15 px-1.5 py-0.5 text-[10px]">Custom</span>
+                      </button>
+                    );
+                  })}
+              </div>
+            </aside>
+
+            {/* RIGHT PANEL: Active service editor */}
+            <div className="min-w-0 rounded-2xl border border-[#E0E6EF] bg-white p-4 shadow-sm sm:p-6">
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+                <div>
+                  <h2 className="text-xl font-extrabold">Shop services, plans &amp; prices</h2>
+                  <p className="mt-1 text-xs text-slate-500">Select any service from the left sidebar to edit its prices, plans, deliverables, and images.</p>
+                </div>
+                <button disabled={saving} className="rounded-lg bg-[#FF5722] px-5 py-2.5 text-sm font-bold text-white disabled:opacity-60">
                   {saving ? "Saving…" : "Save and publish all shop changes"}
                 </button>
               </div>
-            </div>
-            <input value={pricingSearch} onChange={(event) => setPricingSearch(event.target.value)} placeholder="Search services or plans" className="mb-5 h-11 w-full rounded-lg border border-slate-200 px-3 text-sm outline-none focus:border-orange-400 sm:max-w-md" />
-            <div className="space-y-4">
-              {services.map((service) => {
-                const edit = serviceEdits[service.slug] || {};
-                const serviceTitle = edit.title ?? service.title;
-                const entries = pricingEntriesForService(service).filter((entry) => `${serviceTitle} ${entry.label} ${entry.kind}`.toLowerCase().includes(pricingSearch.trim().toLowerCase()));
-                if (pricingSearch.trim() && !entries.length) return null;
-                const isExpanded = expandedService === service.slug;
-                const basePlans = service.plans || [];
-                const addedPlans = edit.addedPlans || [];
 
-                return (
-                  <section key={service.slug} className="rounded-xl border border-slate-200 p-4 sm:p-5">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div className="flex items-center gap-3">
-                        <h3 className="text-base font-extrabold">{serviceTitle}</h3>
-                        {edit.hidden && <span className="rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-bold text-slate-600">Hidden</span>}
+              {(() => {
+                const activeSlug = expandedService || services[0]?.slug;
+                const service = services.find((s) => s.slug === activeSlug);
+                if (service) {
+                  const edit = serviceEdits[service.slug] || {};
+                  const serviceTitle = edit.title ?? service.title;
+                  const entries = pricingEntriesForService(service);
+                  const basePlans = service.plans || [];
+                  const addedPlans = edit.addedPlans || [];
+
+                  return (
+                    <div className="space-y-5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h3 className="text-lg font-extrabold">{serviceTitle}</h3>
+                        {edit.hidden && <span className="rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-bold text-slate-600">Hidden on Shop</span>}
                       </div>
-                      <button type="button" onClick={() => setExpandedService(isExpanded ? "" : service.slug)} className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50">
-                        {isExpanded ? "Collapse details" : "Edit service details & plans"}
-                      </button>
-                    </div>
 
-                    {/* Quick price grid */}
-                    <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                      {entries.map((entry) => (
-                        <label key={entry.key} className="rounded-lg bg-slate-50 p-3">
-                          <span className="block text-sm font-bold">{entry.label}</span>
-                          <span className="mt-1 block text-xs text-slate-500">{entry.kind}{entry.priceUnit ? ` · ${entry.priceUnit}` : ""}</span>
-                          <span className="mt-2 flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3">
-                            <span className="text-slate-500">₹</span>
-                            <input
-                              type="number"
-                              min="0"
-                              step="1"
-                              required
-                              value={prices[entry.key] ?? entry.price}
-                              onChange={(event) => setPrices((current) => ({ ...current, [entry.key]: event.target.value === "" ? "" : Number(event.target.value) }))}
-                              className="h-10 min-w-0 flex-1 bg-transparent text-sm font-semibold outline-none"
-                            />
-                          </span>
-                        </label>
-                      ))}
-                    </div>
+                      {/* Quick price grid */}
+                      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                        {entries.map((entry) => (
+                          <label key={entry.key} className="rounded-lg bg-slate-50 p-3">
+                            <span className="block text-sm font-bold">{entry.label}</span>
+                            <span className="mt-1 block text-xs text-slate-500">{entry.kind}{entry.priceUnit ? ` · ${entry.priceUnit}` : ""}</span>
+                            <span className="mt-2 flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3">
+                              <span className="text-slate-500">₹</span>
+                              <input
+                                type="number"
+                                min="0"
+                                step="1"
+                                required
+                                value={prices[entry.key] ?? entry.price}
+                                onChange={(event) => setPrices((current) => ({ ...current, [entry.key]: event.target.value === "" ? "" : Number(event.target.value) }))}
+                                className="h-10 min-w-0 flex-1 bg-transparent text-sm font-semibold outline-none"
+                              />
+                            </span>
+                          </label>
+                        ))}
+                      </div>
 
-                    {/* Full service & plan editor */}
-                    {isExpanded && (
-                      <div className="mt-4 space-y-4 border-t border-slate-200 pt-4">
+                      {/* Service details */}
+                      <div className="space-y-4 border-t border-slate-200 pt-4">
                         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                           <label className="block text-xs font-bold text-slate-600">Service title<input value={edit.title ?? service.title} onChange={(e) => updateServiceField(service.slug, "title", e.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900" /></label>
                           <label className="block text-xs font-bold text-slate-600">Category<input value={edit.category ?? service.category} onChange={(e) => updateServiceField(service.slug, "category", e.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900" /></label>
@@ -521,7 +572,7 @@ export default function AdminContentDashboard() {
                           <label className="block text-xs font-bold text-slate-600">Or upload image<input type="file" accept="image/*" onChange={(e) => readImageFile(e.target.files?.[0], (img) => updateServiceField(service.slug, "image", img), setError)} className="mt-1 block w-full text-xs text-slate-700 file:mr-2 file:rounded-lg file:border-0 file:bg-[#FFF0E7] file:px-2.5 file:py-1.5 file:font-bold file:text-[#E85B22]" /></label>
                         </div>
 
-                        {/* Existing plans editor (Single Product / Plan Page fields) */}
+                        {/* Existing plans editor */}
                         {basePlans.length > 0 && (
                           <div className="space-y-3">
                             <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">Plans &amp; Single Product Page Content</h4>
@@ -681,28 +732,33 @@ export default function AdminContentDashboard() {
                           <HiOutlinePlus />Add plan to {serviceTitle}
                         </button>
                       </div>
-                    )}
-                  </section>
-                );
-              })}
+                    </div>
+                  );
+                }
 
-              {/* Custom services added by admin */}
-              {customServices.map((cs, sIdx) => (
-                <section key={cs.slug} className="rounded-xl border border-orange-200 bg-[#FFFDF9] p-4 sm:p-5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h3 className="text-base font-extrabold">{cs.title || "New Service"} <span className="ml-2 rounded-full bg-[#FFF0E7] px-2 py-0.5 text-xs text-[#E85B22]">Custom Service</span></h3>
-                    <button type="button" onClick={() => setCustomServices((prev) => prev.filter((_, i) => i !== sIdx))} className="text-xs font-bold text-rose-600">Delete service</button>
-                  </div>
-                  <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                    <label className="block text-xs font-bold text-slate-600">Title<input value={cs.title} onChange={(e) => { const next = [...customServices]; next[sIdx] = { ...cs, title: e.target.value }; setCustomServices(next); }} className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm" /></label>
-                    <label className="block text-xs font-bold text-slate-600">Category<input value={cs.category} onChange={(e) => { const next = [...customServices]; next[sIdx] = { ...cs, category: e.target.value }; setCustomServices(next); }} className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm" /></label>
-                    <label className="block text-xs font-bold text-slate-600">Starting Price (₹)<input type="number" min="0" value={cs.price} onChange={(e) => { const next = [...customServices]; next[sIdx] = { ...cs, price: Number(e.target.value) }; setCustomServices(next); }} className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm" /></label>
-                    <label className="block text-xs font-bold text-slate-600">Image URL<input value={cs.image || ""} onChange={(e) => { const next = [...customServices]; next[sIdx] = { ...cs, image: e.target.value }; setCustomServices(next); }} className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm" /></label>
-                    <label className="block text-xs font-bold text-slate-600 sm:col-span-3">Description<input value={cs.description || ""} onChange={(e) => { const next = [...customServices]; next[sIdx] = { ...cs, description: e.target.value }; setCustomServices(next); }} className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm" /></label>
-                    <label className="flex items-center gap-2 self-end pb-2 text-xs font-bold text-slate-700"><input type="checkbox" checked={Boolean(cs.hidden)} onChange={(e) => { const next = [...customServices]; next[sIdx] = { ...cs, hidden: e.target.checked }; setCustomServices(next); }} className="h-4 w-4 accent-[#FF5722]" />Hide</label>
-                  </div>
-                </section>
-              ))}
+                const sIdx = customServices.findIndex((cs) => cs.slug === activeSlug);
+                if (sIdx !== -1) {
+                  const cs = customServices[sIdx];
+                  return (
+                    <div className="space-y-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h3 className="text-lg font-extrabold">{cs.title || "New Service"} <span className="ml-2 rounded-full bg-[#FFF0E7] px-2 py-0.5 text-xs text-[#E85B22]">Custom Service</span></h3>
+                        <button type="button" onClick={() => { setCustomServices((prev) => prev.filter((_, i) => i !== sIdx)); setExpandedService(services[0]?.slug || ""); }} className="text-xs font-bold text-rose-600">Delete service</button>
+                      </div>
+                      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                        <label className="block text-xs font-bold text-slate-600">Title<input value={cs.title} onChange={(e) => { const next = [...customServices]; next[sIdx] = { ...cs, title: e.target.value }; setCustomServices(next); }} className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm" /></label>
+                        <label className="block text-xs font-bold text-slate-600">Category<input value={cs.category} onChange={(e) => { const next = [...customServices]; next[sIdx] = { ...cs, category: e.target.value }; setCustomServices(next); }} className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm" /></label>
+                        <label className="block text-xs font-bold text-slate-600">Starting Price (₹)<input type="number" min="0" value={cs.price} onChange={(e) => { const next = [...customServices]; next[sIdx] = { ...cs, price: Number(e.target.value) }; setCustomServices(next); }} className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm" /></label>
+                        <label className="block text-xs font-bold text-slate-600">Image URL<input value={cs.image || ""} onChange={(e) => { const next = [...customServices]; next[sIdx] = { ...cs, image: e.target.value }; setCustomServices(next); }} className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm" /></label>
+                        <label className="block text-xs font-bold text-slate-600 sm:col-span-3">Description<input value={cs.description || ""} onChange={(e) => { const next = [...customServices]; next[sIdx] = { ...cs, description: e.target.value }; setCustomServices(next); }} className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm" /></label>
+                        <label className="flex items-center gap-2 self-end pb-2 text-xs font-bold text-slate-700"><input type="checkbox" checked={Boolean(cs.hidden)} onChange={(e) => { const next = [...customServices]; next[sIdx] = { ...cs, hidden: e.target.checked }; setCustomServices(next); }} className="h-4 w-4 accent-[#FF5722]" />Hide</label>
+                      </div>
+                    </div>
+                  );
+                }
+
+                return null;
+              })()}
             </div>
           </form>
         )}
