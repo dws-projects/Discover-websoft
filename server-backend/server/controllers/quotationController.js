@@ -109,6 +109,15 @@ sendQuotationEmails({
 // (sendQuotationToCustomer, which can include an adminNote -- e.g. a
 // summary of a call -- and skips the admin-notification email since
 // the admin is the one sending it).
+async function tryRasterizePdf(pdfBuffer, label) {
+  try {
+    return await rasterizePdfToImageOnly(pdfBuffer);
+  } catch (err) {
+    console.warn(`Rasterization unavailable for ${label}, falling back to original PDF:`, err.message);
+    return pdfBuffer;
+  }
+}
+
 async function sendQuotationEmails({
   quotation,
   customerName,
@@ -120,16 +129,8 @@ async function sendQuotationEmails({
   const displayName = customerName || "there";
   const displayPlan = planName || quotation.planSlug;
 
-  // Prepare protected image-only copies before sending. If flattening fails,
-  // fail closed instead of attaching a text-based PDF that can be copied.
-  let quotationPdf;
-  try {
-    const generatedQuotationPdf = await generateQuotationPdfBuffer(quotation);
-    quotationPdf = await rasterizePdfToImageOnly(generatedQuotationPdf);
-  } catch (err) {
-    console.error("Could not prepare protected quotation PDF:", err.message);
-    throw new Error("Could not prepare the protected quotation PDF.");
-  }
+  const generatedQuotationPdf = await generateQuotationPdfBuffer(quotation);
+  const quotationPdf = await tryRasterizePdf(generatedQuotationPdf, "quotation PDF");
 
   let termsFile = getTermsPdfForService(quotation.serviceSlug);
   if (!termsFile) {
@@ -137,13 +138,8 @@ async function sendQuotationEmails({
       `No Terms & Conditions PDF found for service "${quotation.serviceSlug}" -- sending without one.`
     );
   } else {
-    try {
-      const flattenedTerms = await rasterizePdfToImageOnly(termsFile.content);
-      termsFile = { ...termsFile, content: flattenedTerms };
-    } catch (err) {
-      console.error("Could not prepare protected Terms & Conditions PDF:", err.message);
-      throw new Error("Could not prepare the protected Terms & Conditions PDF.");
-    }
+    const flattenedTerms = await tryRasterizePdf(termsFile.content, "Terms & Conditions PDF");
+    termsFile = { ...termsFile, content: flattenedTerms };
   }
 
   const attachments = [];
@@ -285,7 +281,7 @@ async function downloadQuotationPdf(req, res) {
     }
 
     const generatedPdf = await generateQuotationPdfBuffer(quotation);
-    const protectedPdf = await rasterizePdfToImageOnly(generatedPdf);
+    const protectedPdf = await tryRasterizePdf(generatedPdf, "quotation download PDF");
 
     res.setHeader("Content-Type", "application/pdf");
     res.setHeader(
