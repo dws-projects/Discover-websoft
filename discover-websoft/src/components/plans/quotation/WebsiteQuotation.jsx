@@ -48,7 +48,6 @@ export default function WebsiteQuotation({
 }) {
   return (
     <div
-      style={{ minWidth: "560px" }}
       className="
         overflow-hidden
         rounded-[28px]
@@ -58,6 +57,109 @@ export default function WebsiteQuotation({
         shadow-[0_10px_28px_rgba(0,0,0,.08)]
       "
     >
+      {/* ===========================
+            MOBILE CARD VIEW (< md)
+      =========================== */}
+      <div className="divide-y divide-[#E7CF99] bg-[#FDF0D2] md:hidden">
+        {service.quotationStructure.map((feature) => (
+          <div key={feature.id} className="p-4">
+            <h4 className="text-[15px] font-bold text-[#202020]">
+              {feature.label}
+            </h4>
+            {feature.description && (
+              <p className="mt-1 text-[12px] leading-[16px] text-black">
+                {feature.description}
+              </p>
+            )}
+
+            <div className="mt-3 space-y-2">
+              {service.plans.map((plan) => {
+                const value = plan.quotation.values[feature.id];
+                const isSelected =
+                  quotationSelection.selections[feature.id] === plan.slug;
+
+                return (
+                  <button
+                    key={plan.id}
+                    type="button"
+                    onClick={() =>
+                      setQuotationSelection((prev) => ({
+                        ...prev,
+                        selections: {
+                          ...prev.selections,
+                          [feature.id]: plan.slug,
+                        },
+                      }))
+                    }
+                    className={`flex w-full items-center justify-between rounded-xl border px-3.5 py-2.5 text-left transition ${
+                      isSelected
+                        ? "border-[#F5A623] bg-[#FFF4DB]"
+                        : "border-[#E7CF99] bg-[#FCEBC5]/60"
+                    }`}
+                  >
+                    <span className="flex items-center gap-2.5">
+                      {feature.type === "included" ? (
+                        <IncludedIcon />
+                      ) : (
+                        <CustomRadio checked={isSelected} />
+                      )}
+                      <span className="text-[13px] font-semibold text-[#202020]">
+                        {plan.subtitle || plan.name}
+                      </span>
+                    </span>
+                    <span className="text-[13px] font-bold text-[#202020]">
+                      {feature.type === "included"
+                        ? "Included"
+                        : `₹${value.toLocaleString()}/-`}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+
+        <div className="flex flex-wrap items-center justify-between gap-3 p-4">
+          <p className="text-[12px] font-bold uppercase tracking-[0.5px] text-[#202020]">
+            Extra Page Charges: ₹
+            {selectedPlan.quotation.extraPagePrice.toLocaleString()}/- Per Page
+          </p>
+          <div className="flex items-center overflow-hidden rounded-xl border border-[#E7CF99] bg-[#FCEBC5]">
+            <button
+              type="button"
+              onClick={() =>
+                setQuotationSelection((prev) => ({
+                  ...prev,
+                  extraPages: Math.max(0, prev.extraPages - 1),
+                }))
+              }
+              className="h-9 w-9 text-lg font-bold"
+            >
+              −
+            </button>
+            <span className="w-9 text-center text-sm font-semibold">
+              {quotationSelection.extraPages}
+            </span>
+            <button
+              type="button"
+              onClick={() =>
+                setQuotationSelection((prev) => ({
+                  ...prev,
+                  extraPages: prev.extraPages + 1,
+                }))
+              }
+              className="h-9 w-9 text-lg font-bold"
+            >
+              +
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* ===========================
+            DESKTOP TABLE VIEW (md+)
+      =========================== */}
+      <div className="hidden md:block">
       {/* ===========================
             TABLE HEADER
       =========================== */}
@@ -231,6 +333,7 @@ export default function WebsiteQuotation({
 
 </div>
 </div>
+      </div>
     </div>
   );
 }

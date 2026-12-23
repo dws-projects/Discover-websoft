@@ -11,7 +11,9 @@ export async function fetchPublishedBlogPost(slug) {
 }
 
 export async function fetchShopConfig() {
-  const { data } = await apiClient.get("/pricing");
+  const { data } = await apiClient.get("/pricing", {
+    params: { _t: Date.now() },
+  });
   return {
     prices: data.prices || {},
     serviceEdits: data.serviceEdits || {},
