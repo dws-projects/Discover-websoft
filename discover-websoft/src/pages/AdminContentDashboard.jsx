@@ -129,14 +129,23 @@ function readImageFile(file, onLoad, setError) {
     return;
   }
   window.createImageBitmap(file).then((bitmap) => {
-    const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+    const scale = Math.min(1, 1200 / Math.max(bitmap.width, bitmap.height));
     const canvas = document.createElement("canvas");
-    canvas.width = Math.round(bitmap.width * scale);
-    canvas.height = Math.round(bitmap.height * scale);
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
     canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
     bitmap.close();
-    canvas.toBlob(saveBlob, "image/webp", 0.82);
-  }).catch(() => setError("Could not process that image file."));
+    canvas.toBlob((webpBlob) => {
+      if (webpBlob && webpBlob.size <= 1.5 * 1024 * 1024) {
+        saveBlob(webpBlob);
+      } else {
+        canvas.toBlob(saveBlob, "image/jpeg", 0.78);
+      }
+    }, "image/webp", 0.8);
+  }).catch(() => {
+    if (file.size <= 2 * 1024 * 1024) saveBlob(file);
+    else setError("Could not process that image file.");
+  });
 }
 
 export default function AdminContentDashboard() {
@@ -151,6 +160,7 @@ export default function AdminContentDashboard() {
   const [shopSubTab, setShopSubTab] = useState("overview");
   const [selectedPlanKey, setSelectedPlanKey] = useState("");
   const [selectedSubKey, setSelectedSubKey] = useState("");
+  const [selectedSubPlanKey, setSelectedSubPlanKey] = useState("");
   const [pricingSearch, setPricingSearch] = useState("");
   const [form, setForm] = useState(null);
   const [editingId, setEditingId] = useState("");
@@ -636,8 +646,19 @@ export default function AdminContentDashboard() {
                             <label className="block text-xs font-bold text-[#202020]">Price unit<input value={edit.priceUnit ?? (service.priceUnit || "")} onChange={(e) => updateServiceField(service.slug, "priceUnit", e.target.value)} placeholder="e.g. /month" className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-sm" /></label>
                             <label className="block text-xs font-bold text-[#202020] sm:col-span-2">Short description<input value={edit.description ?? (service.description || "")} onChange={(e) => updateServiceField(service.slug, "description", e.target.value)} className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-sm" /></label>
                             <label className="flex items-center gap-2 self-end pb-2 text-xs font-bold text-[#202020]"><input type="checkbox" checked={Boolean(edit.hidden)} onChange={(e) => updateServiceField(service.slug, "hidden", e.target.checked)} className="h-4 w-4 accent-[#F5A623]" />Hide service from Shop</label>
-                            <label className="block text-xs font-bold text-[#202020] sm:col-span-2">Custom image URL (optional)<input value={edit.image || ""} onChange={(e) => updateServiceField(service.slug, "image", e.target.value)} placeholder="Leave blank for default" className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-sm" /></label>
-                            <label className="block text-xs font-bold text-[#202020]">Or upload image<input type="file" accept="image/*" onChange={(e) => readImageFile(e.target.files?.[0], (img) => updateServiceField(service.slug, "image", img), setError)} className="mt-1 block w-full text-xs file:mr-2 file:rounded-lg file:border-0 file:bg-[#FFE9B9] file:px-3 file:py-1.5 file:font-bold file:text-[#202020]" /></label>
+                            <label className="block text-xs font-bold text-[#202020] sm:col-span-2">Custom image URL (optional)<input value={edit.image?.startsWith("data:") ? "" : (edit.image || "")} onChange={(e) => updateServiceField(service.slug, "image", e.target.value)} placeholder={edit.image?.startsWith("data:") ? "Uploaded image active (or paste URL to replace)" : "Leave blank for default"} className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-sm" /></label>
+                            <div className="block text-xs font-bold text-[#202020]">Or upload image
+                              <div className="mt-1 flex items-center gap-2">
+                                <input type="file" accept="image/*" onChange={(e) => readImageFile(e.target.files?.[0], (img) => updateServiceField(service.slug, "image", img), setError)} className="block w-full text-xs file:mr-2 file:rounded-lg file:border-0 file:bg-[#FFE9B9] file:px-3 file:py-1.5 file:font-bold file:text-[#202020]" />
+                                {edit.image && <button type="button" onClick={() => updateServiceField(service.slug, "image", "")} className="shrink-0 text-[11px] font-bold text-rose-600">Reset</button>}
+                              </div>
+                            </div>
+                            {(edit.image || service.image) && (
+                              <div className="sm:col-span-3 flex items-center gap-3 rounded-lg border border-[#E7CF99] bg-white p-2">
+                                <img src={edit.image || service.image} alt={serviceTitle} className="h-14 w-14 rounded-lg object-cover border border-[#E7CF99]" />
+                                <span className="text-xs font-semibold text-[#202020]">{edit.image ? "Custom image active — click Save & Publish to apply" : "Default service image"}</span>
+                              </div>
+                            )}
                           </div>
                         </div>
                       )}
@@ -684,9 +705,18 @@ export default function AdminContentDashboard() {
                                   </div>
                                   <label className="block text-xs font-bold text-[#202020]">Description<textarea rows="3" value={pEdit.description ?? (activePlan.description || "")} onChange={(e) => updatePlanField(service.slug, pKey, "description", e.target.value)} className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-xs" /></label>
                                   <div className="grid grid-cols-2 gap-2">
-                                    <label className="block text-xs font-bold text-[#202020]">Image URL<input value={pEdit.image || ""} onChange={(e) => updatePlanField(service.slug, pKey, "image", e.target.value)} placeholder="Optional" className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-xs" /></label>
+                                    <label className="block text-xs font-bold text-[#202020]">Image URL<input value={pEdit.image?.startsWith("data:") ? "" : (pEdit.image || "")} onChange={(e) => updatePlanField(service.slug, pKey, "image", e.target.value)} placeholder={pEdit.image?.startsWith("data:") ? "Uploaded image active" : "Optional"} className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-xs" /></label>
                                     <label className="block text-xs font-bold text-[#202020]">Upload Image<input type="file" accept="image/*" onChange={(e) => readImageFile(e.target.files?.[0], (img) => updatePlanField(service.slug, pKey, "image", img), setError)} className="mt-1 block w-full text-xs file:mr-2 file:rounded-lg file:border-0 file:bg-[#FFE9B9] file:px-2.5 file:py-1.5 file:font-bold file:text-[#202020]" /></label>
                                   </div>
+                                  {(pEdit.image || activePlan.image) && (
+                                    <div className="flex items-center justify-between gap-3 rounded-lg border border-[#E7CF99] bg-white p-2">
+                                      <div className="flex items-center gap-3">
+                                        <img src={pEdit.image || activePlan.image} alt={pEdit.name ?? activePlan.name} className="h-14 w-14 rounded-lg border border-[#E7CF99] object-cover" />
+                                        <span className="text-xs font-semibold text-[#202020]">{pEdit.image ? "Custom plan image ready — click Save & Publish" : "Default plan image"}</span>
+                                      </div>
+                                      {pEdit.image && <button type="button" onClick={() => updatePlanField(service.slug, pKey, "image", "")} className="text-[11px] font-bold text-rose-600">Reset</button>}
+                                    </div>
+                                  )}
                                   <label className="flex items-center gap-2 pt-1 text-xs font-bold text-[#202020]"><input type="checkbox" checked={Boolean(pEdit.hidden)} onChange={(e) => updatePlanField(service.slug, pKey, "hidden", e.target.checked)} className="h-4 w-4 accent-[#F5A623]" />Hide this plan</label>
                                 </div>
 
@@ -764,6 +794,15 @@ export default function AdminContentDashboard() {
 
                           {(() => {
                             const subEdit = edit.subServices?.[activeSubKey] || {};
+                            const subPlans = activeSub.plans || [];
+                            const activeSubPlanKey =
+                              selectedSubPlanKey && subPlans.some((p) => planPriceKey(service, p, activeSub) === selectedSubPlanKey)
+                                ? selectedSubPlanKey
+                                : subPlans[0]
+                                ? planPriceKey(service, subPlans[0], activeSub)
+                                : "";
+                            const activeSubPlan = subPlans.find((p) => planPriceKey(service, p, activeSub) === activeSubPlanKey);
+
                             return (
                               <div className="space-y-4 rounded-xl border border-[#E7CF99] bg-[#FDF6E8]/60 p-4">
                                 <div className="grid gap-3 sm:grid-cols-2">
@@ -782,27 +821,61 @@ export default function AdminContentDashboard() {
                                     />
                                   </label>
                                 </div>
-                                <div className="grid gap-3 md:grid-cols-2">
-                                  {(activeSub.plans || []).map((plan) => {
+
+                                {/* Plan pills for active sub-service (one plan at a time) */}
+                                <div className="flex flex-wrap gap-2">
+                                  {subPlans.map((plan) => {
                                     const pKey = planPriceKey(service, plan, activeSub);
                                     const pEdit = edit.plans?.[pKey] || {};
                                     return (
-                                      <div key={pKey} className="space-y-2 rounded-lg border border-[#E7CF99] bg-white p-3">
-                                        <div className="flex items-center justify-between gap-2">
-                                          <input value={pEdit.name ?? plan.name} onChange={(e) => updatePlanField(service.slug, pKey, "name", e.target.value)} placeholder="Plan name" className="flex-1 rounded-lg border border-[#E7CF99] px-2.5 py-1 text-xs font-bold" />
-                                          <input value={pEdit.tag ?? (plan.tag || "")} onChange={(e) => updatePlanField(service.slug, pKey, "tag", e.target.value)} placeholder="Badge" className="w-24 rounded-lg border border-[#E7CF99] px-2 py-1 text-[11px] font-semibold uppercase" />
-                                          <label className="flex items-center gap-1 text-[11px] font-semibold"><input type="checkbox" checked={Boolean(pEdit.hidden)} onChange={(e) => updatePlanField(service.slug, pKey, "hidden", e.target.checked)} className="h-3.5 w-3.5 accent-[#F5A623]" />Hide</label>
-                                        </div>
-                                        <textarea rows="2" value={pEdit.description ?? (plan.description || "")} onChange={(e) => updatePlanField(service.slug, pKey, "description", e.target.value)} placeholder="Plan description" className="w-full rounded-lg border border-[#E7CF99] px-2.5 py-1 text-xs" />
-                                        <div className="grid grid-cols-2 gap-2">
-                                          <input value={pEdit.image || ""} onChange={(e) => updatePlanField(service.slug, pKey, "image", e.target.value)} placeholder="Image URL" className="rounded-lg border border-[#E7CF99] px-2 py-1 text-xs" />
-                                          <input type="file" accept="image/*" onChange={(e) => readImageFile(e.target.files?.[0], (img) => updatePlanField(service.slug, pKey, "image", img), setError)} className="block w-full text-[11px] file:mr-2 file:rounded file:border-0 file:bg-[#FFE9B9] file:px-2 file:py-1 file:font-bold file:text-[#202020]" />
-                                        </div>
-                                        <textarea rows="3" value={featuresToText(pEdit.deliverables ?? plan.deliverables ?? plan.features)} onChange={(e) => updatePlanField(service.slug, pKey, "deliverables", e.target.value.split("\n").filter((l) => l.trim()))} placeholder="Deliverables (one per line)" className="w-full rounded-lg border border-[#E7CF99] px-2.5 py-1 text-xs" />
-                                      </div>
+                                      <button
+                                        key={pKey}
+                                        type="button"
+                                        onClick={() => setSelectedSubPlanKey(pKey)}
+                                        className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
+                                          pKey === activeSubPlanKey
+                                            ? "border-[#202020] bg-[#202020] text-[#F5C15C]"
+                                            : "border-[#E7CF99] bg-white text-[#202020] hover:bg-[#FFE9B9]"
+                                        }`}
+                                      >
+                                        {pEdit.name ?? plan.name}
+                                      </button>
                                     );
                                   })}
                                 </div>
+
+                                {activeSubPlan && (() => {
+                                  const pKey = planPriceKey(service, activeSubPlan, activeSub);
+                                  const pEdit = edit.plans?.[pKey] || {};
+                                  return (
+                                    <div className="grid gap-4 rounded-xl border border-[#E7CF99] bg-white p-4 md:grid-cols-2">
+                                      <div className="space-y-3">
+                                        <div className="grid grid-cols-[1fr_auto] gap-2">
+                                          <label className="block text-xs font-bold text-[#202020]">Plan Name<input value={pEdit.name ?? activeSubPlan.name} onChange={(e) => updatePlanField(service.slug, pKey, "name", e.target.value)} className="mt-1 w-full rounded-lg border border-[#E7CF99] px-3 py-2 text-xs font-bold" /></label>
+                                          <label className="block text-xs font-bold text-[#202020]">Badge<input value={pEdit.tag ?? (activeSubPlan.tag || "")} onChange={(e) => updatePlanField(service.slug, pKey, "tag", e.target.value)} className="mt-1 w-28 rounded-lg border border-[#E7CF99] px-2.5 py-2 text-xs font-semibold uppercase" /></label>
+                                        </div>
+                                        <label className="block text-xs font-bold text-[#202020]">Description<textarea rows="3" value={pEdit.description ?? (activeSubPlan.description || "")} onChange={(e) => updatePlanField(service.slug, pKey, "description", e.target.value)} className="mt-1 w-full rounded-lg border border-[#E7CF99] px-3 py-2 text-xs" /></label>
+                                        <div className="grid grid-cols-2 gap-2">
+                                          <label className="block text-xs font-bold text-[#202020]">Image URL<input value={pEdit.image?.startsWith("data:") ? "" : (pEdit.image || "")} onChange={(e) => updatePlanField(service.slug, pKey, "image", e.target.value)} placeholder={pEdit.image?.startsWith("data:") ? "Uploaded image active" : "Optional"} className="mt-1 w-full rounded-lg border border-[#E7CF99] px-2.5 py-1.5 text-xs" /></label>
+                                          <label className="block text-xs font-bold text-[#202020]">Upload Image<input type="file" accept="image/*" onChange={(e) => readImageFile(e.target.files?.[0], (img) => updatePlanField(service.slug, pKey, "image", img), setError)} className="mt-1 block w-full text-[11px] file:mr-2 file:rounded file:border-0 file:bg-[#FFE9B9] file:px-2 py-1.5 file:font-bold file:text-[#202020]" /></label>
+                                        </div>
+                                        {(pEdit.image || activeSubPlan.image) && (
+                                          <div className="flex items-center justify-between gap-3 rounded-lg border border-[#E7CF99] bg-[#FDF6E8] p-2">
+                                            <div className="flex items-center gap-3">
+                                              <img src={pEdit.image || activeSubPlan.image} alt={pEdit.name ?? activeSubPlan.name} className="h-12 w-12 rounded-lg border border-[#E7CF99] object-cover" />
+                                              <span className="text-xs font-semibold text-[#202020]">{pEdit.image ? "Custom image ready" : "Default image"}</span>
+                                            </div>
+                                            {pEdit.image && <button type="button" onClick={() => updatePlanField(service.slug, pKey, "image", "")} className="text-[11px] font-bold text-rose-600">Reset</button>}
+                                          </div>
+                                        )}
+                                        <label className="flex items-center gap-2 text-xs font-bold text-[#202020]"><input type="checkbox" checked={Boolean(pEdit.hidden)} onChange={(e) => updatePlanField(service.slug, pKey, "hidden", e.target.checked)} className="h-4 w-4 accent-[#F5A623]" />Hide this plan</label>
+                                      </div>
+                                      <div>
+                                        <label className="block text-xs font-bold text-[#202020]">Deliverables (one per line)<textarea rows="9" value={featuresToText(pEdit.deliverables ?? activeSubPlan.deliverables ?? activeSubPlan.features)} onChange={(e) => updatePlanField(service.slug, pKey, "deliverables", e.target.value.split("\n").filter((l) => l.trim()))} className="mt-1 w-full rounded-lg border border-[#E7CF99] px-3 py-2 text-xs" /></label>
+                                      </div>
+                                    </div>
+                                  );
+                                })()}
                               </div>
                             );
                           })()}
