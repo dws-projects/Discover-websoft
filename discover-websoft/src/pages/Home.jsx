@@ -789,7 +789,7 @@ function StatisticsFaqSection() {
       =========================================================== */}
       <section
         ref={sectionRef}
-        className="relative h-[385px] overflow-visible"
+        className="relative pb-10 lg:pb-0 lg:h-[385px] overflow-visible"
       >
         {/* Top Background Area */}
         <div className="absolute top-0 left-0 h-[300px] w-full bg-[#FCE6BE]" />
@@ -814,10 +814,10 @@ function StatisticsFaqSection() {
         <div className="absolute right-[15%] top-[22%] h-4 w-4 rounded-full bg-[#F7C96F]" />
         <div className="absolute left-[70%] bottom-[8%] h-[120px] w-[120px] rounded-full bg-gradient-to-br from-white via-[#FFE5AE] to-[#F8C86D] opacity-35" />
 
-       <div className="relative z-20 mx-auto max-w-[1320px]">
+       <div className="relative z-20 mx-auto max-w-[1320px] px-4 sm:px-6">
           {/* Heading */}
-          <div className="pt-[52px] text-center">
-            <h2 className="text-[52px] leading-none font-extrabold text-[#202020]">
+          <div className="pt-10 lg:pt-[52px] text-center">
+            <h2 className="text-[36px] sm:text-[46px] lg:text-[52px] leading-none font-extrabold text-[#202020]">
               Our <span className="text-[#F5A623]">Statistics</span>
             </h2>
             <p className="mx-auto mt-5 max-w-[760px] text-[16px] leading-[32px] text-[#202020]">

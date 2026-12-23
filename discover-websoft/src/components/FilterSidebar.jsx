@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   HiFilter,
   HiSearch,
@@ -12,6 +13,8 @@ export default function FilterSidebar({
   price,
   setPrice,
 }) {
+  const [mobileOpen, setMobileOpen] = useState(false);
+
   return (
     <div
                 className="
@@ -27,19 +30,37 @@ export default function FilterSidebar({
                   bg-gradient-to-b
                   from-[#FFEAB8]
                   to-[#FFD78F]
-                  p-5
+                  p-4
+                  sm:p-5
                   shadow-[0_10px_22px_rgba(0,0,0,.08)]
                   lg:sticky
                   lg:w-[305px]
                 "
               >
-                {/* Filters heading */}
-                <div className="flex items-center justify-between">
+                {/* Filters heading -- clickable toggle on mobile */}
+                <button
+                  type="button"
+                  onClick={() => setMobileOpen((prev) => !prev)}
+                  className="flex w-full items-center justify-between lg:hidden"
+                >
+                  <span className="flex items-center gap-2 text-[17px] font-bold text-[#202020]">
+                    <HiFilter className="text-[18px] text-[#202020]" />
+                    Filters
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-lg bg-white/60 px-2.5 py-1 text-[12px] font-semibold text-[#202020]">
+                    {mobileOpen ? "Hide" : "Show"}
+                    <HiChevronDown className={`text-[16px] transition-transform ${mobileOpen ? "rotate-180" : ""}`} />
+                  </span>
+                </button>
+
+                <div className="hidden items-center justify-between lg:flex">
                   <h3 className="text-[22px] font-bold text-[#202020]">
                     Filters
                   </h3>
                   <HiFilter className="text-[20px] text-[#202020]" />
                 </div>
+
+                <div className={`${mobileOpen ? "block" : "hidden"} lg:block`}>
     
                 {/* Search input */}
                 <div className="relative mt-7">
@@ -124,6 +145,8 @@ export default function FilterSidebar({
     
                   {/* Apply button */}
                   <button
+                    type="button"
+                    onClick={() => setMobileOpen(false)}
                     className="
                       mt-8
                       h-[52px]
@@ -140,6 +163,7 @@ export default function FilterSidebar({
                   >
                     Apply
                   </button>
+                </div>
                 </div>
               </div>
     );
