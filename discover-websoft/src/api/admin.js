@@ -131,5 +131,11 @@ export async function saveAdminShopPrices(prices, serviceEdits = {}, customServi
     serviceEdits,
     customServices,
   });
+  try {
+    window.localStorage.setItem("dws_shop_config_v1", JSON.stringify(data));
+    window.dispatchEvent(new Event("dws-shop-config-updated"));
+  } catch {
+    // Ignore storage quota errors
+  }
   return data;
 }

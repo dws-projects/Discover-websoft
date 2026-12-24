@@ -1,27 +1,28 @@
-import { useLayoutEffect } from "react";
+import { lazy, Suspense, useLayoutEffect } from "react";
 import { Routes, Route, useLocation, useParams } from "react-router-dom";
 import Header from "./components/Header";
 import Home from "./pages/Home";
-import About from "./pages/About";
-import Blog from "./pages/Blog";
-import BlogPost from "./pages/BlogPost";
-import Contact from "./pages/Contact";
 import Footer from "./components/Footer";
-import Shop from "./pages/Shop";
-import ServicePage from "./pages/ServicePage";
-import PlanPage from "./pages/PlanPage";
-import SubServicePage from "./pages/SubServicePage";
-import Login from "./pages/Login";
-import Register from "./pages/Register";
-import Account from "./pages/Account";
-import Cart from "./pages/Cart";
-import Wishlist from "./pages/Wishlist";
-import Checkout from "./pages/Checkout";
-import AdminLogin from "./pages/AdminLogin";
-import AdminDashboard from "./pages/AdminDashboard";
-import AdminContentDashboard from "./pages/AdminContentDashboard";
 import AdminRoute from "./components/AdminRoute";
 import CartWishlistSync from "./components/system/CartWishlistSync";
+
+const About = lazy(() => import("./pages/About"));
+const Blog = lazy(() => import("./pages/Blog"));
+const BlogPost = lazy(() => import("./pages/BlogPost"));
+const Contact = lazy(() => import("./pages/Contact"));
+const Shop = lazy(() => import("./pages/Shop"));
+const ServicePage = lazy(() => import("./pages/ServicePage"));
+const PlanPage = lazy(() => import("./pages/PlanPage"));
+const SubServicePage = lazy(() => import("./pages/SubServicePage"));
+const Login = lazy(() => import("./pages/Login"));
+const Register = lazy(() => import("./pages/Register"));
+const Account = lazy(() => import("./pages/Account"));
+const Cart = lazy(() => import("./pages/Cart"));
+const Wishlist = lazy(() => import("./pages/Wishlist"));
+const Checkout = lazy(() => import("./pages/Checkout"));
+const AdminLogin = lazy(() => import("./pages/AdminLogin"));
+const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
+const AdminContentDashboard = lazy(() => import("./pages/AdminContentDashboard"));
 function ScrollToTopOnNavigation() {
   const location = useLocation();
 
@@ -65,6 +66,7 @@ function App() {
       <ScrollToTopOnNavigation />
       {!isAdminPage && <CartWishlistSync />}
       {!isAdminPage && <Header />}
+      <Suspense fallback={<div className="min-h-[60vh] bg-[#FDF6E8]" />}>
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/about" element={<About />} />
@@ -110,6 +112,7 @@ function App() {
         <Route path="/blog/:slug" element={<BlogPost />} />
         <Route path="/contact" element={<Contact />} />
       </Routes>
+      </Suspense>
       {!isAdminPage && <Footer />}
     </>
   );
