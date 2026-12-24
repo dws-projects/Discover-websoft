@@ -72,6 +72,7 @@ const currentService = subService || service;
   // return early only after every hook has already been called.
   // ==========================================================
   const [selectedPlan, setSelectedPlan] = useState(plan);
+  const activePlan = selectedPlan || plan;
   useEffect(() => {
     setSelectedPlan(plan);
   }, [plan]);
@@ -137,7 +138,7 @@ if (!plan) {
       ======================================================= */}
      <ProductHero
   service={currentService}
-  plan={selectedPlan}
+  plan={activePlan}
   serviceSlug={serviceSlug}
   subServiceSlug={subServiceSlug}
   serviceTitle={service.title}
@@ -154,21 +155,21 @@ if (!plan) {
       quotationMeta={{
         serviceSlug,
         subServiceSlug,
-        planSlug: selectedPlan.slug,
-        planName: selectedPlan.name,
+        planSlug: activePlan.slug,
+        planName: activePlan.name,
         quotationType: currentService.quotationType,
       }}
     />
   ) : (
     <OrderSummary
       service={currentService}
-      plan={selectedPlan}
+      plan={activePlan}
       quotationSelection={quotationSelection}
       quotationMeta={{
         serviceSlug,
         subServiceSlug,
-        planSlug: selectedPlan.slug,
-        planName: selectedPlan.name,
+        planSlug: activePlan.slug,
+        planName: activePlan.name,
         quotationType: currentService.quotationType,
       }}
     />
@@ -177,7 +178,7 @@ if (!plan) {
   >
     <QuotationRenderer
       service={currentService}
-      selectedPlan={selectedPlan}
+      selectedPlan={activePlan}
       quotationSelection={quotationSelection}
       setQuotationSelection={setQuotationSelection}
     />
@@ -187,7 +188,7 @@ if (!plan) {
             ORDER SUMMARY
       ======================================================= */}
       {/* <OrderSummary
-        selectedPlan={selectedPlan}
+        selectedPlan={activePlan}
       /> */}
 
       {/* ======================================================
