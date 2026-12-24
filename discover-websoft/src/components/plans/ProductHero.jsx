@@ -110,7 +110,8 @@ const handleAddToCart = () => {
           >
             <img
               src={plan.image}
-              alt={plan.name}
+              alt={plan.imageAlt || plan.name}
+              title={plan.imageTitle || plan.name}
               draggable="false"
               className="
                 h-auto aspect-[1.08/1] max-h-[380px] sm:max-h-[440px] lg:h-[430px] xl:h-[480px] lg:aspect-auto

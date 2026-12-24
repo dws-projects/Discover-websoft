@@ -20,8 +20,8 @@ import FilterSidebar from "../components/FilterSidebar";
 import useManagedServices from "../hooks/useManagedServices";
 
 
-// List of categories shown in the sidebar filter checkboxes
-const categories = [
+// Default categories shown in the sidebar filter checkboxes
+const defaultCategories = [
   "All Services",
   "Website Designing",
   "Website Development",
@@ -208,7 +208,12 @@ export default function Shop() {
          <FilterSidebar
   search={search}
   setSearch={setSearch}
-  categories={categories}
+  categories={Array.from(
+    new Set([
+      ...defaultCategories,
+      ...services.map((s) => s.category).filter(Boolean),
+    ])
+  )}
   selectedCategories={selectedCategories}
   toggleCategory={toggleCategory}
   price={price}
@@ -263,7 +268,8 @@ export default function Shop() {
                   >
                     <img
                       src={service.image}
-                      alt={service.title}
+                      alt={service.imageAlt || service.title}
+                      title={service.imageTitle || service.title}
                       draggable="false"
                       className="
                         h-[60px]

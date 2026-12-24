@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { HiOutlineDocumentText, HiOutlineCurrencyDollar, HiOutlinePlus, HiOutlineTrash, HiOutlinePencil, HiOutlineLogout } from "react-icons/hi";
 import { services } from "../data/services";
@@ -135,13 +135,18 @@ function readImageFile(file, onLoad, setError) {
     canvas.height = Math.max(1, Math.round(bitmap.height * scale));
     canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
     bitmap.close();
-    canvas.toBlob((webpBlob) => {
-      if (webpBlob && webpBlob.size <= 1.5 * 1024 * 1024) {
-        saveBlob(webpBlob);
-      } else {
-        canvas.toBlob(saveBlob, "image/jpeg", 0.78);
-      }
-    }, "image/webp", 0.8);
+    const tryWebp = (quality) => {
+      canvas.toBlob((blob) => {
+        if (blob && blob.size <= 1.2 * 1024 * 1024) {
+          saveBlob(blob);
+        } else if (quality > 0.5) {
+          tryWebp(quality - 0.15);
+        } else {
+          saveBlob(blob);
+        }
+      }, "image/webp", quality);
+    };
+    tryWebp(0.8);
   }).catch(() => {
     if (file.size <= 2 * 1024 * 1024) saveBlob(file);
     else setError("Could not process that image file.");
@@ -162,6 +167,7 @@ export default function AdminContentDashboard() {
   const [selectedSubKey, setSelectedSubKey] = useState("");
   const [selectedSubPlanKey, setSelectedSubPlanKey] = useState("");
   const [pricingSearch, setPricingSearch] = useState("");
+  const addedPlansRef = useRef(null);
   const [form, setForm] = useState(null);
   const [editingId, setEditingId] = useState("");
   const [loading, setLoading] = useState(true);
@@ -310,10 +316,13 @@ export default function AdminContentDashboard() {
     const newPlan = {
       slug: `plan-${Date.now()}`,
       name: "New Plan",
+      tag: "CUSTOM",
       price: 0,
       priceUnit: "",
       description: "",
+      deliverables: [],
       features: [],
+      quotation: { extraPagePrice: 0, values: {} },
     };
     setServiceEdits((prev) => ({
       ...prev,
@@ -322,6 +331,10 @@ export default function AdminContentDashboard() {
         addedPlans: [...(prev[serviceSlug]?.addedPlans || []), newPlan],
       },
     }));
+    setNotice("New plan added below — fill in its details and click Save & Publish.");
+    setTimeout(() => {
+      addedPlansRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }, 80);
   }
 
   function updateAddedPlan(serviceSlug, idx, field, value) {
@@ -561,18 +574,37 @@ export default function AdminContentDashboard() {
 
                   return (
                     <div className="space-y-5">
-                      {/* Header + Publish */}
+                      {/* Header + Publish + Delete */}
                       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E7CF99] pb-4">
                         <div>
                           <div className="flex items-center gap-2">
                             <h2 className="text-xl font-extrabold text-[#202020]">{serviceTitle}</h2>
-                            {edit.hidden && <span className="rounded-full bg-[#FFE9B9] px-2.5 py-0.5 text-xs font-bold text-[#202020]">Hidden</span>}
+                            {edit.hidden && <span className="rounded-full bg-[#FFE9B9] px-2.5 py-0.5 text-xs font-bold text-[#202020]">Removed from Shop</span>}
                           </div>
-                          <p className="mt-0.5 text-xs text-black">{service.category}</p>
+                          <p className="mt-0.5 text-xs text-black">{edit.category ?? service.category}</p>
                         </div>
-                        <button disabled={saving} className="rounded-xl bg-[#202020] px-5 py-2.5 text-sm font-bold text-[#F5C15C] hover:bg-black disabled:opacity-60">
-                          {saving ? "Saving…" : "Save & Publish"}
-                        </button>
+                        <div className="flex flex-wrap items-center gap-2">
+                          {edit.hidden ? (
+                            <button type="button" onClick={() => updateServiceField(service.slug, "hidden", false)} className="rounded-xl border border-[#E7CF99] bg-[#FDF6E8] px-3.5 py-2 text-xs font-bold text-[#202020] hover:bg-[#FFE9B9]">
+                              Restore Service
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (window.confirm(`Remove "${serviceTitle}" from the live Shop?`)) {
+                                  updateServiceField(service.slug, "hidden", true);
+                                }
+                              }}
+                              className="inline-flex items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100"
+                            >
+                              <HiOutlineTrash />Delete Service
+                            </button>
+                          )}
+                          <button disabled={saving} className="rounded-xl bg-[#202020] px-5 py-2.5 text-sm font-bold text-[#F5C15C] hover:bg-black disabled:opacity-60">
+                            {saving ? "Saving…" : "Save & Publish"}
+                          </button>
+                        </div>
                       </div>
 
                       {/* Clean sub-tabs */}
@@ -616,28 +648,43 @@ export default function AdminContentDashboard() {
                         )}
                       </div>
 
-                      {/* SUB-TAB 1: Overview & Prices */}
+                      {/* SUB-TAB 1: Overview & Prices + Live Visual Card Preview */}
                       {shopSubTab === "overview" && (
                         <div className="space-y-6">
-                          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                            {entries.map((entry) => (
-                              <label key={entry.key} className="rounded-xl border border-[#E7CF99] bg-[#FDF6E8] p-3">
-                                <span className="block text-xs font-bold text-[#202020]">{entry.label}</span>
-                                <span className="mt-0.5 block text-[11px] text-black">{entry.kind}{entry.priceUnit ? ` · ${entry.priceUnit}` : ""}</span>
-                                <span className="mt-2 flex items-center gap-2 rounded-lg border border-[#E7CF99] bg-white px-3">
-                                  <span className="text-xs font-bold text-[#202020]">₹</span>
-                                  <input
-                                    type="number"
-                                    min="0"
-                                    step="1"
-                                    required
-                                    value={prices[entry.key] ?? entry.price}
-                                    onChange={(event) => setPrices((current) => ({ ...current, [entry.key]: event.target.value === "" ? "" : Number(event.target.value) }))}
-                                    className="h-9 min-w-0 flex-1 bg-transparent text-sm font-bold text-[#202020] outline-none"
-                                  />
-                                </span>
-                              </label>
-                            ))}
+                          <div className="grid gap-5 lg:grid-cols-[1fr_240px]">
+                            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                              {entries.map((entry) => (
+                                <label key={entry.key} className="rounded-xl border border-[#E7CF99] bg-[#FDF6E8] p-3">
+                                  <span className="block text-xs font-bold text-[#202020]">{entry.label}</span>
+                                  <span className="mt-0.5 block text-[11px] text-black">{entry.kind}{entry.priceUnit ? ` · ${entry.priceUnit}` : ""}</span>
+                                  <span className="mt-2 flex items-center gap-2 rounded-lg border border-[#E7CF99] bg-white px-3">
+                                    <span className="text-xs font-bold text-[#202020]">₹</span>
+                                    <input
+                                      type="number"
+                                      min="0"
+                                      step="1"
+                                      required
+                                      value={prices[entry.key] ?? entry.price}
+                                      onChange={(event) => setPrices((current) => ({ ...current, [entry.key]: event.target.value === "" ? "" : Number(event.target.value) }))}
+                                      className="h-9 min-w-0 flex-1 bg-transparent text-sm font-bold text-[#202020] outline-none"
+                                    />
+                                  </span>
+                                </label>
+                              ))}
+                            </div>
+
+                            {/* Live Shop Card Preview */}
+                            <div className="flex flex-col items-center rounded-[18px] border border-white bg-gradient-to-b from-[#FFEFCF] to-[#FFE2A7] p-4 text-center shadow-sm">
+                              <span className="mb-2 rounded-full bg-[#202020] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#F5C15C]">Live Card Preview</span>
+                              <div className="flex h-14 w-14 items-center justify-center rounded-xl border border-[#E5E5E5] bg-white">
+                                {(edit.image || service.image) && (
+                                  <img src={edit.image || service.image} alt={edit.imageAlt || serviceTitle} title={edit.imageTitle || serviceTitle} className="h-11 w-11 object-contain" />
+                                )}
+                              </div>
+                              <p className="mt-3 text-sm font-bold text-[#202020]">{serviceTitle}</p>
+                              <p className="mt-1 line-clamp-2 text-[11px] text-black">{edit.description ?? service.description}</p>
+                              <span className="mt-3 inline-block rounded-lg border border-white bg-gradient-to-b from-[#FFE6AF] to-[#FFD488] px-4 py-1.5 text-xs font-semibold text-[#202020]">View Plans</span>
+                            </div>
                           </div>
 
                           <div className="grid gap-4 rounded-xl border border-[#E7CF99] bg-[#FFFDF9] p-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -646,19 +693,28 @@ export default function AdminContentDashboard() {
                             <label className="block text-xs font-bold text-[#202020]">Price unit<input value={edit.priceUnit ?? (service.priceUnit || "")} onChange={(e) => updateServiceField(service.slug, "priceUnit", e.target.value)} placeholder="e.g. /month" className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-sm" /></label>
                             <label className="block text-xs font-bold text-[#202020] sm:col-span-2">Short description<input value={edit.description ?? (service.description || "")} onChange={(e) => updateServiceField(service.slug, "description", e.target.value)} className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-sm" /></label>
                             <label className="flex items-center gap-2 self-end pb-2 text-xs font-bold text-[#202020]"><input type="checkbox" checked={Boolean(edit.hidden)} onChange={(e) => updateServiceField(service.slug, "hidden", e.target.checked)} className="h-4 w-4 accent-[#F5A623]" />Hide service from Shop</label>
-                            <label className="block text-xs font-bold text-[#202020] sm:col-span-2">Custom image URL (optional)<input value={edit.image?.startsWith("data:") ? "" : (edit.image || "")} onChange={(e) => updateServiceField(service.slug, "image", e.target.value)} placeholder={edit.image?.startsWith("data:") ? "Uploaded image active (or paste URL to replace)" : "Leave blank for default"} className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-sm" /></label>
-                            <div className="block text-xs font-bold text-[#202020]">Or upload image
+                            <label className="block text-xs font-bold text-[#202020]">Custom image URL (optional)<input value={edit.image?.startsWith("data:") ? "" : (edit.image || "")} onChange={(e) => updateServiceField(service.slug, "image", e.target.value)} placeholder={edit.image?.startsWith("data:") ? "WebP image active" : "Leave blank for default"} className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-sm" /></label>
+                            <label className="block text-xs font-bold text-[#202020]">Image Title<input value={edit.imageTitle || ""} onChange={(e) => updateServiceField(service.slug, "imageTitle", e.target.value)} placeholder="Image title attribute" className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-sm" /></label>
+                            <label className="block text-xs font-bold text-[#202020]">Image Alt Tag<input value={edit.imageAlt || ""} onChange={(e) => updateServiceField(service.slug, "imageAlt", e.target.value)} placeholder="SEO alt text" className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-sm" /></label>
+                            <div className="block text-xs font-bold text-[#202020] sm:col-span-3">Upload image (Auto-compressed to WebP)
                               <div className="mt-1 flex items-center gap-2">
                                 <input type="file" accept="image/*" onChange={(e) => readImageFile(e.target.files?.[0], (img) => updateServiceField(service.slug, "image", img), setError)} className="block w-full text-xs file:mr-2 file:rounded-lg file:border-0 file:bg-[#FFE9B9] file:px-3 file:py-1.5 file:font-bold file:text-[#202020]" />
                                 {edit.image && <button type="button" onClick={() => updateServiceField(service.slug, "image", "")} className="shrink-0 text-[11px] font-bold text-rose-600">Reset</button>}
                               </div>
                             </div>
-                            {(edit.image || service.image) && (
-                              <div className="sm:col-span-3 flex items-center gap-3 rounded-lg border border-[#E7CF99] bg-white p-2">
-                                <img src={edit.image || service.image} alt={serviceTitle} className="h-14 w-14 rounded-lg object-cover border border-[#E7CF99]" />
-                                <span className="text-xs font-semibold text-[#202020]">{edit.image ? "Custom image active — click Save & Publish to apply" : "Default service image"}</span>
-                              </div>
-                            )}
+                          </div>
+
+                          {/* Conditional Discount Rule */}
+                          <div className="grid gap-3 rounded-xl border border-[#E7CF99] bg-[#FDF6E8] p-4 sm:grid-cols-3">
+                            <div className="sm:col-span-3 text-xs font-bold text-[#202020]">Conditional Discount Rule (for Customised Quotation)</div>
+                            <label className="block text-xs font-semibold text-[#202020]">Min Subtotal (₹)<input type="number" min="0" value={edit.discountRule?.minAmount ?? ""} onChange={(e) => updateServiceField(service.slug, "discountRule", { ...(edit.discountRule || {}), minAmount: e.target.value === "" ? "" : Number(e.target.value) })} placeholder="e.g. 25000" className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-1.5 text-xs" /></label>
+                            <label className="block text-xs font-semibold text-[#202020]">Discount Type
+                              <select value={edit.discountRule?.discountType || "percent"} onChange={(e) => updateServiceField(service.slug, "discountRule", { ...(edit.discountRule || {}), discountType: e.target.value })} className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-1.5 text-xs">
+                                <option value="percent">% Off</option>
+                                <option value="flat">Flat ₹ Off</option>
+                              </select>
+                            </label>
+                            <label className="block text-xs font-semibold text-[#202020]">Discount Value<input type="number" min="0" value={edit.discountRule?.discountValue ?? ""} onChange={(e) => updateServiceField(service.slug, "discountRule", { ...(edit.discountRule || {}), discountValue: e.target.value === "" ? "" : Number(e.target.value) })} placeholder="e.g. 10" className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-1.5 text-xs" /></label>
                           </div>
                         </div>
                       )}
@@ -705,14 +761,21 @@ export default function AdminContentDashboard() {
                                   </div>
                                   <label className="block text-xs font-bold text-[#202020]">Description<textarea rows="3" value={pEdit.description ?? (activePlan.description || "")} onChange={(e) => updatePlanField(service.slug, pKey, "description", e.target.value)} className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-xs" /></label>
                                   <div className="grid grid-cols-2 gap-2">
-                                    <label className="block text-xs font-bold text-[#202020]">Image URL<input value={pEdit.image?.startsWith("data:") ? "" : (pEdit.image || "")} onChange={(e) => updatePlanField(service.slug, pKey, "image", e.target.value)} placeholder={pEdit.image?.startsWith("data:") ? "Uploaded image active" : "Optional"} className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-xs" /></label>
-                                    <label className="block text-xs font-bold text-[#202020]">Upload Image<input type="file" accept="image/*" onChange={(e) => readImageFile(e.target.files?.[0], (img) => updatePlanField(service.slug, pKey, "image", img), setError)} className="mt-1 block w-full text-xs file:mr-2 file:rounded-lg file:border-0 file:bg-[#FFE9B9] file:px-2.5 file:py-1.5 file:font-bold file:text-[#202020]" /></label>
+                                    <label className="block text-xs font-bold text-[#202020]">Image URL<input value={pEdit.image?.startsWith("data:") ? "" : (pEdit.image || "")} onChange={(e) => updatePlanField(service.slug, pKey, "image", e.target.value)} placeholder={pEdit.image?.startsWith("data:") ? "WebP image active" : "Optional"} className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-xs" /></label>
+                                    <label className="block text-xs font-bold text-[#202020]">Upload Image (WebP)<input type="file" accept="image/*" onChange={(e) => readImageFile(e.target.files?.[0], (img) => updatePlanField(service.slug, pKey, "image", img), setError)} className="mt-1 block w-full text-xs file:mr-2 file:rounded-lg file:border-0 file:bg-[#FFE9B9] file:px-2.5 file:py-1.5 file:font-bold file:text-[#202020]" /></label>
+                                  </div>
+                                  <div className="grid grid-cols-2 gap-2">
+                                    <label className="block text-xs font-bold text-[#202020]">Image Title<input value={pEdit.imageTitle || ""} onChange={(e) => updatePlanField(service.slug, pKey, "imageTitle", e.target.value)} placeholder="Image title" className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-1.5 text-xs" /></label>
+                                    <label className="block text-xs font-bold text-[#202020]">Image Alt Tag<input value={pEdit.imageAlt || ""} onChange={(e) => updatePlanField(service.slug, pKey, "imageAlt", e.target.value)} placeholder="SEO alt text" className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-1.5 text-xs" /></label>
                                   </div>
                                   {(pEdit.image || activePlan.image) && (
-                                    <div className="flex items-center justify-between gap-3 rounded-lg border border-[#E7CF99] bg-white p-2">
+                                    <div className="flex items-center justify-between gap-3 rounded-lg border border-[#E7CF99] bg-white p-2.5">
                                       <div className="flex items-center gap-3">
-                                        <img src={pEdit.image || activePlan.image} alt={pEdit.name ?? activePlan.name} className="h-14 w-14 rounded-lg border border-[#E7CF99] object-cover" />
-                                        <span className="text-xs font-semibold text-[#202020]">{pEdit.image ? "Custom plan image ready — click Save & Publish" : "Default plan image"}</span>
+                                        <img src={pEdit.image || activePlan.image} alt={pEdit.imageAlt || pEdit.name || activePlan.name} title={pEdit.imageTitle || pEdit.name || activePlan.name} className="h-14 w-14 rounded-lg border border-[#E7CF99] object-cover" />
+                                        <div>
+                                          <p className="text-xs font-bold text-[#202020]">{pEdit.name ?? activePlan.name} · ₹{(prices[pKey] ?? activePlan.price ?? 0).toLocaleString()}</p>
+                                          <p className="text-[11px] text-black">{pEdit.image ? "Custom WebP image ready — click Save & Publish" : "Live Product Hero Preview"}</p>
+                                        </div>
                                       </div>
                                       {pEdit.image && <button type="button" onClick={() => updatePlanField(service.slug, pKey, "image", "")} className="text-[11px] font-bold text-rose-600">Reset</button>}
                                     </div>
@@ -748,18 +811,18 @@ export default function AdminContentDashboard() {
                           })()}
 
                           {addedPlans.length > 0 && (
-                            <div className="space-y-3">
-                              <h4 className="text-xs font-bold uppercase tracking-wider text-[#A66A0A]">Added Custom Plans</h4>
-                              <div className="grid gap-3 md:grid-cols-2">
+                            <div ref={addedPlansRef} className="space-y-3 rounded-xl border border-[#E7CF99] bg-[#FFFDF7] p-4">
+                              <h4 className="text-xs font-bold uppercase tracking-wider text-[#A66A0A]">Added Custom Plans ({addedPlans.length})</h4>
+                              <div className="grid gap-4 md:grid-cols-2">
                                 {addedPlans.map((plan, idx) => (
-                                  <div key={plan.slug} className="space-y-2 rounded-xl border border-[#E7CF99] bg-[#FDF6E8] p-3.5">
-                                    <div className="flex items-center gap-2">
-                                      <input value={plan.name} onChange={(e) => updateAddedPlan(service.slug, idx, "name", e.target.value)} placeholder="Plan name" className="flex-1 rounded-lg border border-[#E7CF99] bg-white px-2.5 py-1.5 text-sm font-bold" />
-                                      <input type="number" min="0" value={plan.price} onChange={(e) => updateAddedPlan(service.slug, idx, "price", Number(e.target.value))} placeholder="Price" className="w-24 rounded-lg border border-[#E7CF99] bg-white px-2.5 py-1.5 text-sm font-semibold" />
-                                      <button type="button" onClick={() => removeAddedPlan(service.slug, idx)} className="text-xs font-bold text-rose-600">Remove</button>
+                                  <div key={plan.slug} className="space-y-3 rounded-xl border border-[#E7CF99] bg-[#FDF6E8] p-4">
+                                    <div className="flex flex-wrap items-center gap-2">
+                                      <input value={plan.name} onChange={(e) => updateAddedPlan(service.slug, idx, "name", e.target.value)} placeholder="Plan name" className="min-w-0 flex-1 rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-sm font-bold" />
+                                      <input type="number" min="0" value={plan.price} onChange={(e) => updateAddedPlan(service.slug, idx, "price", Number(e.target.value))} placeholder="Price (₹)" className="w-28 rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-sm font-semibold" />
+                                      <button type="button" onClick={() => removeAddedPlan(service.slug, idx)} className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-2 text-xs font-bold text-rose-600 hover:bg-rose-100">Remove</button>
                                     </div>
-                                    <input value={plan.description || ""} onChange={(e) => updateAddedPlan(service.slug, idx, "description", e.target.value)} placeholder="Plan description" className="w-full rounded-lg border border-[#E7CF99] bg-white px-2.5 py-1.5 text-xs" />
-                                    <textarea rows="3" value={featuresToText(plan.features)} onChange={(e) => updateAddedPlan(service.slug, idx, "features", e.target.value.split("\n"))} placeholder="Deliverables (one per line)" className="w-full rounded-lg border border-[#E7CF99] bg-white px-2.5 py-1.5 text-xs" />
+                                    <input value={plan.description || ""} onChange={(e) => updateAddedPlan(service.slug, idx, "description", e.target.value)} placeholder="Plan description" className="w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-xs" />
+                                    <textarea rows="3" value={featuresToText(plan.deliverables?.length ? plan.deliverables : plan.features)} onChange={(e) => { const lines = e.target.value.split("\n").filter((l) => l.trim()); updateAddedPlan(service.slug, idx, "deliverables", lines); }} placeholder="Deliverables (one per line)" className="w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-xs" />
                                   </div>
                                 ))}
                               </div>
@@ -899,11 +962,72 @@ export default function AdminContentDashboard() {
                       </div>
                       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                         <label className="block text-xs font-bold text-[#202020]">Title<input value={cs.title} onChange={(e) => { const next = [...customServices]; next[sIdx] = { ...cs, title: e.target.value }; setCustomServices(next); }} className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-sm" /></label>
-                        <label className="block text-xs font-bold text-[#202020]">Category<input value={cs.category} onChange={(e) => { const next = [...customServices]; next[sIdx] = { ...cs, category: e.target.value }; setCustomServices(next); }} className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-sm" /></label>
+                        <label className="block text-xs font-bold text-[#202020]">Category (auto-adds to Shop filters)<input value={cs.category} onChange={(e) => { const next = [...customServices]; next[sIdx] = { ...cs, category: e.target.value }; setCustomServices(next); }} className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-sm" /></label>
                         <label className="block text-xs font-bold text-[#202020]">Starting Price (₹)<input type="number" min="0" value={cs.price} onChange={(e) => { const next = [...customServices]; next[sIdx] = { ...cs, price: Number(e.target.value) }; setCustomServices(next); }} className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-sm" /></label>
-                        <label className="block text-xs font-bold text-[#202020]">Image URL<input value={cs.image || ""} onChange={(e) => { const next = [...customServices]; next[sIdx] = { ...cs, image: e.target.value }; setCustomServices(next); }} className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-sm" /></label>
-                        <label className="block text-xs font-bold text-[#202020] sm:col-span-3">Description<input value={cs.description || ""} onChange={(e) => { const next = [...customServices]; next[sIdx] = { ...cs, description: e.target.value }; setCustomServices(next); }} className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-sm" /></label>
+                        <label className="block text-xs font-bold text-[#202020]">Image URL<input value={cs.image?.startsWith("data:") ? "" : (cs.image || "")} onChange={(e) => { const next = [...customServices]; next[sIdx] = { ...cs, image: e.target.value }; setCustomServices(next); }} placeholder={cs.image?.startsWith("data:") ? "WebP image active" : "Optional"} className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-sm" /></label>
+                        <label className="block text-xs font-bold text-[#202020]">Upload Image (WebP)<input type="file" accept="image/*" onChange={(e) => readImageFile(e.target.files?.[0], (img) => { const next = [...customServices]; next[sIdx] = { ...cs, image: img }; setCustomServices(next); }, setError)} className="mt-1 block w-full text-xs file:mr-2 file:rounded-lg file:border-0 file:bg-[#FFE9B9] file:px-2.5 file:py-1.5 file:font-bold file:text-[#202020]" /></label>
+                        <label className="block text-xs font-bold text-[#202020]">Image Title<input value={cs.imageTitle || ""} onChange={(e) => { const next = [...customServices]; next[sIdx] = { ...cs, imageTitle: e.target.value }; setCustomServices(next); }} className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-sm" /></label>
+                        <label className="block text-xs font-bold text-[#202020]">Image Alt Tag<input value={cs.imageAlt || ""} onChange={(e) => { const next = [...customServices]; next[sIdx] = { ...cs, imageAlt: e.target.value }; setCustomServices(next); }} className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-sm" /></label>
                         <label className="flex items-center gap-2 self-end pb-2 text-xs font-bold text-[#202020]"><input type="checkbox" checked={Boolean(cs.hidden)} onChange={(e) => { const next = [...customServices]; next[sIdx] = { ...cs, hidden: e.target.checked }; setCustomServices(next); }} className="h-4 w-4 accent-[#F5A623]" />Hide</label>
+                        <label className="block text-xs font-bold text-[#202020] sm:col-span-4">Description<input value={cs.description || ""} onChange={(e) => { const next = [...customServices]; next[sIdx] = { ...cs, description: e.target.value }; setCustomServices(next); }} className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-sm" /></label>
+                      </div>
+
+                      {/* Sub-Services inside Custom Service */}
+                      <div className="space-y-3 rounded-xl border border-[#E7CF99] bg-[#FDF6E8]/70 p-4">
+                        <div className="flex items-center justify-between">
+                          <h4 className="text-xs font-bold uppercase tracking-wider text-[#202020]">Sub-Services (with Customised Table &amp; Discount Rules)</h4>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const next = [...customServices];
+                              const subs = [...(cs.subServices || [])];
+                              subs.push({
+                                slug: `sub-${Date.now()}`,
+                                title: "New Sub-Service",
+                                description: "",
+                                price: 0,
+                                enableCustomTable: false,
+                                discountRule: { minAmount: "", discountType: "percent", discountValue: "" },
+                                quotationStructure: [{ id: "base", label: "Base Package", type: "price" }],
+                                plans: [{ slug: `plan-${Date.now()}`, name: "Standard Plan", price: 0, deliverables: [], quotationValues: { base: 0 } }],
+                              });
+                              next[sIdx] = { ...cs, subServices: subs };
+                              setCustomServices(next);
+                            }}
+                            className="inline-flex items-center gap-1 rounded-lg bg-[#202020] px-3 py-1.5 text-xs font-bold text-[#F5C15C]"
+                          >
+                            <HiOutlinePlus />Add Sub-Service
+                          </button>
+                        </div>
+
+                        {(cs.subServices || []).map((sub, subIdx) => (
+                          <div key={sub.slug} className="space-y-3 rounded-xl border border-[#E7CF99] bg-white p-3.5">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="text-xs font-bold text-[#202020]">{sub.title || "Sub-Service"}</span>
+                              <button type="button" onClick={() => { const next = [...customServices]; next[sIdx] = { ...cs, subServices: cs.subServices.filter((_, i) => i !== subIdx) }; setCustomServices(next); }} className="text-xs font-bold text-rose-600">Remove</button>
+                            </div>
+                            <div className="grid gap-2.5 sm:grid-cols-3">
+                              <input value={sub.title} onChange={(e) => { const next = [...customServices]; const subs = [...cs.subServices]; subs[subIdx] = { ...sub, title: e.target.value }; next[sIdx] = { ...cs, subServices: subs }; setCustomServices(next); }} placeholder="Sub-service title" className="rounded-lg border border-[#E7CF99] px-2.5 py-1.5 text-xs font-bold" />
+                              <input type="number" min="0" value={sub.price} onChange={(e) => { const next = [...customServices]; const subs = [...cs.subServices]; subs[subIdx] = { ...sub, price: Number(e.target.value) }; next[sIdx] = { ...cs, subServices: subs }; setCustomServices(next); }} placeholder="Price (₹)" className="rounded-lg border border-[#E7CF99] px-2.5 py-1.5 text-xs" />
+                              <input value={sub.description || ""} onChange={(e) => { const next = [...customServices]; const subs = [...cs.subServices]; subs[subIdx] = { ...sub, description: e.target.value }; next[sIdx] = { ...cs, subServices: subs }; setCustomServices(next); }} placeholder="Description" className="rounded-lg border border-[#E7CF99] px-2.5 py-1.5 text-xs" />
+                            </div>
+                            <div className="flex flex-wrap items-center gap-4 border-t border-[#E7CF99] pt-2.5">
+                              <label className="flex items-center gap-1.5 text-xs font-bold text-[#202020]">
+                                <input type="checkbox" checked={Boolean(sub.enableCustomTable)} onChange={(e) => { const next = [...customServices]; const subs = [...cs.subServices]; subs[subIdx] = { ...sub, enableCustomTable: e.target.checked }; next[sIdx] = { ...cs, subServices: subs }; setCustomServices(next); }} className="h-3.5 w-3.5 accent-[#F5A623]" />
+                                Enable Customised Quotation Table
+                              </label>
+                              <div className="flex flex-wrap items-center gap-2 text-xs">
+                                <span className="font-bold text-[#202020]">Discount if ≥ ₹</span>
+                                <input type="number" min="0" value={sub.discountRule?.minAmount ?? ""} onChange={(e) => { const next = [...customServices]; const subs = [...cs.subServices]; subs[subIdx] = { ...sub, discountRule: { ...(sub.discountRule || {}), minAmount: e.target.value === "" ? "" : Number(e.target.value) } }; next[sIdx] = { ...cs, subServices: subs }; setCustomServices(next); }} placeholder="20000" className="w-20 rounded border border-[#E7CF99] px-2 py-1 text-xs" />
+                                <select value={sub.discountRule?.discountType || "percent"} onChange={(e) => { const next = [...customServices]; const subs = [...cs.subServices]; subs[subIdx] = { ...sub, discountRule: { ...(sub.discountRule || {}), discountType: e.target.value } }; next[sIdx] = { ...cs, subServices: subs }; setCustomServices(next); }} className="rounded border border-[#E7CF99] px-2 py-1 text-xs">
+                                  <option value="percent">% Off</option>
+                                  <option value="flat">₹ Off</option>
+                                </select>
+                                <input type="number" min="0" value={sub.discountRule?.discountValue ?? ""} onChange={(e) => { const next = [...customServices]; const subs = [...cs.subServices]; subs[subIdx] = { ...sub, discountRule: { ...(sub.discountRule || {}), discountValue: e.target.value === "" ? "" : Number(e.target.value) } }; next[sIdx] = { ...cs, subServices: subs }; setCustomServices(next); }} placeholder="10" className="w-16 rounded border border-[#E7CF99] px-2 py-1 text-xs" />
+                              </div>
+                            </div>
+                          </div>
+                        ))}
                       </div>
                     </div>
                   );

@@ -50,6 +50,7 @@ function SummaryRow({
 import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { addToCart } from "../../features/cart/cartSlice";
+import { computeDiscount } from "../../data/pricing";
 
 export default function OrderSummary({
   service,
@@ -161,8 +162,10 @@ const isQuantityFlow =
   quotationType === "quantity" || quotationType === "bundle";
 
 const activeSubtotal = isQuantityFlow ? quantitySubtotal : subtotal;
-const activeGst = isQuantityFlow ? quantityGst : gst;
-const activeGrandTotal = isQuantityFlow ? quantityGrandTotal : grandTotal;
+const discountAmount = computeDiscount(activeSubtotal, service?.discountRule);
+const discountedSubtotal = Math.max(0, activeSubtotal - discountAmount);
+const activeGst = Math.round(discountedSubtotal * 0.18);
+const activeGrandTotal = discountedSubtotal + activeGst;
 
   return (
     <div
@@ -267,6 +270,17 @@ py-6
       bold
     />
 
+    {discountAmount > 0 && (
+      <SummaryRow
+        label={
+          service?.discountRule?.discountType === "flat"
+            ? "Discount"
+            : `Discount (${service?.discountRule?.discountValue}% OFF)`
+        }
+        value={`-₹${discountAmount.toLocaleString()}`}
+      />
+    )}
+
     <SummaryRow
       label="GST (18%)"
       value={`₹${activeGst.toLocaleString()}`}
@@ -288,7 +302,7 @@ py-6
         addToCart({
           slug: quotationMeta.planSlug,
           name: quotationMeta.planName,
-          price: activeSubtotal,
+          price: discountedSubtotal,
           image: plan?.image,
           serviceSlug: quotationMeta.serviceSlug,
           serviceTitle: service?.title,

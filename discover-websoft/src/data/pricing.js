@@ -67,6 +67,18 @@ export function applyPricingOverrides(services, overrides = {}) {
   }));
 }
 
+export function computeDiscount(subtotal, discountRule) {
+  if (!discountRule || !Number(discountRule.discountValue) || subtotal <= 0) {
+    return 0;
+  }
+  const min = Number(discountRule.minAmount) || 0;
+  if (subtotal < min) return 0;
+  if (discountRule.discountType === "flat") {
+    return Math.min(subtotal, Number(discountRule.discountValue));
+  }
+  return Math.round((subtotal * Number(discountRule.discountValue)) / 100);
+}
+
 function mergePlanEdits(plan, edit) {
   if (!edit) return plan;
   const nextQuotation = plan.quotation
@@ -99,11 +111,52 @@ function mergePlanEdits(plan, edit) {
     priceUnit: edit.priceUnit !== undefined ? edit.priceUnit : plan.priceUnit,
     description: edit.description !== undefined ? edit.description : plan.description,
     image: edit.image || plan.image,
+    imageTitle: edit.imageTitle !== undefined ? edit.imageTitle : plan.imageTitle,
+    imageAlt: edit.imageAlt !== undefined ? edit.imageAlt : plan.imageAlt,
     deliverables: Array.isArray(edit.deliverables) ? edit.deliverables : plan.deliverables,
     readMore: Array.isArray(edit.readMore) ? edit.readMore : plan.readMore,
     features: Array.isArray(edit.features) ? edit.features : plan.features,
     quotation: nextQuotation,
     hidden: Boolean(edit.hidden),
+  };
+}
+
+function normalizeCustomSubService(sub, fallbackImage) {
+  const plans = Array.isArray(sub.plans)
+    ? sub.plans
+        .filter((p) => !p.hidden)
+        .map((p, idx) => ({
+          id: p.id || idx + 1,
+          slug: p.slug || `plan-${idx + 1}`,
+          name: p.name || "Standard Plan",
+          subtitle: p.subtitle || p.name || "Standard Plan",
+          tag: p.tag || "STANDARD",
+          price: Number(p.price) || 0,
+          description: p.description || "",
+          image: p.image || sub.image || fallbackImage || "",
+          imageTitle: p.imageTitle || p.name || "",
+          imageAlt: p.imageAlt || p.name || "",
+          deliverables: Array.isArray(p.deliverables) ? p.deliverables : [],
+          quotation: p.quotation || {
+            extraPagePrice: 0,
+            values: p.quotationValues || {},
+          },
+        }))
+    : [];
+
+  return {
+    id: sub.id || sub.slug,
+    slug: sub.slug,
+    title: sub.title || sub.slug,
+    description: sub.description || "",
+    price: Number(sub.price) || 0,
+    image: sub.image || fallbackImage || "",
+    imageTitle: sub.imageTitle || sub.title || "",
+    imageAlt: sub.imageAlt || sub.title || "",
+    quotationType: sub.enableCustomTable ? "website" : sub.quotationType || undefined,
+    quotationStructure: Array.isArray(sub.quotationStructure) ? sub.quotationStructure : undefined,
+    discountRule: sub.discountRule || undefined,
+    plans,
   };
 }
 
@@ -123,10 +176,20 @@ export function applyShopConfig(services, config = {}, { includeHidden = false }
         mergePlanEdits(plan, planEdits[planPriceKey(service, plan)])
       );
       const addedPlans = Array.isArray(edit.addedPlans)
-        ? edit.addedPlans.map((p) => ({
+        ? edit.addedPlans.map((p, idx) => ({
             ...p,
+            id: p.id || `added-${idx + 1}`,
+            subtitle: p.subtitle || p.name,
+            tag: p.tag || "CUSTOM",
+            image: p.image || service.image,
             price: Number(p.price) || 0,
+            deliverables: Array.isArray(p.deliverables) && p.deliverables.length
+              ? p.deliverables
+              : Array.isArray(p.features)
+              ? p.features
+              : [],
             features: Array.isArray(p.features) ? p.features : [],
+            quotation: p.quotation || { extraPagePrice: 0, values: {} },
           }))
         : [];
       const allPlans = [...basePlans, ...addedPlans].filter((p) => includeHidden || !p.hidden);
@@ -142,6 +205,14 @@ export function applyShopConfig(services, config = {}, { includeHidden = false }
           title: subEdit.title || subService.title,
           description: subEdit.description !== undefined ? subEdit.description : subService.description,
           price: subEdit.price !== undefined && subEdit.price !== "" ? Number(subEdit.price) : subService.price,
+          image: subEdit.image || subService.image,
+          imageTitle: subEdit.imageTitle !== undefined ? subEdit.imageTitle : subService.imageTitle,
+          imageAlt: subEdit.imageAlt !== undefined ? subEdit.imageAlt : subService.imageAlt,
+          discountRule: subEdit.discountRule || subService.discountRule,
+          quotationType: subEdit.enableCustomTable ? "website" : subService.quotationType,
+          quotationStructure: Array.isArray(subEdit.quotationStructure) && subEdit.quotationStructure.length
+            ? subEdit.quotationStructure
+            : subService.quotationStructure,
           plans: subPlans,
         };
       });
@@ -156,6 +227,9 @@ export function applyShopConfig(services, config = {}, { includeHidden = false }
         price: edit.price !== undefined && edit.price !== "" ? Number(edit.price) : service.price,
         priceUnit: edit.priceUnit !== undefined ? edit.priceUnit : service.priceUnit,
         image: edit.image || service.image,
+        imageTitle: edit.imageTitle !== undefined ? edit.imageTitle : service.imageTitle,
+        imageAlt: edit.imageAlt !== undefined ? edit.imageAlt : service.imageAlt,
+        discountRule: edit.discountRule || service.discountRule,
         hidden: Boolean(edit.hidden),
         plans: service.plans || addedPlans.length ? allPlans : undefined,
         subServices: mergedSubServices,
@@ -165,29 +239,47 @@ export function applyShopConfig(services, config = {}, { includeHidden = false }
 
   const normalizedCustom = customServices
     .filter((s) => s && s.slug && (includeHidden || !s.hidden))
-    .map((s, idx) => ({
-      id: `custom-${s.slug}-${idx}`,
-      slug: s.slug,
-      title: s.title || s.slug,
-      category: s.category || "Website Designing",
-      price: Number(s.price) || 0,
-      priceUnit: s.priceUnit || "",
-      description: s.description || "",
-      pageTitle: s.pageTitle || s.title || s.slug,
-      pageDescription: s.pageDescription || s.description || "",
-      image: s.image || withPrices[0]?.image || "",
-      quotationType: "website",
-      hidden: Boolean(s.hidden),
-      plans: Array.isArray(s.plans)
-        ? s.plans
-            .filter((p) => includeHidden || !p.hidden)
-            .map((p) => ({
-              ...p,
-              price: Number(p.price) || 0,
-              features: Array.isArray(p.features) ? p.features : [],
-            }))
-        : [],
-    }));
+    .map((s, idx) => {
+      const fallbackImg = withPrices[0]?.image || "";
+      const subs = Array.isArray(s.subServices) && s.subServices.length
+        ? s.subServices.map((sub) => normalizeCustomSubService(sub, s.image || fallbackImg))
+        : undefined;
+      return {
+        id: `custom-${s.slug}-${idx}`,
+        slug: s.slug,
+        title: s.title || s.slug,
+        category: s.category || "Website Designing",
+        price: Number(s.price) || 0,
+        priceUnit: s.priceUnit || "",
+        description: s.description || "",
+        pageTitle: s.pageTitle || s.title || s.slug,
+        pageDescription: s.pageDescription || s.description || "",
+        image: s.image || fallbackImg,
+        imageTitle: s.imageTitle || s.title || "",
+        imageAlt: s.imageAlt || s.title || "",
+        quotationType: subs ? undefined : s.enableCustomTable ? "website" : "website",
+        quotationStructure: Array.isArray(s.quotationStructure) ? s.quotationStructure : undefined,
+        discountRule: s.discountRule || undefined,
+        hidden: Boolean(s.hidden),
+        subServices: subs,
+        plans: Array.isArray(s.plans)
+          ? s.plans
+              .filter((p) => includeHidden || !p.hidden)
+              .map((p, pIdx) => ({
+                id: p.id || pIdx + 1,
+                ...p,
+                subtitle: p.subtitle || p.name,
+                tag: p.tag || "STANDARD",
+                image: p.image || s.image || fallbackImg,
+                imageTitle: p.imageTitle || p.name || "",
+                imageAlt: p.imageAlt || p.name || "",
+                price: Number(p.price) || 0,
+                deliverables: Array.isArray(p.deliverables) ? p.deliverables : Array.isArray(p.features) ? p.features : [],
+                features: Array.isArray(p.features) ? p.features : [],
+              }))
+          : [],
+      };
+    });
 
   return [...mergedBase, ...normalizedCustom];
 }
