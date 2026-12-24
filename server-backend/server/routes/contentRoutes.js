@@ -13,6 +13,9 @@ const {
   deletePost,
   publicPricing,
   savePricing,
+  listAdminTerms,
+  saveAdminTerms,
+  deleteAdminTerms,
 } = require("../controllers/contentController");
 
 router.get("/blog", asyncRoute(publicPosts));
@@ -25,5 +28,8 @@ router.put("/admin/blog/slug/:slug", requireAdmin, asyncRoute(upsertPostBySlug))
 router.put("/admin/blog/:id", requireAdmin, asyncRoute(updatePost));
 router.delete("/admin/blog/:id", requireAdmin, asyncRoute(deletePost));
 router.put("/admin/pricing", requireAdmin, asyncRoute(savePricing));
+router.get("/admin/terms", requireAdmin, asyncRoute(listAdminTerms));
+router.put("/admin/terms/:serviceSlug", requireAdmin, asyncRoute(saveAdminTerms));
+router.delete("/admin/terms/:serviceSlug", requireAdmin, asyncRoute(deleteAdminTerms));
 
 module.exports = router;

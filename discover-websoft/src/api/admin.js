@@ -139,3 +139,21 @@ export async function saveAdminShopPrices(prices, serviceEdits = {}, customServi
   }
   return data;
 }
+
+export async function fetchAdminTerms() {
+  const { data } = await adminClient.get("/admin/terms");
+  return data?.terms || {};
+}
+
+export async function saveAdminServiceTerms(serviceSlug, filename, pdfBase64) {
+  const { data } = await adminClient.put(`/admin/terms/${encodeURIComponent(serviceSlug)}`, {
+    filename,
+    pdfBase64,
+  });
+  return data;
+}
+
+export async function resetAdminServiceTerms(serviceSlug) {
+  const { data } = await adminClient.delete(`/admin/terms/${encodeURIComponent(serviceSlug)}`);
+  return data;
+}

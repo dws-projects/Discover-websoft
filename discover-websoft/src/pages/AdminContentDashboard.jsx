@@ -16,6 +16,9 @@ import {
   deleteAdminBlogPost,
   fetchAdminBlogPost,
   fetchAdminBlogPosts,
+  fetchAdminTerms,
+  resetAdminServiceTerms,
+  saveAdminServiceTerms,
   saveAdminShopPrices,
   upsertAdminBlogPost,
   updateAdminBlogPost,
@@ -205,6 +208,8 @@ export default function AdminContentDashboard() {
   const [selectedSubKey, setSelectedSubKey] = useState("");
   const [selectedSubPlanKey, setSelectedSubPlanKey] = useState("");
   const [pricingSearch, setPricingSearch] = useState("");
+  const [customTerms, setCustomTerms] = useState({});
+  const [termsUploadingSlug, setTermsUploadingSlug] = useState("");
   const addedPlansRef = useRef(null);
   const [form, setForm] = useState(null);
   const [editingId, setEditingId] = useState("");
@@ -215,8 +220,8 @@ export default function AdminContentDashboard() {
 
   useEffect(() => {
     let active = true;
-    Promise.all([fetchAdminBlogPosts(), fetchShopConfig()])
-      .then(async ([blogData, shopConfig]) => {
+    Promise.all([fetchAdminBlogPosts(), fetchShopConfig(), fetchAdminTerms().catch(() => ({}))])
+      .then(async ([blogData, shopConfig, termsData]) => {
         let allPosts = blogData.posts;
         if (!blogData.managed) {
           try {
@@ -231,6 +236,7 @@ export default function AdminContentDashboard() {
         setPrices((current) => ({ ...current, ...(shopConfig.prices || {}) }));
         setServiceEdits(shopConfig.serviceEdits || {});
         setCustomServices(Array.isArray(shopConfig.customServices) ? shopConfig.customServices : []);
+        setCustomTerms(termsData || {});
       })
       .catch((err) => {
         if (!active) return;
@@ -242,6 +248,58 @@ export default function AdminContentDashboard() {
   }, [navigate]);
 
   const publishedCount = useMemo(() => posts.filter((post) => post.published).length, [posts]);
+
+  async function handleTermsUpload(serviceSlug, file) {
+    if (!file) return;
+    if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
+      setError("Please select a valid PDF file for Terms & Conditions.");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setError("Terms & Conditions PDF must be smaller than 5 MB.");
+      return;
+    }
+    setTermsUploadingSlug(serviceSlug);
+    setError("");
+    setNotice("");
+    try {
+      const pdfBase64 = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = () => reject(new Error("Could not read PDF file."));
+        reader.readAsDataURL(file);
+      });
+      const saved = await saveAdminServiceTerms(serviceSlug, file.name, pdfBase64);
+      setCustomTerms((current) => ({
+        ...current,
+        [serviceSlug]: { filename: saved.filename, updatedAt: saved.updatedAt },
+      }));
+      setNotice(`Terms & Conditions PDF updated for ${serviceSlug} (${saved.filename}).`);
+    } catch (err) {
+      setError(err.response?.data?.message || err.message || "Could not upload Terms & Conditions PDF.");
+    } finally {
+      setTermsUploadingSlug("");
+    }
+  }
+
+  async function handleTermsReset(serviceSlug) {
+    setTermsUploadingSlug(serviceSlug);
+    setError("");
+    setNotice("");
+    try {
+      await resetAdminServiceTerms(serviceSlug);
+      setCustomTerms((current) => {
+        const next = { ...current };
+        delete next[serviceSlug];
+        return next;
+      });
+      setNotice(`Terms & Conditions PDF reset to default for ${serviceSlug}.`);
+    } catch (err) {
+      setError(err.response?.data?.message || "Could not reset Terms & Conditions PDF.");
+    } finally {
+      setTermsUploadingSlug("");
+    }
+  }
 
   async function savePost(event) {
     event.preventDefault();
@@ -759,6 +817,44 @@ export default function AdminContentDashboard() {
                               </select>
                             </label>
                             <label className="block text-xs font-semibold text-[#202020]">Discount Value<input type="number" min="0" value={edit.discountRule?.discountValue ?? ""} onChange={(e) => updateServiceField(service.slug, "discountRule", { ...(edit.discountRule || {}), discountValue: e.target.value === "" ? "" : Number(e.target.value) })} placeholder="e.g. 10" className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-1.5 text-xs" /></label>
+                          </div>
+
+                          {/* Terms & Conditions PDF Override */}
+                          <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#E7CF99] bg-[#FFFDF9] p-4">
+                            <div>
+                              <div className="text-xs font-bold text-[#202020]">Terms & Conditions PDF (attached to Quotations)</div>
+                              <p className="mt-1 text-[11px] text-black">
+                                {customTerms[service.slug]
+                                  ? `Custom PDF active: ${customTerms[service.slug].filename}`
+                                  : "Using default built-in Terms & Conditions PDF for this service."}
+                              </p>
+                            </div>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <label className="cursor-pointer rounded-lg bg-[#FFE9B9] px-3.5 py-2 text-xs font-bold text-[#202020] transition hover:bg-[#FFD488]">
+                                {termsUploadingSlug === service.slug ? "Uploading..." : "Upload New PDF"}
+                                <input
+                                  type="file"
+                                  accept="application/pdf,.pdf"
+                                  disabled={termsUploadingSlug === service.slug}
+                                  onChange={(e) => {
+                                    const file = e.target.files?.[0];
+                                    e.target.value = "";
+                                    handleTermsUpload(service.slug, file);
+                                  }}
+                                  className="hidden"
+                                />
+                              </label>
+                              {customTerms[service.slug] && (
+                                <button
+                                  type="button"
+                                  disabled={termsUploadingSlug === service.slug}
+                                  onClick={() => handleTermsReset(service.slug)}
+                                  className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100"
+                                >
+                                  Reset to Default
+                                </button>
+                              )}
+                            </div>
                           </div>
                         </div>
                       )}

@@ -1,4 +1,5 @@
 const Quotation = require("../models/Quotation");
+const ServiceTerms = require("../models/ServiceTerms");
 const { sendEmail } = require("../utils/sendEmail");
 const { generateQuotationPdfBuffer } = require("../utils/generateQuotationPdf");
 const { getTermsPdfForService } = require("../utils/termsPdfLookup");
@@ -122,15 +123,25 @@ async function tryRasterizePdf(pdfBuffer, label) {
 
 async function buildCombinedQuotationPdf(quotation) {
   const generatedQuotationPdf = await generateQuotationPdfBuffer(quotation);
-  const termsFile = getTermsPdfForService(quotation.serviceSlug);
-  if (!termsFile) {
-    console.warn(
-      `No Terms & Conditions PDF found for service "${quotation.serviceSlug}" -- using quotation PDF only.`
-    );
+  let termsBuffer = null;
+  if (quotation.serviceSlug) {
+    const customTerms = await ServiceTerms.findOne({ serviceSlug: quotation.serviceSlug }).lean();
+    if (customTerms?.pdfBase64) {
+      termsBuffer = Buffer.from(customTerms.pdfBase64, "base64");
+    }
+  }
+  if (!termsBuffer) {
+    const termsFile = getTermsPdfForService(quotation.serviceSlug);
+    if (!termsFile) {
+      console.warn(
+        `No Terms & Conditions PDF found for service "${quotation.serviceSlug}" -- using quotation PDF only.`
+      );
+    }
+    termsBuffer = termsFile?.content || null;
   }
   const combined = await mergePdfBuffers([
     generatedQuotationPdf,
-    termsFile?.content,
+    termsBuffer,
   ]);
   return tryRasterizePdf(combined, "combined quotation + T&C PDF");
 }

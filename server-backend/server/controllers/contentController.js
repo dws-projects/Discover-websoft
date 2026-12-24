@@ -1,5 +1,6 @@
 const BlogPost = require("../models/BlogPost");
 const SitePricing = require("../models/SitePricing");
+const ServiceTerms = require("../models/ServiceTerms");
 
 const postFields = ["title", "slug", "category", "date", "readTime", "image", "imageAlt", "imageCaption", "imageDescription", "imageLocation", "imageLink", "excerpt", "pageTitle", "pageDescription", "paragraphs", "contentBlocks", "published"];
 
@@ -163,4 +164,45 @@ async function savePricing(req, res) {
   });
 }
 
-module.exports = { publicPosts, publicPost, adminPosts, adminPost, createPost, upsertPostBySlug, updatePost, deletePost, publicPricing, savePricing };
+async function listAdminTerms(req, res) {
+  const docs = await ServiceTerms.find({}, { serviceSlug: 1, filename: 1, updatedAt: 1, _id: 0 }).lean();
+  const terms = {};
+  for (const doc of docs) {
+    terms[doc.serviceSlug] = { filename: doc.filename, updatedAt: doc.updatedAt };
+  }
+  res.json({ terms });
+}
+
+async function saveAdminTerms(req, res) {
+  const serviceSlug = String(req.params.serviceSlug || "").trim().toLowerCase();
+  if (!/^[a-z0-9-]+$/.test(serviceSlug)) {
+    return res.status(400).json({ message: "Invalid service slug." });
+  }
+  const filename = String(req.body?.filename || `${serviceSlug}-terms.pdf`).trim();
+  const rawBase64 = String(req.body?.pdfBase64 || "").trim();
+  const pdfBase64 = rawBase64.includes(",") ? rawBase64.split(",").pop() : rawBase64;
+  if (!pdfBase64) {
+    return res.status(400).json({ message: "PDF file content is required." });
+  }
+  const buffer = Buffer.from(pdfBase64, "base64");
+  if (buffer.length < 4 || buffer.subarray(0, 4).toString("utf8") !== "%PDF") {
+    return res.status(400).json({ message: "Please upload a valid PDF file." });
+  }
+  if (buffer.length > 5 * 1024 * 1024) {
+    return res.status(400).json({ message: "Terms PDF must be smaller than 5 MB." });
+  }
+  const doc = await ServiceTerms.findOneAndUpdate(
+    { serviceSlug },
+    { $set: { serviceSlug, filename, pdfBase64 } },
+    { upsert: true, new: true, runValidators: true }
+  ).lean();
+  res.json({ serviceSlug: doc.serviceSlug, filename: doc.filename, updatedAt: doc.updatedAt });
+}
+
+async function deleteAdminTerms(req, res) {
+  const serviceSlug = String(req.params.serviceSlug || "").trim().toLowerCase();
+  await ServiceTerms.deleteOne({ serviceSlug });
+  res.json({ ok: true, serviceSlug });
+}
+
+module.exports = { publicPosts, publicPost, adminPosts, adminPost, createPost, upsertPostBySlug, updatePost, deletePost, publicPricing, savePricing, listAdminTerms, saveAdminTerms, deleteAdminTerms };
