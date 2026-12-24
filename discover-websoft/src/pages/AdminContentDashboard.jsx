@@ -22,6 +22,44 @@ import {
 } from "../api/admin";
 import { fetchShopConfig } from "../api/content";
 
+function LivePlanPreview({ name, tag, price, description, image, imageTitle, imageAlt, deliverables = [] }) {
+  return (
+    <div className="rounded-2xl border border-[#E7CF99] bg-[#FDF6E8] p-4 shadow-sm">
+      <div className="mb-3 flex items-center justify-between">
+        <span className="rounded-full bg-[#202020] px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#F5C15C]">
+          Live Single Product Preview
+        </span>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-[160px_1fr] sm:items-center">
+        <div className="overflow-hidden rounded-xl border border-[#E7CF99] bg-white">
+          {image ? (
+            <img src={image} alt={imageAlt || name} title={imageTitle || name} className="h-36 w-full object-cover" />
+          ) : (
+            <div className="flex h-36 items-center justify-center text-xs text-black">No image</div>
+          )}
+        </div>
+        <div className="space-y-1.5">
+          {tag && (
+            <span className="inline-block rounded-md bg-[#F5A623] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#202020]">
+              {tag}
+            </span>
+          )}
+          <h4 className="text-base font-extrabold text-[#202020]">{name || "Plan Name"}</h4>
+          <p className="text-lg font-extrabold text-[#F5A623]">₹{(Number(price) || 0).toLocaleString()}/-</p>
+          {description && <p className="line-clamp-2 text-xs text-black">{description}</p>}
+          {deliverables.length > 0 && (
+            <div className="flex flex-wrap gap-x-3 gap-y-1 pt-1">
+              {deliverables.slice(0, 4).map((d, i) => (
+                <span key={i} className="text-[11px] font-medium text-[#202020]">✓ {d}</span>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function featuresToText(val) {
   if (Array.isArray(val)) return val.join("\n");
   if (typeof val === "string") return val;
@@ -779,7 +817,18 @@ export default function AdminContentDashboard() {
                             const qValues = activePlan.quotation?.values || {};
                             const qEditValues = pEdit.quotationValues || {};
                             return (
-                              <div className="grid gap-6 border-t border-[#E7CF99] pt-5 md:grid-cols-2">
+                              <div className="space-y-5 border-t border-[#E7CF99] pt-5">
+                                <LivePlanPreview
+                                  name={pEdit.name ?? activePlan.name}
+                                  tag={pEdit.tag ?? activePlan.tag}
+                                  price={prices[pKey] ?? activePlan.price}
+                                  description={pEdit.description ?? activePlan.description}
+                                  image={pEdit.image || activePlan.image}
+                                  imageTitle={pEdit.imageTitle}
+                                  imageAlt={pEdit.imageAlt}
+                                  deliverables={pEdit.deliverables ?? activePlan.deliverables ?? activePlan.features ?? []}
+                                />
+                                <div className="grid gap-6 md:grid-cols-2">
                                 <div className="space-y-3.5">
                                   <div className="grid gap-3 sm:grid-cols-[1fr_160px]">
                                     <label className="block text-xs font-bold text-[#202020]">Plan Name<input value={pEdit.name ?? activePlan.name} onChange={(e) => updatePlanField(service.slug, pKey, "name", e.target.value)} className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-sm font-semibold" /></label>
@@ -833,6 +882,7 @@ export default function AdminContentDashboard() {
                                   )}
                                 </div>
                               </div>
+                              </div>
                             );
                           })()}
 
@@ -841,7 +891,18 @@ export default function AdminContentDashboard() {
                             const qValues = sampleQuotation.values || {};
                             const planQValues = activeAddedPlan.quotation?.values || {};
                             return (
-                              <div ref={addedPlansRef} className="grid gap-6 border-t border-[#E7CF99] pt-5 md:grid-cols-2">
+                              <div ref={addedPlansRef} className="space-y-5 border-t border-[#E7CF99] pt-5">
+                                <LivePlanPreview
+                                  name={activeAddedPlan.name}
+                                  tag={activeAddedPlan.tag || "CUSTOM"}
+                                  price={activeAddedPlan.price}
+                                  description={activeAddedPlan.description}
+                                  image={activeAddedPlan.image || service.image}
+                                  imageTitle={activeAddedPlan.imageTitle}
+                                  imageAlt={activeAddedPlan.imageAlt}
+                                  deliverables={activeAddedPlan.deliverables?.length ? activeAddedPlan.deliverables : activeAddedPlan.features || []}
+                                />
+                                <div className="grid gap-6 md:grid-cols-2">
                                 <div className="space-y-3.5">
                                   <div className="grid gap-3 sm:grid-cols-[1fr_130px_130px]">
                                     <label className="block text-xs font-bold text-[#202020]">Plan Name<input value={activeAddedPlan.name} onChange={(e) => updateAddedPlan(service.slug, activeAddedIdx, "name", e.target.value)} className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-sm font-semibold" /></label>
@@ -885,6 +946,7 @@ export default function AdminContentDashboard() {
                                     </div>
                                   )}
                                 </div>
+                              </div>
                               </div>
                             );
                           })()}
