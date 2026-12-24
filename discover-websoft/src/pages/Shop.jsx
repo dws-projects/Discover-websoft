@@ -211,7 +211,7 @@ export default function Shop() {
   categories={Array.from(
     new Set([
       ...defaultCategories,
-      ...services.map((s) => s.category).filter(Boolean),
+      ...serviceCatalog.map((s) => s.category).filter(Boolean),
     ])
   )}
   selectedCategories={selectedCategories}
