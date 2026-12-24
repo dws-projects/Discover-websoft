@@ -74,7 +74,7 @@ export default function WebsiteQuotation({
 
             <div className="mt-3 space-y-2">
               {service.plans.map((plan) => {
-                const value = plan.quotation.values[feature.id];
+                const value = plan.quotation?.values?.[feature.id] ?? 0;
                 const isSelected =
                   quotationSelection.selections[feature.id] === plan.slug;
 
@@ -122,7 +122,7 @@ export default function WebsiteQuotation({
         <div className="flex flex-wrap items-center justify-between gap-3 p-4">
           <p className="text-[12px] font-bold uppercase tracking-[0.5px] text-[#202020]">
             Extra Page Charges: ₹
-            {selectedPlan.quotation.extraPagePrice.toLocaleString()}/- Per Page
+            {(selectedPlan?.quotation?.extraPagePrice ?? 0).toLocaleString()}/- Per Page
           </p>
           <div className="flex items-center overflow-hidden rounded-xl border border-[#E7CF99] bg-[#FCEBC5]">
             <button
@@ -233,7 +233,7 @@ export default function WebsiteQuotation({
 
       {service.plans.map((plan) => {
         const value =
-          plan.quotation.values[feature.id];
+          plan.quotation?.values?.[feature.id] ?? 0;
 
         return (
          <div
@@ -295,7 +295,7 @@ export default function WebsiteQuotation({
   <p className="text-[14px] font-bold tracking-[1px] text-[#3D3D3D] uppercase">
     Extra Page Charges:
     <span className="ml-1">
-      ₹{selectedPlan.quotation.extraPagePrice.toLocaleString()}/- Per Page
+      ₹{(selectedPlan?.quotation?.extraPagePrice ?? 0).toLocaleString()}/- Per Page
     </span>
   </p>
 

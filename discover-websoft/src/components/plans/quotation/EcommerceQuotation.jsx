@@ -118,7 +118,7 @@ export default function EcommerceQuotation({
 
             {service.plans.map((plan) => {
               const value =
-                plan.quotation.values[feature.id];
+                plan.quotation?.values?.[feature.id] ?? 0;
 
               return (
                 <div
@@ -187,7 +187,7 @@ export default function EcommerceQuotation({
     </p>
 
     <p className="mt-1 text-[13px] text-[#202020]">
-      ₹{selectedPlan.quotation.extraPagePrice.toLocaleString()}/-
+      ₹{(selectedPlan?.quotation?.extraPagePrice ?? 0).toLocaleString()}/-
       Per Page
     </p>
   </div>
@@ -238,7 +238,7 @@ export default function EcommerceQuotation({
     </p>
 
     <p className="mt-1 text-[13px] text-[#202020]">
-      ₹{selectedPlan.quotation.perProductPrice}/- Per Product
+      ₹{selectedPlan?.quotation?.perProductPrice ?? 0}/- Per Product
     </p>
   </div>
 
@@ -288,7 +288,7 @@ export default function EcommerceQuotation({
     </p>
 
     <p className="mt-1 text-[13px] text-[#202020]">
-      ₹{selectedPlan.quotation.mockupPrice}/- Per Mockup
+      ₹{selectedPlan?.quotation?.mockupPrice ?? 0}/- Per Mockup
     </p>
   </div>
 

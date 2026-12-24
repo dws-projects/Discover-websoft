@@ -74,7 +74,7 @@ if (service.quotationStructure) {
       (plan) => plan.slug === selectedPlanSlug
     );
 
-    if (selectedPlan) {
+    if (selectedPlan?.quotation?.values) {
       selectedValues[feature.id] =
         selectedPlan.quotation.values[feature.id];
     }
