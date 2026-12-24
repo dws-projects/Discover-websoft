@@ -3,6 +3,7 @@ const { sendEmail } = require("../utils/sendEmail");
 const { generateQuotationPdfBuffer } = require("../utils/generateQuotationPdf");
 const { getTermsPdfForService } = require("../utils/termsPdfLookup");
 const { rasterizePdfToImageOnly } = require("../utils/rasterizePdf");
+const { mergePdfBuffers } = require("../utils/mergePdfs");
 const {
   customerQuotationEmail,
   adminQuotationEmail,
@@ -119,6 +120,21 @@ async function tryRasterizePdf(pdfBuffer, label) {
   }
 }
 
+async function buildCombinedQuotationPdf(quotation) {
+  const generatedQuotationPdf = await generateQuotationPdfBuffer(quotation);
+  const termsFile = getTermsPdfForService(quotation.serviceSlug);
+  if (!termsFile) {
+    console.warn(
+      `No Terms & Conditions PDF found for service "${quotation.serviceSlug}" -- using quotation PDF only.`
+    );
+  }
+  const combined = await mergePdfBuffers([
+    generatedQuotationPdf,
+    termsFile?.content,
+  ]);
+  return tryRasterizePdf(combined, "combined quotation + T&C PDF");
+}
+
 async function sendQuotationEmails({
   quotation,
   customerName,
@@ -130,32 +146,15 @@ async function sendQuotationEmails({
   const displayName = customerName || "there";
   const displayPlan = planName || quotation.planSlug;
 
-  const generatedQuotationPdf = await generateQuotationPdfBuffer(quotation);
-  const quotationPdf = await tryRasterizePdf(generatedQuotationPdf, "quotation PDF");
-
-  let termsFile = getTermsPdfForService(quotation.serviceSlug);
-  if (!termsFile) {
-    console.warn(
-      `No Terms & Conditions PDF found for service "${quotation.serviceSlug}" -- sending without one.`
-    );
-  } else {
-    const flattenedTerms = await tryRasterizePdf(termsFile.content, "Terms & Conditions PDF");
-    termsFile = { ...termsFile, content: flattenedTerms };
-  }
-
-  const attachments = [];
-  if (quotationPdf) {
-    attachments.push({
-      filename: `quotation-${quotation._id}.pdf`,
-      content: quotationPdf,
-    });
-  }
-  if (termsFile) {
-    attachments.push({
-      filename: termsFile.filename,
-      content: termsFile.content,
-    });
-  }
+  const combinedPdf = await buildCombinedQuotationPdf(quotation);
+  const attachments = combinedPdf
+    ? [
+        {
+          filename: `quotation-${quotation._id}.pdf`,
+          content: combinedPdf,
+        },
+      ]
+    : [];
 
   const adminEmail = process.env.ADMIN_EMAIL || process.env.EMAIL_USER;
   const [customerEmailSent, adminEmailSent] = await Promise.all([
@@ -280,17 +279,16 @@ async function downloadQuotationPdf(req, res) {
       return res.status(404).json({ message: "Quotation not found" });
     }
 
-    const generatedPdf = await generateQuotationPdfBuffer(quotation);
-    const protectedPdf = await tryRasterizePdf(generatedPdf, "quotation download PDF");
+    const combinedPdf = await buildCombinedQuotationPdf(quotation);
 
     res.setHeader("Content-Type", "application/pdf");
     res.setHeader(
       "Content-Disposition",
       `attachment; filename="quotation-${quotation._id}.pdf"`
     );
-    res.setHeader("Content-Length", protectedPdf.length);
+    res.setHeader("Content-Length", combinedPdf.length);
     res.setHeader("Cache-Control", "private, no-store");
-    res.send(protectedPdf);
+    res.send(combinedPdf);
   } catch (err) {
     res
       .status(500)

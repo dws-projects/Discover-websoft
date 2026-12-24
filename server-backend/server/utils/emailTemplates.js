@@ -115,9 +115,24 @@ function quotationDetailRows(details = {}) {
   }
 
   for (const [key, value] of Object.entries(details)) {
-    if (["selections", "selectedPlan", "pincode", "note"].includes(key)) continue;
+    if (["selections", "selectedPlan", "pincode"].includes(key)) continue;
+    if (
+      key === "note" &&
+      [
+        "Requested via Get Quote button",
+        "Created by admin (Quick Quote)",
+        "Created by admin (Customised Quotation)",
+      ].includes(String(value).trim())
+    ) {
+      continue;
+    }
     const formatted = formatSelectionValue(value);
-    if (formatted) rows.push([labels[key] || humanize(key), formatted]);
+    if (formatted) {
+      rows.push([
+        key === "note" ? "Custom Requirements" : labels[key] || humanize(key),
+        formatted,
+      ]);
+    }
   }
   return rows;
 }
