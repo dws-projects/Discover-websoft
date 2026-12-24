@@ -313,8 +313,9 @@ export default function AdminContentDashboard() {
   }
 
   function addPlanToService(serviceSlug) {
+    const slug = `plan-${Date.now()}`;
     const newPlan = {
-      slug: `plan-${Date.now()}`,
+      slug,
       name: "New Plan",
       tag: "CUSTOM",
       price: 0,
@@ -322,6 +323,7 @@ export default function AdminContentDashboard() {
       description: "",
       deliverables: [],
       features: [],
+      readMore: [],
       quotation: { extraPagePrice: 0, values: {} },
     };
     setServiceEdits((prev) => ({
@@ -331,10 +333,8 @@ export default function AdminContentDashboard() {
         addedPlans: [...(prev[serviceSlug]?.addedPlans || []), newPlan],
       },
     }));
-    setNotice("New plan added below — fill in its details and click Save & Publish.");
-    setTimeout(() => {
-      addedPlansRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }, 80);
+    setSelectedPlanKey(`added::${slug}`);
+    setNotice("New plan created and selected above — edit its details and click Save & Publish.");
   }
 
   function updateAddedPlan(serviceSlug, idx, field, value) {
@@ -556,13 +556,20 @@ export default function AdminContentDashboard() {
                   const addedPlans = edit.addedPlans || [];
                   const subServices = service.subServices || [];
 
+                  const isAddedSelected = selectedPlanKey.startsWith("added::");
+                  const activeAddedIdx = isAddedSelected
+                    ? addedPlans.findIndex((p) => `added::${p.slug}` === selectedPlanKey)
+                    : -1;
                   const activePlanKey =
-                    selectedPlanKey && basePlans.some((p) => planPriceKey(service, p) === selectedPlanKey)
+                    !isAddedSelected && selectedPlanKey && basePlans.some((p) => planPriceKey(service, p) === selectedPlanKey)
                       ? selectedPlanKey
-                      : basePlans[0]
+                      : basePlans[0] && activeAddedIdx === -1
                       ? planPriceKey(service, basePlans[0])
                       : "";
-                  const activePlan = basePlans.find((p) => planPriceKey(service, p) === activePlanKey);
+                  const activePlan = activePlanKey
+                    ? basePlans.find((p) => planPriceKey(service, p) === activePlanKey)
+                    : null;
+                  const activeAddedPlan = activeAddedIdx !== -1 ? addedPlans[activeAddedIdx] : null;
 
                   const activeSubKey =
                     selectedSubKey && subServices.some((sub) => subServicePriceKey(service, sub) === selectedSubKey)
@@ -718,7 +725,7 @@ export default function AdminContentDashboard() {
                         </div>
                       )}
 
-                      {/* SUB-TAB 2: Plans & Single Product Page (clean flat layout) */}
+                      {/* SUB-TAB 2: Plans & Single Product Page (clean flat layout, includes added plans in top pills) */}
                       {shopSubTab === "plans" && (
                         <div className="space-y-5">
                           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#FDF6E8] p-3.5">
@@ -739,6 +746,24 @@ export default function AdminContentDashboard() {
                                     }`}
                                   >
                                     {pEdit.name ?? plan.name}
+                                  </button>
+                                );
+                              })}
+                              {addedPlans.map((plan) => {
+                                const aKey = `added::${plan.slug}`;
+                                const isSel = aKey === selectedPlanKey;
+                                return (
+                                  <button
+                                    key={aKey}
+                                    type="button"
+                                    onClick={() => setSelectedPlanKey(aKey)}
+                                    className={`h-9 rounded-lg px-3.5 text-xs font-bold transition ${
+                                      isSel
+                                        ? "bg-[#202020] text-[#F5C15C]"
+                                        : "border border-[#F5A623] bg-[#FFF8E8] text-[#202020] hover:bg-[#FFE9B9]"
+                                    }`}
+                                  >
+                                    {plan.name || "New Plan"}
                                   </button>
                                 );
                               })}
@@ -811,24 +836,58 @@ export default function AdminContentDashboard() {
                             );
                           })()}
 
-                          {addedPlans.length > 0 && (
-                            <div ref={addedPlansRef} className="space-y-3 rounded-xl border border-[#E7CF99] bg-[#FFFDF7] p-4">
-                              <h4 className="text-xs font-bold uppercase tracking-wider text-[#A66A0A]">Added Custom Plans ({addedPlans.length})</h4>
-                              <div className="grid gap-4 md:grid-cols-2">
-                                {addedPlans.map((plan, idx) => (
-                                  <div key={plan.slug} className="space-y-3 rounded-xl border border-[#E7CF99] bg-[#FDF6E8] p-4">
-                                    <div className="flex flex-wrap items-center gap-2">
-                                      <input value={plan.name} onChange={(e) => updateAddedPlan(service.slug, idx, "name", e.target.value)} placeholder="Plan name" className="min-w-0 flex-1 rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-sm font-bold" />
-                                      <input type="number" min="0" value={plan.price} onChange={(e) => updateAddedPlan(service.slug, idx, "price", Number(e.target.value))} placeholder="Price (₹)" className="w-28 rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-sm font-semibold" />
-                                      <button type="button" onClick={() => removeAddedPlan(service.slug, idx)} className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-2 text-xs font-bold text-rose-600 hover:bg-rose-100">Remove</button>
-                                    </div>
-                                    <input value={plan.description || ""} onChange={(e) => updateAddedPlan(service.slug, idx, "description", e.target.value)} placeholder="Plan description" className="w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-xs" />
-                                    <textarea rows="3" value={featuresToText(plan.deliverables?.length ? plan.deliverables : plan.features)} onChange={(e) => { const lines = e.target.value.split("\n").filter((l) => l.trim()); updateAddedPlan(service.slug, idx, "deliverables", lines); }} placeholder="Deliverables (one per line)" className="w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-xs" />
+                          {activeAddedPlan && (() => {
+                            const sampleQuotation = basePlans[0]?.quotation || {};
+                            const qValues = sampleQuotation.values || {};
+                            const planQValues = activeAddedPlan.quotation?.values || {};
+                            return (
+                              <div ref={addedPlansRef} className="grid gap-6 border-t border-[#E7CF99] pt-5 md:grid-cols-2">
+                                <div className="space-y-3.5">
+                                  <div className="grid gap-3 sm:grid-cols-[1fr_130px_130px]">
+                                    <label className="block text-xs font-bold text-[#202020]">Plan Name<input value={activeAddedPlan.name} onChange={(e) => updateAddedPlan(service.slug, activeAddedIdx, "name", e.target.value)} className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-sm font-semibold" /></label>
+                                    <label className="block text-xs font-bold text-[#202020]">Price (₹)<input type="number" min="0" value={activeAddedPlan.price} onChange={(e) => updateAddedPlan(service.slug, activeAddedIdx, "price", Number(e.target.value))} className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-sm font-bold" /></label>
+                                    <label className="block text-xs font-bold text-[#202020]">Badge<input value={activeAddedPlan.tag || "CUSTOM"} onChange={(e) => updateAddedPlan(service.slug, activeAddedIdx, "tag", e.target.value)} className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-xs font-bold uppercase" /></label>
                                   </div>
-                                ))}
+                                  <label className="block text-xs font-bold text-[#202020]">Description<textarea rows="3" value={activeAddedPlan.description || ""} onChange={(e) => updateAddedPlan(service.slug, activeAddedIdx, "description", e.target.value)} className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-xs leading-5" /></label>
+                                  <div className="grid grid-cols-2 gap-3">
+                                    <label className="block text-xs font-bold text-[#202020]">Image URL<input value={activeAddedPlan.image?.startsWith("data:") ? "" : (activeAddedPlan.image || "")} onChange={(e) => updateAddedPlan(service.slug, activeAddedIdx, "image", e.target.value)} placeholder={activeAddedPlan.image?.startsWith("data:") ? "WebP image active" : "Optional"} className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-xs" /></label>
+                                    <label className="block text-xs font-bold text-[#202020]">Upload Image (WebP)<input type="file" accept="image/*" onChange={(e) => readImageFile(e.target.files?.[0], (img) => updateAddedPlan(service.slug, activeAddedIdx, "image", img), setError)} className="mt-1 block w-full text-xs file:mr-2 file:rounded-lg file:border-0 file:bg-[#FFE9B9] file:px-2.5 file:py-1.5 file:font-bold file:text-[#202020]" /></label>
+                                  </div>
+                                  <div className="grid grid-cols-2 gap-3">
+                                    <label className="block text-xs font-bold text-[#202020]">Image Title<input value={activeAddedPlan.imageTitle || ""} onChange={(e) => updateAddedPlan(service.slug, activeAddedIdx, "imageTitle", e.target.value)} placeholder="Image title" className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-1.5 text-xs" /></label>
+                                    <label className="block text-xs font-bold text-[#202020]">Image Alt Tag<input value={activeAddedPlan.imageAlt || ""} onChange={(e) => updateAddedPlan(service.slug, activeAddedIdx, "imageAlt", e.target.value)} placeholder="SEO alt text" className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-1.5 text-xs" /></label>
+                                  </div>
+                                  <button type="button" onClick={() => { removeAddedPlan(service.slug, activeAddedIdx); setSelectedPlanKey(""); }} className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-100">
+                                    <HiOutlineTrash />Remove This Plan
+                                  </button>
+                                </div>
+
+                                <div className="space-y-3.5">
+                                  <label className="block text-xs font-bold text-[#202020]">Deliverables (one per line)<textarea rows="6" value={featuresToText(activeAddedPlan.deliverables?.length ? activeAddedPlan.deliverables : activeAddedPlan.features)} onChange={(e) => updateAddedPlan(service.slug, activeAddedIdx, "deliverables", e.target.value.split("\n").filter((l) => l.trim()))} className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-xs leading-5" /></label>
+                                  <label className="block text-xs font-bold text-[#202020]">Read More Points (one per line)<textarea rows="3" value={featuresToText(activeAddedPlan.readMore)} onChange={(e) => updateAddedPlan(service.slug, activeAddedIdx, "readMore", e.target.value.split("\n").filter((l) => l.trim()))} className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-xs leading-5" /></label>
+                                  {Object.keys(qValues).length > 0 && (
+                                    <div className="rounded-xl bg-[#FDF6E8] p-3.5">
+                                      <span className="block text-xs font-bold text-[#202020]">Customised Quotation Prices (₹)</span>
+                                      <div className="mt-2 grid grid-cols-2 gap-3">
+                                        {Object.entries(qValues).map(([qKey]) => typeof qValues[qKey] === "number" ? (
+                                          <label key={qKey} className="text-[11px] font-semibold text-[#202020]">
+                                            <span className="capitalize">{qKey}</span>
+                                            <input type="number" min="0" value={planQValues[qKey] ?? 0} onChange={(e) => updateAddedPlan(service.slug, activeAddedIdx, "quotation", { ...(activeAddedPlan.quotation || {}), extraPagePrice: activeAddedPlan.quotation?.extraPagePrice ?? 0, values: { ...planQValues, [qKey]: e.target.value === "" ? 0 : Number(e.target.value) } })} className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-2.5 py-1.5 text-xs font-bold" />
+                                          </label>
+                                        ) : null)}
+                                        {sampleQuotation.extraPagePrice !== undefined && (
+                                          <label className="text-[11px] font-semibold text-[#202020]">
+                                            <span>Extra Page Price</span>
+                                            <input type="number" min="0" value={activeAddedPlan.quotation?.extraPagePrice ?? 0} onChange={(e) => updateAddedPlan(service.slug, activeAddedIdx, "quotation", { ...(activeAddedPlan.quotation || {}), values: planQValues, extraPagePrice: e.target.value === "" ? 0 : Number(e.target.value) })} className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-2.5 py-1.5 text-xs font-bold" />
+                                          </label>
+                                        )}
+                                      </div>
+                                    </div>
+                                  )}
+                                </div>
                               </div>
-                            </div>
-                          )}
+                            );
+                          })()}
                         </div>
                       )}
 
