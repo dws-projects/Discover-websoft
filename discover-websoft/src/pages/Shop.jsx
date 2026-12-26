@@ -265,15 +265,16 @@ export default function Shop() {
                         relative
                         mx-auto
                         flex
-                        h-[68px]
-                        w-[68px]
+                        h-[84px]
+                        w-[84px]
                         items-center
                         justify-center
-                        rounded-[16px]
-                        border
-                        border-[#E5E5E5]
+                        rounded-[18px]
+                        border-2
+                        border-white
                         bg-white
-                        shadow-[0_6px_12px_rgba(0,0,0,.08)]
+                        p-1.5
+                        shadow-[0_6px_14px_rgba(0,0,0,.08)]
                       "
                     >
                       <img
@@ -282,9 +283,10 @@ export default function Shop() {
                         title={service.imageTitle || service.title}
                         draggable="false"
                         className="
-                          h-[54px]
-                          w-[54px]
-                          object-contain
+                          h-full
+                          w-full
+                          rounded-[12px]
+                          object-cover
                           transition-transform
                           duration-500
                           group-hover:scale-105
@@ -295,18 +297,16 @@ export default function Shop() {
                     {/* Service title */}
                     <h3
                       className="
-                        mt-3
-                        sm:mt-4
+                        mt-4
                         flex
-                        min-h-[40px]
-                        sm:min-h-[46px]
+                        min-h-[42px]
                         items-center
                         justify-center
                         text-center
-                        text-[17px]
+                        text-[18px]
                         font-bold
                         leading-[23px]
-                        text-[#202020]
+                        text-[#1B1B1B]
                         line-clamp-2
                       "
                     >
@@ -318,10 +318,8 @@ export default function Shop() {
                       className="
                         mx-auto
                         mt-1.5
-                        sm:mt-2
                         flex
-                        min-h-[36px]
-                        sm:min-h-[38px]
+                        min-h-[38px]
                         w-full
                         max-w-[220px]
                         items-center
@@ -338,25 +336,26 @@ export default function Shop() {
                   </div>
 
                   {/* Plans button */}
-                  <div className="mt-4 sm:mt-5">
+                  <div className="mt-5 w-full flex justify-center">
                     <Link
                       to={`/shop/${service.slug}`}
                       className="
                         flex
-                        h-[40px]
-                        w-[136px]
+                        h-[42px]
+                        w-full
+                        max-w-[186px]
                         items-center
                         justify-center
-                        rounded-[10px]
+                        rounded-[12px]
                         border
                         border-white
                         bg-gradient-to-b
                         from-[#FFE6AF]
                         to-[#FFD488]
                         text-[14px]
-                        font-semibold
+                        font-bold
                         text-[#202020]
-                        shadow-[0_4px_8px_rgba(0,0,0,.08)]
+                        shadow-[0_4px_10px_rgba(0,0,0,.08)]
                         transition-all
                         duration-300
                         hover:scale-105

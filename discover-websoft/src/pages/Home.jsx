@@ -198,23 +198,23 @@ function HeroSection() {
     <section
       className="relative isolate overflow-hidden bg-[#fff8ed] py-10 sm:py-12 lg:py-0"
     >
-      <div className="relative mx-auto flex min-h-[380px] max-w-[1440px] items-center px-6 sm:px-10 lg:h-[520px] lg:px-14 xl:h-[560px]">
+      <div className="relative mx-auto flex min-h-[360px] max-w-[1440px] items-center px-6 sm:px-10 lg:h-[490px] lg:px-14 xl:h-[520px]">
           {/* ── Right Hero Visual (sized proportionally, left text area masked cleanly so no duplicate text) ── */}
           <motion.div
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.7, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-            className="pointer-events-none absolute inset-y-0 right-0 hidden w-[72%] items-center justify-end lg:flex"
+            className="pointer-events-none absolute inset-y-0 right-0 hidden w-[76%] items-center justify-end lg:flex"
           >
             <img
               src={heroImg}
               alt="Web and App Design Showcase"
               draggable="false"
-              className="animate-float-gentle h-full max-h-[480px] w-auto object-contain object-right xl:max-h-[520px]"
+              className="animate-float-gentle h-full max-h-[450px] w-auto object-contain object-right xl:max-h-[490px]"
             />
             <div
               aria-hidden="true"
-              className="absolute inset-y-0 left-0 w-[44%] bg-gradient-to-r from-[#fff8ed] via-[#fff8ed]/95 to-transparent"
+              className="absolute inset-y-0 left-0 w-[34%] bg-gradient-to-r from-[#fff8ed] via-[#fff8ed]/95 to-transparent"
             />
           </motion.div>
 
@@ -906,21 +906,20 @@ function StatisticsFaqSection() {
                   hover:-translate-y-[6px]
                 "
               >
-                {/* Frosted amber glass surface */}
-                <div className="absolute inset-0 overflow-hidden rounded-[22px] border border-white/55 backdrop-blur-xl">
+                {/* Frosted two-tone amber glass surface matching Figma */}
+                <div className="absolute inset-0 overflow-hidden rounded-[22px] border border-white/75 backdrop-blur-xl">
                   <div
-                    className="absolute inset-0"
+                    className="h-1/2 w-full"
                     style={{
                       background:
-                        "linear-gradient(155deg, rgba(255,255,255,.24) 0%, rgba(255,221,168,.28) 30%, rgba(255,185,64,.42) 62%, rgba(255,239,207,.22) 100%)",
+                        "linear-gradient(180deg, rgba(255,209,122,.78) 0%, rgba(255,200,104,.68) 100%)",
                     }}
                   />
-                  {/* Soft reflective glass highlights */}
                   <div
-                    className="absolute inset-0"
+                    className="h-1/2 w-full"
                     style={{
                       background:
-                        "linear-gradient(145deg, rgba(255,255,255,.24) 0%, rgba(255,255,255,.09) 36%, rgba(255,255,255,.03) 68%, rgba(255,255,255,.08) 100%)",
+                        "linear-gradient(180deg, rgba(255,228,175,.58) 0%, rgba(255,236,198,.48) 100%)",
                     }}
                   />
                 </div>
