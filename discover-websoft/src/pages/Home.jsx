@@ -196,27 +196,45 @@ const faqData = [
 function HeroSection() {
   return (
     <section
-      className="relative isolate overflow-hidden bg-[#fff8ed] py-10 sm:py-14 lg:py-12"
+      className="relative isolate overflow-hidden bg-[#fff8ed] py-10 sm:py-12 lg:py-0"
     >
-      <div className="relative z-10 mx-auto grid max-w-[1320px] items-center gap-8 px-6 sm:px-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-10">
+      <div className="relative mx-auto flex min-h-[380px] max-w-[1440px] items-center px-6 sm:px-10 lg:h-[520px] lg:px-14 xl:h-[560px]">
+          {/* ── Right Hero Visual (sized proportionally, left text area masked cleanly so no duplicate text) ── */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.7, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+            className="pointer-events-none absolute inset-y-0 right-0 hidden w-[72%] items-center justify-end lg:flex"
+          >
+            <img
+              src={heroImg}
+              alt="Web and App Design Showcase"
+              draggable="false"
+              className="animate-float-gentle h-full max-h-[480px] w-auto object-contain object-right xl:max-h-[520px]"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-y-0 left-0 w-[44%] bg-gradient-to-r from-[#fff8ed] via-[#fff8ed]/95 to-transparent"
+            />
+          </motion.div>
 
           {/* ── Left Content ── */}
           <motion.div
             initial={{ opacity: 0, y: 22 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-            className="w-full max-w-[540px]"
+            className="relative z-10 w-full max-w-[500px]"
           >
 
-            <h1 className="text-[clamp(2.75rem,4.6vw,4.25rem)] font-extrabold leading-[1.06] tracking-[-.035em] text-[#1B1B1B]">
+            <h1 className="text-[clamp(2.5rem,4.4vw,4rem)] font-extrabold leading-[1.06] tracking-[-.035em] text-[#1B1B1B]">
               Web &amp; App
               <br />
               Design
             </h1>
 
-            <div className="mt-5 h-[4px] w-[54px] rounded-full bg-[#F5A623]" />
+            <div className="mt-4 h-[4px] w-[54px] rounded-full bg-[#F5A623]" />
 
-            <p className="mt-4 text-[clamp(1.15rem,1.7vw,1.5rem)] font-medium leading-[1.3] text-[#292929]">
+            <p className="mt-4 text-[clamp(1.1rem,1.6vw,1.4rem)] font-medium leading-[1.3] text-[#292929]">
               Creating Seamless
               <br />
               Digital Experiences
@@ -224,26 +242,11 @@ function HeroSection() {
 
             <Link
               to="/shop"
-              className="mt-8 inline-flex items-center gap-2 rounded-full bg-[#252120] px-8 py-3.5 text-[14px] font-semibold uppercase tracking-wide text-[#F5B041] shadow-[0_6px_16px_rgba(0,0,0,.18)] transition duration-300 hover:-translate-y-0.5 hover:bg-[#F5B041] hover:text-black"
+              className="mt-7 inline-flex items-center gap-2 rounded-full bg-[#252120] px-8 py-3.5 text-[14px] font-semibold uppercase tracking-wide text-[#F5B041] shadow-[0_6px_16px_rgba(0,0,0,.18)] transition duration-300 hover:-translate-y-0.5 hover:bg-[#F5B041] hover:text-black"
             >
               GET A QUOTE &rarr;
             </Link>
 
-          </motion.div>
-
-          {/* ── Right Hero Visual (sized cleanly, not full-viewport) ── */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.94, x: 20 }}
-            animate={{ opacity: 1, scale: 1, x: 0 }}
-            transition={{ duration: 0.7, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-            className="flex items-center justify-center lg:justify-end"
-          >
-            <img
-              src={heroImg}
-              alt="Web and App Design Showcase"
-              draggable="false"
-              className="animate-float-gentle h-auto max-h-[340px] w-full max-w-[580px] rounded-2xl object-contain sm:max-h-[400px] lg:max-h-[430px]"
-            />
           </motion.div>
 
       </div>

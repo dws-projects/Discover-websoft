@@ -54,26 +54,27 @@ export default function FAQ({
             </div>
           </div>
 
-      <div className="mt-10 flex flex-col items-center gap-8 lg:mt-12 lg:flex-row lg:items-start lg:gap-10 xl:gap-14">
+      <div className="mt-10 flex flex-col items-center gap-8 lg:mt-12 lg:flex-row lg:items-start">
          <motion.div
            initial={{ opacity: 0, x: -28 }}
            whileInView={{ opacity: 1, x: 0 }}
            viewport={{ once: true, amount: 0.2 }}
            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-           className="mt-1 hidden w-full max-w-[340px] items-end justify-start lg:-ml-8 lg:flex lg:shrink-0 xl:-ml-12"
+           className="hidden lg:pointer-events-none lg:absolute lg:bottom-0 lg:left-0 lg:block lg:w-[290px] xl:w-[340px]"
          >
               <img
                 src={girlImg}
                 alt="FAQ Girl"
                 draggable="false"
-                className="h-auto max-h-[380px] w-auto max-w-full object-contain select-none lg:max-h-[460px]"
+                className="h-auto max-h-[460px] w-auto max-w-full object-contain object-left-bottom select-none xl:max-h-[510px]"
               />
             </motion.div>
 
-           <div className="mt-0 w-full flex-1 lg:mt-2">
+           <div className="mt-0 w-full flex-1 lg:ml-[280px] lg:mt-2 xl:ml-[330px]">
               <div className="space-y-4">
                 {faqData.map((faq, index) => {
                   const isOpen = openIndex === index;
+                  const isIndented = index % 2 === 1;
 
                   return (
                     <motion.div
@@ -82,7 +83,7 @@ export default function FAQ({
                       whileInView={{ opacity: 1, y: 0 }}
                       viewport={{ once: true, amount: 0.15 }}
                       transition={{ duration: 0.45, delay: index * 0.06, ease: [0.22, 1, 0.36, 1] }}
-                      className="transition-all duration-300"
+                      className={`transition-all duration-300 ${isIndented ? "lg:ml-14" : "lg:mr-14"}`}
                     >
                       <div
                         className="
