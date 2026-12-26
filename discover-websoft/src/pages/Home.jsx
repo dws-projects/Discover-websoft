@@ -873,17 +873,17 @@ function StatisticsFaqSection() {
               mx-auto
               grid
               w-full
-              max-w-[1320px]
+              max-w-[1180px]
               grid-cols-2
               justify-items-center
               gap-4
               lg:absolute
-              lg:bottom-[-180px]
+              lg:bottom-[-192px]
               lg:left-1/2
               lg:mt-0
               lg:-translate-x-1/2
               lg:grid-cols-4
-              lg:gap-[26px]
+              lg:gap-6
             "
           >
             {statistics.map((item, index) => (
@@ -892,34 +892,34 @@ function StatisticsFaqSection() {
                 className="
                   group
                   relative
-                  h-[120px]
-                  sm:h-[140px]
+                  h-[132px]
+                  sm:h-[168px]
                   w-full
-                  max-w-[214px]
+                  max-w-[272px]
                   overflow-hidden
-                  rounded-[22px]
+                  rounded-[26px]
                   border
-                  border-white
-                  shadow-[0_10px_24px_rgba(0,0,0,.12)]
+                  border-white/90
+                  shadow-[0_12px_28px_rgba(0,0,0,.10)]
                   transition-transform
                   duration-300
                   hover:-translate-y-[6px]
                 "
               >
                 {/* Frosted two-tone amber glass surface matching Figma */}
-                <div className="absolute inset-0 overflow-hidden rounded-[22px] border border-white/75 backdrop-blur-xl">
+                <div className="absolute inset-0 overflow-hidden rounded-[26px] border border-white/75 backdrop-blur-md">
                   <div
                     className="h-1/2 w-full"
                     style={{
                       background:
-                        "linear-gradient(180deg, rgba(255,209,122,.78) 0%, rgba(255,200,104,.68) 100%)",
+                        "linear-gradient(180deg, rgba(255,204,116,.74) 0%, rgba(255,196,98,.68) 100%)",
                     }}
                   />
                   <div
                     className="h-1/2 w-full"
                     style={{
                       background:
-                        "linear-gradient(180deg, rgba(255,228,175,.58) 0%, rgba(255,236,198,.48) 100%)",
+                        "linear-gradient(180deg, rgba(255,216,146,.62) 0%, rgba(255,224,168,.54) 100%)",
                     }}
                   />
                 </div>
@@ -942,12 +942,12 @@ function StatisticsFaqSection() {
                 />
 
                 {/* Content */}
-                <div className="relative z-10 flex h-full w-full flex-col items-center justify-between px-3 py-4 sm:px-5 sm:py-[18px] text-center">
-                  <h3 className="text-[26px] sm:text-[32px] lg:text-[38px] font-semibold leading-none tracking-[-0.5px] text-black">
+                <div className="relative z-10 flex h-full w-full flex-col items-center justify-between px-4 py-5 sm:px-5 sm:py-7 text-center">
+                  <h3 className="text-[28px] sm:text-[34px] lg:text-[40px] font-semibold leading-none tracking-[-0.5px] text-black">
                     {counts[index].toLocaleString()}
                     {item.suffix}
                   </h3>
-                  <p className="mt-2 text-[13px] sm:text-[15px] font-medium text-[#202020]">
+                  <p className="mt-2 text-[13px] sm:text-[16px] font-normal text-[#1B1B1B]">
                     {item.title}
                   </p>
                 </div>
