@@ -294,7 +294,7 @@ export default function About() {
       </section>
 
       {/* Brand principles */}
-      <section className="relative isolate bg-[#FDF6E8] px-6 pt-8 pb-20 sm:px-10 sm:pt-8 sm:pb-24">
+      <section className="relative isolate bg-[#FDF6E8] px-6 pt-6 pb-14 sm:px-10 sm:pt-8 sm:pb-16">
         <PageDecor className="left-[22%] top-10 h-20 w-20 opacity-60" />
         <PageDecor className="right-[4%] top-[130px] h-24 w-24 opacity-75" />
         <PageDecor className="left-[38%] bottom-10 h-16 w-16 opacity-50" />
@@ -302,7 +302,7 @@ export default function About() {
         <Dot className="right-[29%] top-[112px]" />
         <Dot className="right-[12%] bottom-[95px] h-2.5 w-2.5" />
 
-        <div className="relative z-10 mx-auto w-full max-w-[1440px]">
+        <div className="relative z-10 mx-auto w-full max-w-[1200px]">
           <motion.div
             className="text-center"
             initial={{ opacity: 0, y: 16 }}
@@ -310,22 +310,22 @@ export default function About() {
             viewport={{ once: true, amount: 0.4 }}
             transition={{ duration: 0.5, ease: [0.22, 0.61, 0.36, 1] }}
           >
-            <h2 className="text-[clamp(2rem,3.4vw,3.125rem)] font-extrabold leading-tight tracking-[-.9px]">
+            <h2 className="text-[clamp(1.75rem,2.8vw,2.5rem)] font-extrabold leading-tight tracking-[-.5px]">
               Smart Branding, <span className="text-[#F5A623]">Strong Business</span>
             </h2>
-            <p className="mx-auto mt-3 max-w-[700px] text-[clamp(15px,1.25vw,18px)] leading-[1.4] text-[#4B4B4B]">
+            <p className="mx-auto mt-2.5 max-w-[620px] text-[15px] leading-[1.45] text-[#4B4B4B] sm:text-[16px]">
               Build a memorable brand identity that attracts customers, creates
               trust, and drives long-term business growth.
             </p>
           </motion.div>
 
-          <div className="mx-auto mt-12 grid max-w-[1320px] gap-y-9 lg:mt-20 lg:grid-cols-2 lg:gap-x-[4vw]">
-            <div className="space-y-9 lg:space-y-12 lg:border-r lg:border-[#F5BD58] lg:pr-[7vw]">
+          <div className="mx-auto mt-9 grid max-w-[1040px] gap-y-6 lg:mt-12 lg:grid-cols-2 lg:gap-x-10">
+            <div className="space-y-6 lg:space-y-7 lg:border-r lg:border-[#F5BD58] lg:pr-10">
               {principles.slice(0, 3).map((item, index) => (
                 <Principle key={item.number} item={item} index={index} />
               ))}
             </div>
-            <div className="space-y-9 lg:space-y-12 lg:pl-1">
+            <div className="space-y-6 lg:space-y-7 lg:pl-2">
               {principles.slice(3).map((item, index) => (
                 <Principle key={item.number} item={item} index={index + 3} />
               ))}
@@ -349,18 +349,18 @@ export default function About() {
 function Principle({ item, index }) {
   return (
     <motion.article
-      className="flex items-start gap-4 sm:gap-6"
+      className="flex items-start gap-4"
       initial={{ opacity: 0, y: 14 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.35 }}
       transition={{ duration: 0.45, delay: index * 0.07, ease: [0.22, 0.61, 0.36, 1] }}
     >
-      <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[6px] bg-[#FFD789] text-sm font-bold shadow-[0_2px_3px_rgba(0,0,0,.2)] sm:h-10 sm:w-10 sm:text-base">
+      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] bg-[#FFD789] text-xs font-bold shadow-[0_2px_3px_rgba(0,0,0,.2)] sm:h-9 sm:w-9 sm:text-sm">
         {item.number}
       </span>
       <div>
-        <h3 className="text-[clamp(18px,1.8vw,30px)] font-semibold leading-tight">{item.title}</h3>
-        <p className="mt-2 max-w-[540px] text-[clamp(15px,1.3vw,20px)] leading-[1.4] text-[#4B4B4B]">
+        <h3 className="text-[18px] font-semibold leading-tight sm:text-[20px]">{item.title}</h3>
+        <p className="mt-1.5 max-w-[460px] text-[14px] leading-[1.5] text-[#4B4B4B] sm:text-[15px]">
           {item.description}
         </p>
       </div>

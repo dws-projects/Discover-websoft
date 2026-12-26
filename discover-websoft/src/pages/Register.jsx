@@ -47,7 +47,7 @@ export default function Register() {
 
         <h1 className="text-[28px] font-bold text-[#202020]">Create Account</h1>
         <p className="mt-2 text-[14px] text-[#202020]">
-          Sign up to save your cart, wishlist, and track your quotes.
+          Sign up to save your cart and track your quotes.
         </p>
 
         <form onSubmit={handleSubmit} className="mt-8 space-y-5">

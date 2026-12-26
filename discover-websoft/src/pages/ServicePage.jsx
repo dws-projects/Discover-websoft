@@ -3,12 +3,8 @@ import FAQ from "../components/FAQ";
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { HiHeart, HiOutlineHeart, HiOutlineShoppingCart } from "react-icons/hi";
+import { HiOutlineShoppingCart } from "react-icons/hi";
 import useManagedServices from "../hooks/useManagedServices";
-import {
-  addToWishlist,
-  removeFromWishlist,
-} from "../features/wishlist/wishlistSlice";
 import { addToCart } from "../features/cart/cartSlice";
 
 // FAQ assets (same ones used on Home.jsx and Shop.jsx)
@@ -22,7 +18,6 @@ export default function ServicePage() {
   const { serviceSlug } = useParams();
   const services = useManagedServices();
   const dispatch = useDispatch();
-  const wishlistItems = useSelector((state) => state.wishlist.items);
   const cartItems = useSelector((state) => state.cart.items);
 
   const service = services.find((item) => item.slug === serviceSlug);
@@ -140,31 +135,7 @@ font-extrabold
     {(service.subServices || service.plans).map((item) => {
 
       const isSubService = !!service.subServices;
-      const isWishlisted =
-        !isSubService && wishlistItems.some(
-          (w) => w.slug === item.slug && w.serviceSlug === service.slug
-        );
-      const isInCart =
-        !isSubService && cartItems.some((c) => c.slug === item.slug);
-
-      const handleWishlist = (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        if (isWishlisted) {
-          dispatch(removeFromWishlist({
-            slug: item.slug,
-            serviceSlug: service.slug,
-          }));
-        } else {
-          dispatch(
-            addToWishlist({
-              ...item,
-              serviceSlug: service.slug,
-              serviceTitle: service.title,
-            })
-          );
-        }
-      };
+      const isInCart = !isSubService && cartItems.some((c) => c.slug === item.slug);
 
       const handleAddToCart = (e) => {
         e.preventDefault();
@@ -225,39 +196,6 @@ font-extrabold
             >
               {item.tag}
             </span>
-          )}
-
-          {!isSubService && (
-            <button
-              type="button"
-              onClick={handleWishlist}
-              className={`
-                absolute
-                right-5
-                top-5
-                z-10
-                flex
-                h-7
-                w-7
-                items-center
-                justify-center
-                rounded-full
-                shadow-[0_4px_8px_rgba(0,0,0,.1)]
-                transition-colors
-                duration-300
-                ${
-                  isWishlisted
-                    ? "bg-[#F5A623] text-white"
-                    : "bg-white text-[#F5A623]"
-                }
-              `}
-            >
-              {isWishlisted ? (
-                <HiHeart className="text-[14px]" />
-              ) : (
-                <HiOutlineHeart className="text-[14px]" />
-              )}
-            </button>
           )}
 
           <img

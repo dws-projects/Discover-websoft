@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import {
   HiChevronRight,
@@ -82,13 +83,13 @@ function DecorativeBubbles() {
   return (
     <>
       {/* Large soft circle, top right, partially cropped by viewport edge */}
-      <div className="pointer-events-none absolute -right-10 top-[2%] h-[220px] w-[220px] rounded-full bg-gradient-to-br from-white via-[#FFE4AE] to-[#FFC75A] opacity-50 blur-[1px]" />
+      <div className="animate-float-slow pointer-events-none absolute -right-10 top-[2%] h-[220px] w-[220px] rounded-full bg-gradient-to-br from-white via-[#FFE4AE] to-[#FFC75A] opacity-50 blur-[1px]" />
 
       {/* Small solid dot near top right, inside the results-count row */}
-      <div className="pointer-events-none absolute right-[4%] top-[24%] h-3 w-3 rounded-full bg-[#F7C96F]" />
+      <div className="animate-float-gentle pointer-events-none absolute right-[4%] top-[24%] h-3 w-3 rounded-full bg-[#F7C96F]" />
 
       {/* Half-circle sliver on the far left edge, level with sidebar */}
-      <div className="pointer-events-none absolute -left-16 bottom-[18%] h-[180px] w-[180px] rounded-full bg-gradient-to-br from-white via-[#FFE4AE] to-[#FFC75A] opacity-40" />
+      <div className="animate-float-slow pointer-events-none absolute -left-16 bottom-[18%] h-[180px] w-[180px] rounded-full bg-gradient-to-br from-white via-[#FFE4AE] to-[#FFC75A] opacity-40" />
 
       {/* Small dot, left edge, upper area */}
       <div className="pointer-events-none absolute left-[2%] top-[8%] h-4 w-4 rounded-full bg-[#FFD68A] opacity-70" />
@@ -223,17 +224,23 @@ export default function Shop() {
 
           {/* ---------------- SERVICE CARDS GRID ---------------- */}
           <div className="w-full min-w-0 flex-1 self-start">
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
-              {filteredServices.map((service) => (
-                <div
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:gap-7 xl:grid-cols-4">
+              {filteredServices.map((service, index) => (
+                <motion.div
                   key={service.id}
+                  initial={{ opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.1 }}
+                  transition={{ duration: 0.4, delay: (index % 4) * 0.06, ease: [0.22, 1, 0.36, 1] }}
                   className="
                     group
                     relative
                     flex
-                    min-h-[304px]
+                    min-h-[248px]
+                    sm:min-h-[296px]
                     flex-col
                     items-center
+                    justify-between
                     overflow-hidden
                     rounded-[18px]
                     border
@@ -241,7 +248,9 @@ export default function Shop() {
                     bg-gradient-to-b
                     from-[#FFEFCF]
                     to-[#FFE2A7]
-                    p-5
+                    p-4
+                    sm:px-5
+                    sm:py-6
                     shadow-[0_10px_22px_rgba(0,0,0,.08)]
                     transition-all
                     duration-300
@@ -249,85 +258,93 @@ export default function Shop() {
                     hover:shadow-[0_18px_35px_rgba(0,0,0,.12)]
                   "
                 >
-                  {/* Service icon */}
-                  <div
-                    className="
-                      relative
-                      mx-auto
-                      flex
-                      h-[72px]
-                      w-[72px]
-                      items-center
-                      justify-center
-                      rounded-[16px]
-                      border
-                      border-[#E5E5E5]
-                      bg-white
-                      shadow-[0_6px_12px_rgba(0,0,0,.08)]
-                    "
-                  >
-                    <img
-                      src={service.image}
-                      alt={service.imageAlt || service.title}
-                      title={service.imageTitle || service.title}
-                      draggable="false"
+                  <div className="flex w-full flex-col items-center">
+                    {/* Service icon */}
+                    <div
                       className="
-                        h-[60px]
-                        w-[60px]
-                        object-contain
-                        transition-transform
-                        duration-500
-                        group-hover:scale-105
+                        relative
+                        mx-auto
+                        flex
+                        h-[68px]
+                        w-[68px]
+                        items-center
+                        justify-center
+                        rounded-[16px]
+                        border
+                        border-[#E5E5E5]
+                        bg-white
+                        shadow-[0_6px_12px_rgba(0,0,0,.08)]
                       "
-                    />
+                    >
+                      <img
+                        src={service.image}
+                        alt={service.imageAlt || service.title}
+                        title={service.imageTitle || service.title}
+                        draggable="false"
+                        className="
+                          h-[54px]
+                          w-[54px]
+                          object-contain
+                          transition-transform
+                          duration-500
+                          group-hover:scale-105
+                        "
+                      />
+                    </div>
+
+                    {/* Service title */}
+                    <h3
+                      className="
+                        mt-3
+                        sm:mt-4
+                        flex
+                        min-h-[40px]
+                        sm:min-h-[46px]
+                        items-center
+                        justify-center
+                        text-center
+                        text-[17px]
+                        font-bold
+                        leading-[23px]
+                        text-[#202020]
+                        line-clamp-2
+                      "
+                    >
+                      {service.title}
+                    </h3>
+
+                    {/* Service description */}
+                    <p
+                      className="
+                        mx-auto
+                        mt-1.5
+                        sm:mt-2
+                        flex
+                        min-h-[36px]
+                        sm:min-h-[38px]
+                        w-full
+                        max-w-[220px]
+                        items-center
+                        justify-center
+                        text-center
+                        text-[13px]
+                        leading-[19px]
+                        text-[#202020]
+                        line-clamp-2
+                      "
+                    >
+                      {service.description}
+                    </p>
                   </div>
 
-                  {/* Service title */}
-                  <h3
-                    className="
-                      mt-4
-                      flex
-                      min-h-[48px]
-                      items-center
-                      justify-center
-                      text-center
-                      text-[18px]
-                      font-bold
-                      leading-[24px]
-                      text-[#202020]
-                    "
-                  >
-                    {service.title}
-                  </h3>
-
-                  {/* Service description */}
-                  <p
-                    className="
-                      mx-auto
-                      mt-2
-                      flex
-                      min-h-[40px]
-                      w-full
-                      max-w-[190px]
-                      items-center
-                      justify-center
-                      text-center
-                      text-[13px]
-                      leading-[18px]
-                      text-[#202020]
-                    "
-                  >
-                    {service.description}
-                  </p>
-
                   {/* Plans button */}
-                  <div className="mt-auto pt-4">
+                  <div className="mt-4 sm:mt-5">
                     <Link
                       to={`/shop/${service.slug}`}
                       className="
                         flex
-                        h-[42px]
-                        w-[132px]
+                        h-[40px]
+                        w-[136px]
                         items-center
                         justify-center
                         rounded-[10px]
@@ -350,7 +367,7 @@ export default function Shop() {
                       View Plans
                     </Link>
                   </div>
-                </div>
+                </motion.div>
               ))}
             </div>
 

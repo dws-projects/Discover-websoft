@@ -1,13 +1,9 @@
 import { Link, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { HiHeart, HiOutlineHeart, HiOutlineShoppingCart } from "react-icons/hi";
+import { HiOutlineShoppingCart } from "react-icons/hi";
 
 import useManagedServices from "../hooks/useManagedServices";
 import FAQ from "../components/FAQ";
-import {
-  addToWishlist,
-  removeFromWishlist,
-} from "../features/wishlist/wishlistSlice";
 import { addToCart } from "../features/cart/cartSlice";
 
 // FAQ Assets
@@ -21,7 +17,6 @@ export default function SubServicePage() {
   const { serviceSlug, subServiceSlug } = useParams();
   const services = useManagedServices();
   const dispatch = useDispatch();
-  const wishlistItems = useSelector((state) => state.wishlist.items);
   const cartItems = useSelector((state) => state.cart.items);
 
   // ==========================================
@@ -93,34 +88,7 @@ export default function SubServicePage() {
           <div className="grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3">
 
             {subService.plans.map((plan) => {
-              const isWishlisted = wishlistItems.some(
-                (w) =>
-                  w.slug === plan.slug &&
-                  w.serviceSlug === service.slug &&
-                  w.subServiceSlug === subService.slug
-              );
               const isInCart = cartItems.some((c) => c.slug === plan.slug);
-
-              const handleWishlist = (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                if (isWishlisted) {
-                  dispatch(removeFromWishlist({
-                    slug: plan.slug,
-                    serviceSlug: service.slug,
-                    subServiceSlug: subService.slug,
-                  }));
-                } else {
-                  dispatch(
-                    addToWishlist({
-                      ...plan,
-                      serviceSlug: service.slug,
-                      subServiceSlug: subService.slug,
-                      serviceTitle: service.title,
-                    })
-                  );
-                }
-              };
 
               const handleAddToCart = (e) => {
                 e.preventDefault();
@@ -161,30 +129,6 @@ export default function SubServicePage() {
                     {plan.tag}
                   </span>
                 )}
-
-                <button
-                  onClick={handleWishlist}
-                  className={`
-                    absolute
-                    right-5
-                    top-5
-                    flex
-                    h-8
-                    w-8
-                    items-center
-                    justify-center
-                    rounded-full
-                    transition-colors
-                    duration-300
-                    ${
-                      isWishlisted
-                        ? "bg-[#F5A623] text-white"
-                        : "bg-white text-[#F5A623]"
-                    }
-                  `}
-                >
-                  {isWishlisted ? <HiHeart /> : <HiOutlineHeart />}
-                </button>
 
                 <img
                   src={plan.image}

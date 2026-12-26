@@ -1,11 +1,7 @@
-import { HiHeart, HiOutlineHeart, HiOutlineChatAlt2, HiLockClosed, HiChevronDown, HiArrowRight } from "react-icons/hi";
+import { HiOutlineChatAlt2, HiLockClosed, HiChevronDown, HiArrowRight } from "react-icons/hi";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import {
-  addToWishlist,
-  removeFromWishlist,
-} from "../../features/wishlist/wishlistSlice";
 import { addToCart } from "../../features/cart/cartSlice";
 import GetQuoteModal from "./GetQuoteModal";
 
@@ -25,41 +21,6 @@ const [readMoreOpen, setReadMoreOpen] = useState(false);
 const cartItems = useSelector((state) => state.cart.items);
 const isInCart = cartItems.some((item) => item.slug === plan.slug);
 
-const wishlistItems = useSelector(
-  (state) => state.wishlist.items
-);
-
-const isWishlisted = wishlistItems.some(
-  (item) =>
-    item.slug === plan.slug &&
-    item.serviceSlug === serviceSlug &&
-    (item.subServiceSlug || "") === (subServiceSlug || "")
-);
-
-const handleWishlist = (e) => {
-  // Belt-and-suspenders: stop this from bubbling to anything else
-  // listening on ancestors, and stop a default action in case this
-  // button is ever nested inside a <form> or <a> during future edits.
-  e.preventDefault();
-  e.stopPropagation();
-
-  if (isWishlisted) {
-    dispatch(removeFromWishlist({
-      slug: plan.slug,
-      serviceSlug,
-      subServiceSlug,
-    }));
-  } else {
-    dispatch(
-      addToWishlist({
-        ...plan,
-        serviceSlug,
-        subServiceSlug,
-        serviceTitle,
-      })
-    );
-  }
-};
 
 const handleAddToCart = () => {
   if (isInCart) return;
@@ -197,37 +158,6 @@ const handleAddToCart = () => {
                 <HiOutlineChatAlt2 className="text-[16px]" />
                 Get Quote
               </button>
-
-              <button
-  type="button"
-  onClick={handleWishlist}
-  aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
-  aria-pressed={isWishlisted}
-  title={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
-  className={`
-    flex
-    h-[44px]
-    w-[44px]
-    items-center
-    justify-center
-    rounded-[10px]
-    border
-    transition-all
-    duration-300
-
-    ${
-      isWishlisted
-        ? "bg-[#F5A623] border-[#F5A623]"
-        : "bg-white border-[#E5E0D5] hover:border-[#F5A623]"
-    }
-  `}
->
-  {isWishlisted ? (
-    <HiHeart className="text-[18px] text-white" />
-  ) : (
-    <HiOutlineHeart className="text-[18px] text-[#202020]" />
-  )}
-</button>
             </div>
           </div>
 

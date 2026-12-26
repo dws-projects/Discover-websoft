@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { motion } from "framer-motion";
 import { HiOutlineLocationMarker, HiOutlineMail, HiOutlinePhone, HiOutlineClock, HiArrowRight } from "react-icons/hi";
 
 const contactDetails = [
@@ -23,14 +24,19 @@ export default function Contact() {
 
   return (
     <main className="overflow-hidden bg-[#FDF6E8] text-[#242323]">
-      <section className="relative isolate border-b border-[#F1D59E] bg-[#FCE7BF] px-5 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-24">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-white/35 blur-[1px] sm:h-80 sm:w-80" />
-        <div aria-hidden="true" className="pointer-events-none absolute -bottom-20 left-[8%] h-36 w-36 rounded-full bg-[#F5A623]/15" />
-        <div className="relative mx-auto max-w-[1240px]">
+      <section className="relative isolate border-b border-[#F1D59E] bg-[#FCE7BF] px-5 py-12 sm:px-8 sm:py-16 lg:px-12 lg:py-18">
+        <div aria-hidden="true" className="animate-float-slow pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-white/35 blur-[1px] sm:h-80 sm:w-80" />
+        <div aria-hidden="true" className="animate-float-gentle pointer-events-none absolute -bottom-20 left-[8%] h-36 w-36 rounded-full bg-[#F5A623]/15" />
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          className="relative mx-auto max-w-[1240px]"
+        >
           <p className="text-xs font-bold tracking-[.2em] text-[#9A620B] sm:text-sm">LET’S TALK</p>
-          <h1 className="mt-3 max-w-[850px] text-[clamp(2.5rem,6vw,5rem)] font-extrabold leading-[1.04] tracking-[-.04em]">Contact <span className="text-[#F5A623]">Us</span></h1>
-          <p className="mt-5 max-w-[640px] text-base leading-relaxed sm:text-lg">Tell us what you’re building. Our team can help you plan the right digital solution for your business.</p>
-        </div>
+          <h1 className="mt-2.5 max-w-[750px] text-[clamp(2rem,3.6vw,3.125rem)] font-extrabold leading-[1.08] tracking-[-.03em]">Contact <span className="text-[#F5A623]">Us</span></h1>
+          <p className="mt-4 max-w-[620px] text-base leading-relaxed sm:text-[17px]">Tell us what you’re building. Our team can help you plan the right digital solution for your business.</p>
+        </motion.div>
       </section>
 
       <section className="px-5 py-12 sm:px-8 sm:py-16 lg:px-12 lg:py-20">

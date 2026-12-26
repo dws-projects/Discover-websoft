@@ -503,24 +503,40 @@ export default function AdminContentDashboard() {
 
         {loading ? <div className="mt-5 rounded-2xl bg-white p-10 text-center text-slate-500">Loading admin content…</div> : tab === "blog" ? (
           <section className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(360px,.85fr)]">
-            <div className="rounded-2xl border border-[#E0E6EF] bg-white p-4 shadow-sm sm:p-6">
-              <div className="mb-4 flex items-center justify-between gap-3">
+            <div className="min-w-0 rounded-2xl border border-[#E0E6EF] bg-white p-4 shadow-sm sm:p-6">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <div><h2 className="text-xl font-extrabold">Articles</h2><p className="mt-1 text-sm text-slate-500">{posts.length} posts and drafts</p></div>
                 <button type="button" onClick={() => setForm(newPost())} className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-[#FF5722] px-3 py-2.5 text-sm font-bold text-white hover:bg-[#e94a18]"><HiOutlinePlus />New post</button>
               </div>
               <div className="space-y-3">
                 {posts.map((post) => (
                   <article key={post._id} className="flex min-w-0 items-center gap-3 rounded-xl border border-slate-100 p-3 sm:gap-4">
-                    <img src={post.image || ""} alt="" className="h-14 w-16 shrink-0 rounded-lg bg-[#FFF0CF] object-cover" />
-                    <div className="min-w-0 flex-1"><h3 className="truncate text-sm font-bold">{post.title}</h3><p className="mt-1 text-xs text-slate-500">{post.category} · {post.published ? "Published" : "Draft"}</p></div>
-                    <button type="button" aria-label={`Edit ${post.title}`} disabled={editingId === post._id} onClick={() => editPost(post)} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900 disabled:opacity-50"><HiOutlinePencil /></button>
-                    <button type="button" aria-label={`Delete ${post.title}`} onClick={() => removePost(post)} className="rounded-lg p-2 text-rose-500 hover:bg-rose-50"><HiOutlineTrash /></button>
+                    <div className="flex h-12 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#FFF0CF] text-[#A66A0A] sm:h-14 sm:w-16">
+                      {post.image ? (
+                        <img
+                          src={post.image}
+                          alt=""
+                          onError={(e) => { e.currentTarget.style.display = "none"; }}
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <HiOutlineDocumentText className="text-xl" />
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="truncate text-sm font-bold">{post.title}</h3>
+                      <p className="mt-1 truncate text-xs text-slate-500">{post.category} · {post.published ? "Published" : "Draft"}</p>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-1">
+                      <button type="button" aria-label={`Edit ${post.title}`} disabled={editingId === post._id} onClick={() => editPost(post)} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900 disabled:opacity-50"><HiOutlinePencil /></button>
+                      <button type="button" aria-label={`Delete ${post.title}`} onClick={() => removePost(post)} className="rounded-lg p-2 text-rose-500 hover:bg-rose-50"><HiOutlineTrash /></button>
+                    </div>
                   </article>
                 ))}
               </div>
             </div>
 
-            <div className="rounded-2xl border border-[#E0E6EF] bg-white p-4 shadow-sm sm:p-6">
+            <div className="min-w-0 rounded-2xl border border-[#E0E6EF] bg-white p-4 shadow-sm sm:p-6">
               {form ? (
                 <form onSubmit={savePost} className="space-y-3">
                   <div className="flex items-center justify-between"><h2 className="text-xl font-extrabold">{form._id ? "Edit article" : "New article"}</h2><button type="button" onClick={() => setForm(null)} className="text-sm font-semibold text-slate-500">Cancel</button></div>
@@ -579,13 +595,37 @@ export default function AdminContentDashboard() {
                   <HiOutlinePlus />New
                 </button>
               </div>
+              {/* Compact mobile dropdown selector so admin doesn't scroll past all services */}
+              <div className="lg:hidden">
+                <select
+                  aria-label="Select service"
+                  value={expandedService || services[0]?.slug || ""}
+                  onChange={(e) => {
+                    setExpandedService(e.target.value);
+                    setSelectedPlanKey("");
+                    setSelectedSubKey("");
+                  }}
+                  className="h-10 w-full rounded-lg border border-white/20 bg-[#2D2C2C] px-3 text-sm font-semibold text-white outline-none focus:border-[#F5A623]"
+                >
+                  {services.map((service) => (
+                    <option key={service.slug} value={service.slug}>
+                      {serviceEdits[service.slug]?.title ?? service.title}
+                    </option>
+                  ))}
+                  {customServices.map((cs) => (
+                    <option key={cs.slug} value={cs.slug}>
+                      {cs.title || "New Service"} (Custom)
+                    </option>
+                  ))}
+                </select>
+              </div>
               <input
                 value={pricingSearch}
                 onChange={(event) => setPricingSearch(event.target.value)}
                 placeholder="Search services..."
-                className="mb-3 h-9 w-full rounded-lg border border-white/15 bg-white/10 px-3 text-xs text-white placeholder:text-white/60 outline-none focus:border-[#F5A623]"
+                className="mb-3 hidden h-9 w-full rounded-lg border border-white/15 bg-white/10 px-3 text-xs text-white placeholder:text-white/60 outline-none focus:border-[#F5A623] lg:block"
               />
-              <div className="flex-1 space-y-1 overflow-y-auto pr-1">
+              <div className="hidden flex-1 space-y-1 overflow-y-auto pr-1 lg:block">
                 {services
                   .filter((s) => {
                     const t = serviceEdits[s.slug]?.title ?? s.title;

@@ -4,6 +4,8 @@
 // ═══════════════════════════════════════════════════════════════════════════════
 
 import { useEffect, useRef, useState } from "react";
+import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
 import heroImg from "../assets/hero-img.png";
 import servicesBg from "../assets/bg.png";
 import serviceBg from "../assets/service-bg.png";
@@ -194,34 +196,55 @@ const faqData = [
 function HeroSection() {
   return (
     <section
-      className="relative isolate min-h-[calc(100svh-88px)] overflow-hidden bg-[#fff8ed]"
+      className="relative isolate overflow-hidden bg-[#fff8ed] py-10 sm:py-14 lg:py-12"
     >
-      <img src={heroImg} alt="" aria-hidden="true" className="absolute inset-0 z-0 h-full w-full object-cover object-center" />
-      <div aria-hidden="true" className="absolute inset-0 z-0 bg-[#fff8ed]/75 lg:hidden" />
-      <div className="relative z-10 mx-auto flex min-h-[calc(100svh-88px)] max-w-[1600px] items-center px-[6.7%] py-12 lg:py-0">
+      <div className="relative z-10 mx-auto grid max-w-[1320px] items-center gap-8 px-6 sm:px-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-10">
 
           {/* ── Left Content ── */}
-          <div className="w-full max-w-[600px]">
+          <motion.div
+            initial={{ opacity: 0, y: 22 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            className="w-full max-w-[540px]"
+          >
 
-            <h1 className="text-[clamp(3.5rem,5.6vw,5rem)] font-extrabold leading-[1.04] tracking-[-.035em] text-[#1B1B1B]">
-              Web & App
+            <h1 className="text-[clamp(2.75rem,4.6vw,4.25rem)] font-extrabold leading-[1.06] tracking-[-.035em] text-[#1B1B1B]">
+              Web &amp; App
               <br />
               Design
             </h1>
 
             <div className="mt-5 h-[4px] w-[54px] rounded-full bg-[#F5A623]" />
 
-            <p className="mt-4 text-[clamp(1.25rem,2vw,1.75rem)] font-medium leading-[1.25] text-[#292929]">
+            <p className="mt-4 text-[clamp(1.15rem,1.7vw,1.5rem)] font-medium leading-[1.3] text-[#292929]">
               Creating Seamless
               <br />
               Digital Experiences
             </p>
 
-            <button className="mt-10 rounded-full bg-[#252120] px-8 py-4 text-[15px] font-semibold uppercase tracking-wide text-[#F5B041] shadow-[0_3px_2px_rgba(0,0,0,.2)] transition duration-300 hover:bg-[#F5B041] hover:text-black">
+            <Link
+              to="/shop"
+              className="mt-8 inline-flex items-center gap-2 rounded-full bg-[#252120] px-8 py-3.5 text-[14px] font-semibold uppercase tracking-wide text-[#F5B041] shadow-[0_6px_16px_rgba(0,0,0,.18)] transition duration-300 hover:-translate-y-0.5 hover:bg-[#F5B041] hover:text-black"
+            >
               GET A QUOTE &rarr;
-            </button>
+            </Link>
 
-          </div>
+          </motion.div>
+
+          {/* ── Right Hero Visual (sized cleanly, not full-viewport) ── */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.94, x: 20 }}
+            animate={{ opacity: 1, scale: 1, x: 0 }}
+            transition={{ duration: 0.7, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+            className="flex items-center justify-center lg:justify-end"
+          >
+            <img
+              src={heroImg}
+              alt="Web and App Design Showcase"
+              draggable="false"
+              className="animate-float-gentle h-auto max-h-[340px] w-full max-w-[580px] rounded-2xl object-contain sm:max-h-[400px] lg:max-h-[430px]"
+            />
+          </motion.div>
 
       </div>
     </section>
@@ -384,9 +407,11 @@ pb-[110px]"
         <div className="mx-auto max-w-[820px] text-center">
           <h2
             className="
-              text-[56px]
+              text-[28px]
+              sm:text-[42px]
+              lg:text-[52px]
               font-extrabold
-              leading-[100%]
+              leading-[1.1]
               text-[#202020]
             "
           >
@@ -422,8 +447,17 @@ pb-[110px]"
             xl:grid-cols-5
           "
         >
-          {services.map((service) => (
-            <ServiceCard key={service.id} service={service} />
+          {services.map((service, index) => (
+            <motion.div
+              key={service.id}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ duration: 0.45, delay: index * 0.07, ease: [0.22, 1, 0.36, 1] }}
+              className="w-full flex justify-center"
+            >
+              <ServiceCard service={service} />
+            </motion.div>
           ))}
         </div>
       </div>
@@ -508,7 +542,7 @@ function WhyChooseUsSection() {
 
       <div className="relative z-10 mx-auto max-w-[1320px] px-6 lg:px-10 ">
         <div className="fade-item relative z-10 text-center">
-          <h2 className="text-[50px] font-extrabold leading-none tracking-[-1px] text-[#202020]">
+          <h2 className="text-[28px] sm:text-[40px] lg:text-[48px] font-extrabold leading-tight tracking-[-0.5px] text-[#202020]">
             Why Choose <span className="text-[#F5A623]">Us</span>
           </h2>
           <p className="mx-auto mt-4 max-w-300 text-[16px] leading-[26px] text-[#000000]">
@@ -644,7 +678,7 @@ function TestimonialsSection() {
 
   {/* Heading Content */}
   <div className="relative z-10">
-    <h2 className="text-[48px] font-extrabold leading-tight text-[#1B1B1B]">
+    <h2 className="text-[28px] sm:text-[40px] lg:text-[48px] font-extrabold leading-tight text-[#1B1B1B]">
       What our <span className="text-[#F5A623]">Clients Say</span>
     </h2>
 
@@ -907,11 +941,11 @@ function StatisticsFaqSection() {
 
                 {/* Content */}
                 <div className="relative z-10 flex h-full w-full flex-col items-center justify-between px-3 py-4 sm:px-5 sm:py-[18px] text-center">
-                  <h3 className="text-[32px] sm:text-[44px] lg:text-[56px] font-extrabold leading-none tracking-[-1px] text-black">
+                  <h3 className="text-[26px] sm:text-[32px] lg:text-[38px] font-semibold leading-none tracking-[-0.5px] text-black">
                     {counts[index].toLocaleString()}
                     {item.suffix}
                   </h3>
-                  <p className="mt-2 text-[13px] sm:text-[16px] font-medium text-[#202020]">
+                  <p className="mt-2 text-[13px] sm:text-[15px] font-medium text-[#202020]">
                     {item.title}
                   </p>
                 </div>

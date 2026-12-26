@@ -501,12 +501,12 @@ export default function CreateQuotationModal({ onClose, onCreated }) {
           )}
 
           {/* Actions */}
-          <div className="flex flex-wrap justify-end gap-3 pt-2">
+          <div className="flex flex-col-reverse gap-2.5 pt-2 sm:flex-row sm:justify-end sm:gap-3">
             <button
               type="button"
               disabled={submittingAction !== null}
               onClick={() => submitQuotation("download")}
-              className="rounded-xl border border-[#202020] px-4 py-2.5 text-[13px] font-semibold text-[#202020] hover:bg-black/5 disabled:opacity-60"
+              className="w-full rounded-xl border border-[#202020] px-4 py-2.5 text-center text-[13px] font-semibold text-[#202020] hover:bg-black/5 disabled:opacity-60 sm:w-auto"
             >
               {submittingAction === "download"
                 ? "Preparing PDF..."
@@ -516,7 +516,7 @@ export default function CreateQuotationModal({ onClose, onCreated }) {
               type="button"
               disabled={submittingAction !== null}
               onClick={() => submitQuotation("send")}
-              className="rounded-xl bg-[#202020] px-5 py-2.5 text-[13px] font-semibold text-[#F5C15C] hover:bg-black disabled:opacity-60"
+              className="w-full rounded-xl bg-[#202020] px-5 py-2.5 text-center text-[13px] font-semibold text-[#F5C15C] hover:bg-black disabled:opacity-60 sm:w-auto"
             >
               {submittingAction === "send"
                 ? "Sending Email..."
