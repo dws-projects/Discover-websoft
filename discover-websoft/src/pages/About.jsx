@@ -250,7 +250,7 @@ export default function About() {
             <img
               src={aboutUsPhoto}
               alt="Gaurik responsive web design showcase across desktop, laptop, tablet, and mobile"
-              className="w-full rounded-[12px] object-contain shadow-[0_8px_20px_rgba(0,0,0,.14)]"
+              className="w-full object-contain [mask-image:radial-gradient(ellipse_at_center,black_72%,transparent_100%)]"
             />
             <PageDecor className="pointer-events-none absolute -right-10 -top-9 h-24 w-24 opacity-60" />
           </div>
