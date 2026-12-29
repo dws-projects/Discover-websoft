@@ -3,7 +3,7 @@ import ecommerceImage from "../assets/service3.png";
 import maintenanceImage from "../assets/service4.png";
 import videoImage from "../assets/service6.png";
 import appImage from "../assets/service7.png";
-import brandingImage from "../assets/service9.png";
+import brandingImage from "../assets/service9.webp";
 
 export const initialBlogPosts = [
   {

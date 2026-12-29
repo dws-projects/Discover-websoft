@@ -12,9 +12,9 @@ import {
 
 import FAQ from "../components/FAQ";
 // FAQ assets (reused from Home.jsx)
-import bubbleBg from "../assets/bubble.png";
+import bubbleBg from "../assets/bubble.webp";
 import headingBg from "../assets/heading-bg.png";
-import girlImg from "../assets/faq.png";
+import girlImg from "../assets/faq.webp";
 import faqOpenIcon from "../assets/faq-icon1.png";
 import faqCloseIcon from "../assets/faq-icon.png";
 import FilterSidebar from "../components/FilterSidebar";
@@ -76,7 +76,7 @@ const faqData = [
 // ==========================================================
 // DECORATIVE BUBBLES
 // Individually positioned circles replacing the old tiled
-// bubble.png background, matching the discrete dots/blur
+// bubble.webp background, matching the discrete dots/blur
 // circles visible in the Figma frame.
 // ==========================================================
 function DecorativeBubbles() {

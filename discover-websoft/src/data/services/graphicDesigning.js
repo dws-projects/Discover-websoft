@@ -3,20 +3,20 @@
 ========================================================== */
 import graphicHero from "../../assets/service10.png";
 
-import billboardImg from "../../assets/billboard.png";
-import mascotImg from "../../assets/mascot.png";
-import logoImg from "../../assets/logo.png";
-import brochureImg from "../../assets/brochure.png";
-import bannerImg from "../../assets/banner.png";
-import posterImg from "../../assets/poster.png";
-import letterheadImg from "../../assets/letterhead.png";
-import invitationImg from "../../assets/invitation card.png";
-import packagingImg from "../../assets/packaging.png";
-import labelImg from "../../assets/label.png";
-import visitingCardImg from "../../assets/bg.png"; // <-- temporary
-import adsImg from "../../assets/ads.png";
-import standeeImg from "../../assets/bg.png"; // <-- temporary
-import menuCardImg from "../../assets/menu.png";
+import billboardImg from "../../assets/billboard.webp";
+import mascotImg from "../../assets/mascot.webp";
+import logoImg from "../../assets/logo.webp";
+import brochureImg from "../../assets/brochure.webp";
+import bannerImg from "../../assets/banner.webp";
+import posterImg from "../../assets/poster.webp";
+import letterheadImg from "../../assets/letterhead.webp";
+import invitationImg from "../../assets/invitation card.webp";
+import packagingImg from "../../assets/packaging.webp";
+import labelImg from "../../assets/label.webp";
+import visitingCardImg from "../../assets/bg.webp"; // <-- temporary
+import adsImg from "../../assets/ads.webp";
+import standeeImg from "../../assets/bg.webp"; // <-- temporary
+import menuCardImg from "../../assets/menu.webp";
 
 
 /* ==========================================================

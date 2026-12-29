@@ -29,7 +29,7 @@ import service5 from "../assets/service5.png"; // Social Media Marketing
 import service6 from "../assets/service6.png"; // Video Editing
 import service7 from "../assets/service7.png"; // App Development
 import service8 from "../assets/service8.png"; // SEO
-import service9 from "../assets/service9.png"; // Branding
+import service9 from "../assets/service9.webp"; // Branding
 import service10 from "../assets/service10.png"; // Graphic Designing
 
 export const services = [

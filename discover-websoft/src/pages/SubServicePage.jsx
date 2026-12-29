@@ -7,9 +7,9 @@ import FAQ from "../components/FAQ";
 import { addToCart } from "../features/cart/cartSlice";
 
 // FAQ Assets
-import bubbleBg from "../assets/bubble.png";
+import bubbleBg from "../assets/bubble.webp";
 import headingBg from "../assets/heading-bg.png";
-import girlImg from "../assets/faq.png";
+import girlImg from "../assets/faq.webp";
 import faqOpenIcon from "../assets/faq-icon1.png";
 import faqCloseIcon from "../assets/faq-icon.png";
 

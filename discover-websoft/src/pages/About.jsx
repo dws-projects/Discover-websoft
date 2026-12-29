@@ -10,11 +10,11 @@ import {
   HiStar,
 } from "react-icons/hi";
 
-import teamPhoto from "../assets/about-team-real.jpg";
-import aboutUsPhoto from "../assets/about-us-brand.png";
-import bubbleBg from "../assets/bubble.png";
+import teamPhoto from "../assets/about-team-real.webp";
+import aboutUsPhoto from "../assets/about-us-brand.webp";
+import bubbleBg from "../assets/bubble.webp";
 import headingBg from "../assets/heading-bg.png";
-import faqGirl from "../assets/faq.png";
+import faqGirl from "../assets/faq.webp";
 import faqOpenIcon from "../assets/faq-icon1.png";
 import faqClosedIcon from "../assets/faq-icon.png";
 import FAQ from "../components/FAQ";

@@ -1,4 +1,4 @@
-import service9 from "../../assets/service9.png";
+import service9 from "../../assets/service9.webp";
 
 const branding = {
   id: 10,
