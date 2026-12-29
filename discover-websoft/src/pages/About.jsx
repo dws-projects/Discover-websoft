@@ -10,9 +10,8 @@ import {
   HiStar,
 } from "react-icons/hi";
 
-import teamPhoto from "../assets/about-team.png";
-import aboutUsPhoto from "../assets/about-us-photo.png";
-import brandLogo from "../assets/DWS LOGO PNG.png";
+import teamPhoto from "../assets/about-team-real.jpg";
+import aboutUsPhoto from "../assets/about-us-brand.jpg";
 import bubbleBg from "../assets/bubble.png";
 import headingBg from "../assets/heading-bg.png";
 import faqGirl from "../assets/faq.png";
@@ -182,11 +181,8 @@ export default function About() {
               <img
                 src={teamPhoto}
                 alt="Discover Websoft team collaborating in the office"
-                className="aspect-[1.5/1] w-full object-cover"
+                className="aspect-[1.45/1] w-full object-cover object-center"
               />
-              <div className="absolute left-1/2 top-4 w-[112px] -translate-x-1/2 rounded-md bg-white/95 px-3 py-1 shadow-sm sm:w-[132px]">
-                <img src={brandLogo} alt="Discover Websoft" className="w-full" />
-              </div>
             </div>
             <div className="absolute -bottom-1 left-4 rounded-[5px] border border-[#E8D5AE] bg-white/90 px-4 py-3 shadow-[0_4px_10px_rgba(0,0,0,.17)] sm:bottom-[-25px] sm:left-[-28px] sm:px-5 sm:py-4">
               <strong className="block text-[32px] font-extrabold leading-none sm:text-[36px]">
@@ -253,8 +249,8 @@ export default function About() {
           <div className="relative">
             <img
               src={aboutUsPhoto}
-              alt="A digital workspace and website project"
-              className="aspect-[1.08/1] w-full rounded-[7px] object-cover shadow-[0_5px_14px_rgba(0,0,0,.18)]"
+              alt="Gaurik responsive web design showcase across desktop, laptop, tablet, and mobile"
+              className="w-full rounded-[16px] bg-[#0B0B0B] object-contain p-2 shadow-[0_10px_24px_rgba(0,0,0,.22)]"
             />
             <PageDecor className="pointer-events-none absolute -right-10 -top-9 h-24 w-24 opacity-60" />
           </div>
