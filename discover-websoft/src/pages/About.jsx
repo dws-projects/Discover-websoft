@@ -11,7 +11,7 @@ import {
 } from "react-icons/hi";
 
 import teamPhoto from "../assets/about-team-real.jpg";
-import aboutUsPhoto from "../assets/about-us-brand.jpg";
+import aboutUsPhoto from "../assets/about-us-brand.png";
 import bubbleBg from "../assets/bubble.png";
 import headingBg from "../assets/heading-bg.png";
 import faqGirl from "../assets/faq.png";
@@ -250,7 +250,7 @@ export default function About() {
             <img
               src={aboutUsPhoto}
               alt="Gaurik responsive web design showcase across desktop, laptop, tablet, and mobile"
-              className="w-full rounded-[16px] bg-[#0B0B0B] object-contain p-2 shadow-[0_10px_24px_rgba(0,0,0,.22)]"
+              className="w-full rounded-[12px] object-contain shadow-[0_8px_20px_rgba(0,0,0,.14)]"
             />
             <PageDecor className="pointer-events-none absolute -right-10 -top-9 h-24 w-24 opacity-60" />
           </div>
