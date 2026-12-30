@@ -188,7 +188,7 @@ font-black
               </span>
             )}
             <span className="rounded-full bg-[#FFE9B9] px-2.5 py-0.5 text-[11px] font-bold text-[#754A08]">
-              {gstMode === "inclusive" ? "Incl. GST" : "+ 18% GST"}
+              {gstMode === "inclusive" ? "Incl. GST" : "+ GST"}
             </span>
           </div>
 

@@ -739,7 +739,7 @@ export default function AdminContentDashboard() {
                                 }))
                               }
                               options={[
-                                { value: "exclusive", label: "Exclusive (+ 18% GST)" },
+                                { value: "exclusive", label: "Exclusive (+ GST)" },
                                 { value: "inclusive", label: "Inclusive (Incl. GST)" },
                               ]}
                               buttonClassName="flex h-7 items-center gap-1.5 bg-transparent text-xs font-bold text-[#A66A0A] outline-none"

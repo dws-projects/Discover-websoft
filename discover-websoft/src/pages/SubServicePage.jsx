@@ -2,7 +2,7 @@ import { Link, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { HiOutlineShoppingCart } from "react-icons/hi";
 
-import useManagedServices from "../hooks/useManagedServices";
+import useManagedServices, { useGstMode } from "../hooks/useManagedServices";
 import FAQ from "../components/FAQ";
 import { addToCart } from "../features/cart/cartSlice";
 
@@ -16,6 +16,7 @@ import faqCloseIcon from "../assets/faq-icon.png";
 export default function SubServicePage() {
   const { serviceSlug, subServiceSlug } = useParams();
   const services = useManagedServices();
+  const gstMode = useGstMode();
   const dispatch = useDispatch();
   const cartItems = useSelector((state) => state.cart.items);
 
@@ -153,10 +154,22 @@ export default function SubServicePage() {
 
                 <div className="mt-5 flex items-center justify-between">
 
-                  <h4 className="text-[22px] font-bold">
-                    ₹{plan.price.toLocaleString()}
-                    {plan.priceUnit || ""}
-                  </h4>
+                  <div>
+                    <div className="flex flex-wrap items-baseline gap-2">
+                      <h4 className="text-[22px] font-bold">
+                        ₹{plan.price.toLocaleString()}
+                        {plan.priceUnit || ""}
+                      </h4>
+                      {Number(plan.originalPrice) > Number(plan.price || 0) && (
+                        <span className="text-[13px] font-semibold text-black/50 line-through">
+                          ₹{Number(plan.originalPrice).toLocaleString()}
+                        </span>
+                      )}
+                    </div>
+                    <span className="block text-[11px] font-bold text-[#754A08]">
+                      {gstMode === "inclusive" ? "Incl. GST" : "+ GST"}
+                    </span>
+                  </div>
 
                   <button
                     type="button"

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { HiOutlineShoppingCart } from "react-icons/hi";
-import useManagedServices from "../hooks/useManagedServices";
+import useManagedServices, { useGstMode } from "../hooks/useManagedServices";
 import { addToCart } from "../features/cart/cartSlice";
 
 // FAQ assets (same ones used on Home.jsx and Shop.jsx)
@@ -17,6 +17,7 @@ import faqCloseIcon from "../assets/faq-icon.png";
 export default function ServicePage() {
   const { serviceSlug } = useParams();
   const services = useManagedServices();
+  const gstMode = useGstMode();
   const dispatch = useDispatch();
   const cartItems = useSelector((state) => state.cart.items);
 
@@ -223,10 +224,22 @@ font-extrabold
           <div className="mt-3 flex items-center justify-between">
 
             {!isSubService ? (
-              <h4 className="text-[18px] font-extrabold text-[#202020]">
-                ₹{item.price.toLocaleString()}
-                {item.priceUnit || ""}
-              </h4>
+              <div>
+                <div className="flex flex-wrap items-baseline gap-1.5">
+                  <h4 className="text-[18px] font-extrabold text-[#202020]">
+                    ₹{item.price.toLocaleString()}
+                    {item.priceUnit || ""}
+                  </h4>
+                  {Number(item.originalPrice) > Number(item.price || 0) && (
+                    <span className="text-[12px] font-semibold text-black/50 line-through">
+                      ₹{Number(item.originalPrice).toLocaleString()}
+                    </span>
+                  )}
+                </div>
+                <span className="block text-[10px] font-bold text-[#754A08]">
+                  {gstMode === "inclusive" ? "Incl. GST" : "+ GST"}
+                </span>
+              </div>
             ) : item.plans?.length ? (
               (() => {
                 const prices = item.plans.map((p) => p.price);
