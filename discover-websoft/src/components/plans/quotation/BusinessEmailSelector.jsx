@@ -2,8 +2,9 @@ import {
   BUSINESS_EMAIL_TIERS,
   getBusinessEmailPrice,
   getBusinessEmailTier,
+  resolveAddonPricing,
 } from "../../../data/domainPricing";
-import { useGstMode } from "../../../hooks/useManagedServices";
+import { useAddonPricing } from "../../../hooks/useManagedServices";
 import CustomSelect from "./CustomSelect";
 
 export default function BusinessEmailSelector({
@@ -14,10 +15,11 @@ export default function BusinessEmailSelector({
   onChangeYears,
   onChangeCount,
 }) {
-  const gstMode = useGstMode();
-  const gstSuffix = gstMode === "inclusive" ? "Incl. GST" : "+ GST";
+  const addonPricing = useAddonPricing();
+  const pricing = resolveAddonPricing(addonPricing);
   const activeTier = getBusinessEmailTier(tierId);
-  const totalPrice = getBusinessEmailPrice(tierId, years, count);
+  const tierPrices = pricing.businessEmail[activeTier.id] || activeTier.prices;
+  const totalPrice = getBusinessEmailPrice(tierId, years, count, addonPricing);
 
   const tierOptions = BUSINESS_EMAIL_TIERS.map((tier) => ({
     value: tier.id,
@@ -26,7 +28,7 @@ export default function BusinessEmailSelector({
 
   const yearOptions = [1, 2, 3, 4].map((yr) => ({
     value: yr,
-    label: `Year ${yr} — ₹${activeTier.prices[yr].toLocaleString()} (${gstSuffix})`,
+    label: `Year ${yr} — ₹${Number(tierPrices[yr] ?? activeTier.prices[yr]).toLocaleString()}`,
   }));
 
   return (
@@ -77,9 +79,6 @@ export default function BusinessEmailSelector({
       <div className="flex items-center gap-2">
         <span className="text-[15px] font-bold text-[#202020]">
           ₹{totalPrice.toLocaleString()}/-
-        </span>
-        <span className="rounded-full bg-[#FFE3A6] px-2.5 py-0.5 text-[10px] font-bold text-[#754A08]">
-          {gstSuffix}
         </span>
       </div>
     </div>

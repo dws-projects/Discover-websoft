@@ -4,8 +4,9 @@ import {
   getEcommerceHostingPlan,
   getEcommerceHostingPrice,
   getWebsiteHostingPrice,
+  resolveAddonPricing,
 } from "../../../data/domainPricing";
-import { useGstMode } from "../../../hooks/useManagedServices";
+import { useAddonPricing } from "../../../hooks/useManagedServices";
 import CustomSelect from "./CustomSelect";
 
 export default function HostingSelector({
@@ -15,37 +16,44 @@ export default function HostingSelector({
   onChangeYears,
   onChangePlan,
 }) {
-  const gstMode = useGstMode();
-  const gstSuffix = gstMode === "inclusive" ? "Incl. GST" : "+ GST";
+  const addonPricing = useAddonPricing();
+  const pricing = resolveAddonPricing(addonPricing);
+  const yr = Number(hostingYears ?? 1);
 
   if (mode === "ecommerce") {
     const activePlan = getEcommerceHostingPlan(ecommerceHostingPlan);
-    const selectedPrice = getEcommerceHostingPrice(activePlan.id, hostingYears);
+    const planPrices = pricing.ecommerceHosting[activePlan.id] || activePlan.prices;
+    const selectedPrice = getEcommerceHostingPrice(activePlan.id, yr, addonPricing);
 
     const planOptions = ECOMMERCE_HOSTING_PLANS.map((plan) => ({
       value: plan.id,
       label: `${plan.name} [${plan.limitLabel}]`,
     }));
 
-    const yearOptions = [1, 2, 3, 4].map((years) => ({
-      value: years,
-      label: `Year ${years} — ₹${activePlan.prices[years].toLocaleString()} (${gstSuffix})`,
-    }));
+    const yearOptions = [
+      { value: 0, label: "Not Needed — ₹0" },
+      ...[1, 2, 3, 4].map((years) => ({
+        value: years,
+        label: `Year ${years} — ₹${Number(planPrices[years] ?? activePlan.prices[years]).toLocaleString()}`,
+      })),
+    ];
 
     return (
       <div className="flex w-full flex-wrap items-center justify-between gap-3">
         <div className="flex flex-1 flex-wrap items-center gap-2.5">
-          <CustomSelect
-            ariaLabel="Select e-commerce hosting plan"
-            value={activePlan.id}
-            options={planOptions}
-            onChange={(val) => onChangePlan?.(val)}
-            className="min-w-[200px] flex-1 sm:max-w-[235px]"
-          />
+          {yr !== 0 && (
+            <CustomSelect
+              ariaLabel="Select e-commerce hosting plan"
+              value={activePlan.id}
+              options={planOptions}
+              onChange={(val) => onChangePlan?.(val)}
+              className="min-w-[200px] flex-1 sm:max-w-[235px]"
+            />
+          )}
 
           <CustomSelect
             ariaLabel="Select hosting duration"
-            value={Number(hostingYears || 1)}
+            value={yr}
             options={yearOptions}
             onChange={(val) => onChangeYears?.(Number(val))}
             className="min-w-[180px] flex-1 sm:max-w-[220px]"
@@ -54,27 +62,27 @@ export default function HostingSelector({
 
         <div className="flex items-center gap-2">
           <span className="text-[15px] font-bold text-[#202020]">
-            ₹{selectedPrice.toLocaleString()}/-
-          </span>
-          <span className="rounded-full bg-[#FFE3A6] px-2.5 py-0.5 text-[10px] font-bold text-[#754A08]">
-            {gstSuffix}
+            {yr === 0 ? "Not Needed (₹0)" : `₹${selectedPrice.toLocaleString()}/-`}
           </span>
         </div>
       </div>
     );
   }
 
-  const selectedPrice = getWebsiteHostingPrice(hostingYears);
-  const websiteOptions = WEBSITE_HOSTING_DURATIONS.map((option) => ({
-    value: option.years,
-    label: `${option.label} — ₹${option.price.toLocaleString()} (${gstSuffix})`,
-  }));
+  const selectedPrice = getWebsiteHostingPrice(yr, addonPricing);
+  const websiteOptions = [
+    { value: 0, label: "Not Needed — ₹0" },
+    ...WEBSITE_HOSTING_DURATIONS.map((option) => ({
+      value: option.years,
+      label: `${option.label} — ₹${Number(pricing.websiteHosting[option.years] ?? option.price).toLocaleString()}`,
+    })),
+  ];
 
   return (
     <div className="flex w-full flex-wrap items-center justify-between gap-3">
       <CustomSelect
         ariaLabel="Select hosting duration"
-        value={Number(hostingYears || 1)}
+        value={yr}
         options={websiteOptions}
         onChange={(val) => onChangeYears?.(Number(val))}
         className="min-w-[210px] flex-1 sm:max-w-[300px]"
@@ -82,10 +90,7 @@ export default function HostingSelector({
 
       <div className="flex items-center gap-2">
         <span className="text-[15px] font-bold text-[#202020]">
-          ₹{selectedPrice.toLocaleString()}/-
-        </span>
-        <span className="rounded-full bg-[#FFE3A6] px-2.5 py-0.5 text-[10px] font-bold text-[#754A08]">
-          {gstSuffix}
+          {yr === 0 ? "Not Needed (₹0)" : `₹${selectedPrice.toLocaleString()}/-`}
         </span>
       </div>
     </div>

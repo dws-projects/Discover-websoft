@@ -91,10 +91,6 @@ const ecommerceWebsite = {
         "Business Email",
         "Payment Gateway Ready",
         "Basic SEO",
-        "20GB - SSD STORAGE",
-        "FREE CDN",
-        "BACKUP OPTION - MONTHLY",
-        "BANDWIDTH - 10K - 40K MONTHLY",
       ],
 
       quotation: {
@@ -154,10 +150,6 @@ const ecommerceWebsite = {
         "Business Email",
         "Advanced SEO",
         "Coupon System",
-        "30GB - SSD STORAGE",
-        "FREE CDN",
-        "BACKUP OPTION - WEEKLY",
-        "BANDWIDTH - 50K - 70K MONTHLY",
       ],
 
       quotation: {
@@ -218,10 +210,6 @@ const ecommerceWebsite = {
         "Premium SEO",
         "Speed Optimization",
         "Inventory Management",
-        "40GB - SSD STORAGE",
-        "FREE CDN",
-        "BACKUP OPTION - DAILY",
-        "BANDWIDTH - 1 LAKH - 1.5 LAKH MONTHLY",
       ],
 
       quotation: {

@@ -30,6 +30,26 @@ export function writeCachedShopConfig(config) {
   window.dispatchEvent(new Event("dws-shop-config-updated"));
 }
 
+export function useAddonPricing() {
+  const [addonPricing, setAddonPricing] = useState(
+    () => readCachedConfig()?.serviceEdits?._addonPricing || null
+  );
+
+  useEffect(() => {
+    const sync = () => {
+      setAddonPricing(readCachedConfig()?.serviceEdits?._addonPricing || null);
+    };
+    window.addEventListener("dws-shop-config-updated", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("dws-shop-config-updated", sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+
+  return addonPricing;
+}
+
 export function useGstMode() {
   const [gstMode, setGstMode] = useState(
     () => readCachedConfig()?.serviceEdits?._gstMode || "exclusive"

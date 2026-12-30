@@ -83,10 +83,6 @@ const websiteDesign = {
         "WhatsApp Integration",
         "SEO Friendly",
         "Google Map",
-        "10 GB - SSD STORAGE",
-        "FREE CDN",
-        "BACKUP OPTION - MONTHLY",
-        "BANDWIDTH - 10K - 20K MONTHLY",
       ],
     features: {
       pages: "5–10 Pages",
@@ -144,10 +140,6 @@ const websiteDesign = {
         "Google Map",
         "Blog Module",
         "Social Media Integration",
-        "10 GB - SSD STORAGE",
-        "FREE CDN",
-        "BACKUP OPTION - MONTHLY",
-        "BANDWIDTH - 10K - 20K MONTHLY",
       ],
     
       features: {
@@ -210,10 +202,6 @@ const websiteDesign = {
         "Speed Optimization",
         "Google Analytics",
         "Premium Support",
-        "10 GB - SSD STORAGE",
-        "FREE CDN",
-        "BACKUP OPTION - MONTHLY",
-        "BANDWIDTH - 10K - 20K MONTHLY",
       ],
     
       features: {

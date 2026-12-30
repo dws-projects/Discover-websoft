@@ -24,6 +24,13 @@ import {
   updateAdminBlogPost,
 } from "../api/admin";
 import { fetchShopConfig } from "../api/content";
+import {
+  BUSINESS_EMAIL_TIERS,
+  DOMAIN_DURATIONS,
+  ECOMMERCE_HOSTING_PLANS,
+  WEBSITE_HOSTING_DURATIONS,
+  resolveAddonPricing,
+} from "../data/domainPricing";
 import CustomSelect from "../components/plans/quotation/CustomSelect";
 
 function LivePlanPreview({ name, tag, price, description, image, imageTitle, imageAlt, deliverables = [] }) {
@@ -148,8 +155,8 @@ function readImageFile(file, onLoad, setError) {
     setError("Choose an image file.");
     return;
   }
-  if (file.size > 12 * 1024 * 1024) {
-    setError("Choose an image smaller than 12 MB.");
+  if (file.size > 15 * 1024 * 1024) {
+    setError("Choose an image smaller than 15 MB.");
     return;
   }
   const saveBlob = (blob) => {
@@ -170,25 +177,57 @@ function readImageFile(file, onLoad, setError) {
     saveBlob(file);
     return;
   }
-  window.createImageBitmap(file).then((bitmap) => {
-    const scale = Math.min(1, 1200 / Math.max(bitmap.width, bitmap.height));
+
+  const TARGET_BYTES = 150 * 1024;
+  const MIN_Q = 0.4;
+  const MAX_Q = 0.85;
+  const MAX_DIM = 1600;
+
+  window.createImageBitmap(file).then(async (bitmap) => {
+    const scale = Math.min(1, MAX_DIM / Math.max(bitmap.width, bitmap.height));
     const canvas = document.createElement("canvas");
     canvas.width = Math.max(1, Math.round(bitmap.width * scale));
     canvas.height = Math.max(1, Math.round(bitmap.height * scale));
     canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
     bitmap.close();
-    const tryWebp = (quality) => {
-      canvas.toBlob((blob) => {
-        if (blob && blob.size <= 1.2 * 1024 * 1024) {
-          saveBlob(blob);
-        } else if (quality > 0.5) {
-          tryWebp(quality - 0.15);
-        } else {
-          saveBlob(blob);
+
+    const encode = (q) =>
+      new Promise((resolve) => canvas.toBlob(resolve, "image/webp", q));
+
+    let bestBlob = await encode(MAX_Q);
+    if (!bestBlob) {
+      saveBlob(file);
+      return;
+    }
+
+    if (bestBlob.size > TARGET_BYTES) {
+      let lo = MIN_Q;
+      let hi = MAX_Q;
+      let minBlob = await encode(MIN_Q);
+      if (minBlob && minBlob.size > TARGET_BYTES) {
+        bestBlob = minBlob;
+      } else if (minBlob) {
+        bestBlob = minBlob;
+        for (let step = 0; step < 6 && hi - lo > 0.03; step++) {
+          const mid = (lo + hi) / 2;
+          const candidate = await encode(mid);
+          if (!candidate) break;
+          if (candidate.size <= TARGET_BYTES) {
+            lo = mid;
+            bestBlob = candidate;
+          } else {
+            hi = mid;
+          }
         }
-      }, "image/webp", quality);
-    };
-    tryWebp(0.8);
+      }
+    }
+
+    // Keep original if already WebP/smaller than compressed output
+    if (file.size <= bestBlob.size && file.type === "image/webp") {
+      saveBlob(file);
+      return;
+    }
+    saveBlob(bestBlob);
   }).catch(() => {
     if (file.size <= 2 * 1024 * 1024) saveBlob(file);
     else setError("Could not process that image file.");
@@ -200,9 +239,30 @@ export default function AdminContentDashboard() {
   const [searchParams, setSearchParams] = useSearchParams();
   const tab = searchParams.get("tab") === "pricing" ? "pricing" : "blog";
   const [posts, setPosts] = useState([]);
-  const [prices, setPrices] = useState(() => initialPricingValues(services));
-  const [serviceEdits, setServiceEdits] = useState({});
-  const [customServices, setCustomServices] = useState([]);
+  const [prices, setPrices] = useState(() => {
+    try {
+      const cached = JSON.parse(window.localStorage.getItem("dws_shop_config_v1") || "null");
+      return { ...initialPricingValues(services), ...(cached?.prices || {}) };
+    } catch {
+      return initialPricingValues(services);
+    }
+  });
+  const [serviceEdits, setServiceEdits] = useState(() => {
+    try {
+      const cached = JSON.parse(window.localStorage.getItem("dws_shop_config_v1") || "null");
+      return cached?.serviceEdits || {};
+    } catch {
+      return {};
+    }
+  });
+  const [customServices, setCustomServices] = useState(() => {
+    try {
+      const cached = JSON.parse(window.localStorage.getItem("dws_shop_config_v1") || "null");
+      return Array.isArray(cached?.customServices) ? cached.customServices : [];
+    } catch {
+      return [];
+    }
+  });
   const [expandedService, setExpandedService] = useState(services[0]?.slug || "");
   const [shopSubTab, setShopSubTab] = useState("overview");
   const [selectedPlanKey, setSelectedPlanKey] = useState("");
@@ -214,15 +274,36 @@ export default function AdminContentDashboard() {
   const addedPlansRef = useRef(null);
   const [form, setForm] = useState(null);
   const [editingId, setEditingId] = useState("");
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => {
+    try {
+      return !window.localStorage.getItem("dws_shop_config_v1");
+    } catch {
+      return true;
+    }
+  });
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
     let active = true;
-    Promise.all([fetchAdminBlogPosts(), fetchShopConfig(), fetchAdminTerms().catch(() => ({}))])
-      .then(async ([blogData, shopConfig, termsData]) => {
+
+    fetchShopConfig()
+      .then((shopConfig) => {
+        if (!active) return;
+        setPrices((current) => ({ ...current, ...(shopConfig.prices || {}) }));
+        setServiceEdits(shopConfig.serviceEdits || {});
+        setCustomServices(Array.isArray(shopConfig.customServices) ? shopConfig.customServices : []);
+      })
+      .catch((err) => {
+        if (!active) return;
+        if (err.response?.status === 401) navigate("/admin/login");
+        setError(getAdminLoadError(err));
+      })
+      .finally(() => active && setLoading(false));
+
+    fetchAdminBlogPosts()
+      .then(async (blogData) => {
         let allPosts = blogData.posts;
         if (!blogData.managed) {
           try {
@@ -232,19 +313,19 @@ export default function AdminContentDashboard() {
             allPosts = (await fetchAdminBlogPosts()).posts;
           }
         }
-        if (!active) return;
-        setPosts(allPosts);
-        setPrices((current) => ({ ...current, ...(shopConfig.prices || {}) }));
-        setServiceEdits(shopConfig.serviceEdits || {});
-        setCustomServices(Array.isArray(shopConfig.customServices) ? shopConfig.customServices : []);
-        setCustomTerms(termsData || {});
+        if (active) setPosts(allPosts);
       })
       .catch((err) => {
         if (!active) return;
         if (err.response?.status === 401) navigate("/admin/login");
-        setError(getAdminLoadError(err));
+      });
+
+    fetchAdminTerms()
+      .then((termsData) => {
+        if (active) setCustomTerms(termsData || {});
       })
-      .finally(() => active && setLoading(false));
+      .catch(() => {});
+
     return () => { active = false; };
   }, [navigate]);
 
@@ -885,6 +966,101 @@ export default function AdminContentDashboard() {
                             <label className="block text-xs font-semibold text-[#202020]">Discount Value<input type="number" min="0" value={edit.discountRule?.discountValue ?? ""} onChange={(e) => updateServiceField(service.slug, "discountRule", { ...(edit.discountRule || {}), discountValue: e.target.value === "" ? "" : Number(e.target.value) })} placeholder="e.g. 10" className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-1.5 text-xs" /></label>
                           </div>
 
+                          {(service.slug === "website-designing" || service.slug === "ecommerce-website") && (() => {
+                            const addon = resolveAddonPricing(serviceEdits._addonPricing);
+                            const updateAddon = (group, key, val) => {
+                              setServiceEdits((prev) => {
+                                const current = resolveAddonPricing(prev._addonPricing);
+                                return {
+                                  ...prev,
+                                  _addonPricing: {
+                                    ...current,
+                                    [group]: { ...current[group], [key]: val === "" ? 0 : Number(val) },
+                                  },
+                                };
+                              });
+                            };
+                            const updateNestedAddon = (group, subKey, yr, val) => {
+                              setServiceEdits((prev) => {
+                                const current = resolveAddonPricing(prev._addonPricing);
+                                return {
+                                  ...prev,
+                                  _addonPricing: {
+                                    ...current,
+                                    [group]: {
+                                      ...current[group],
+                                      [subKey]: { ...current[group][subKey], [yr]: val === "" ? 0 : Number(val) },
+                                    },
+                                  },
+                                };
+                              });
+                            };
+                            return (
+                              <div className="space-y-4 rounded-xl border border-[#E7CF99] bg-[#FDF6E8] p-4">
+                                <div className="text-xs font-bold text-[#202020]">Domain, Hosting &amp; Business Email Pricing (₹)</div>
+                                <div>
+                                  <p className="text-[11px] font-bold text-[#A66A0A]">Domain Pricing (1–5 Years)</p>
+                                  <div className="mt-2 grid grid-cols-2 gap-2.5 sm:grid-cols-5">
+                                    {DOMAIN_DURATIONS.map((d) => (
+                                      <label key={d.years} className="block text-[11px] font-semibold text-[#202020]">
+                                        {d.label}
+                                        <input type="number" min="0" value={addon.domain[d.years]} onChange={(e) => updateAddon("domain", d.years, e.target.value)} className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-2.5 py-1.5 text-xs font-bold" />
+                                      </label>
+                                    ))}
+                                  </div>
+                                </div>
+
+                                {service.slug === "website-designing" ? (
+                                  <div>
+                                    <p className="text-[11px] font-bold text-[#A66A0A]">Website Hosting Pricing (1–4 Years)</p>
+                                    <div className="mt-2 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                                      {WEBSITE_HOSTING_DURATIONS.map((h) => (
+                                        <label key={h.years} className="block text-[11px] font-semibold text-[#202020]">
+                                          {h.label}
+                                          <input type="number" min="0" value={addon.websiteHosting[h.years]} onChange={(e) => updateAddon("websiteHosting", h.years, e.target.value)} className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-2.5 py-1.5 text-xs font-bold" />
+                                        </label>
+                                      ))}
+                                    </div>
+                                  </div>
+                                ) : (
+                                  <div className="space-y-2.5">
+                                    <p className="text-[11px] font-bold text-[#A66A0A]">E-Commerce Hosting Pricing (Plan 1–4 × Year 1–4)</p>
+                                    {ECOMMERCE_HOSTING_PLANS.map((hp) => (
+                                      <div key={hp.id} className="rounded-lg border border-[#E7CF99] bg-white/80 p-2.5">
+                                        <span className="text-[11px] font-bold text-[#202020]">{hp.name} [{hp.limitLabel}]</span>
+                                        <div className="mt-1.5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                                          {[1, 2, 3, 4].map((yr) => (
+                                            <label key={yr} className="block text-[10px] font-semibold text-[#202020]">
+                                              Year {yr}
+                                              <input type="number" min="0" value={addon.ecommerceHosting[hp.id][yr]} onChange={(e) => updateNestedAddon("ecommerceHosting", hp.id, yr, e.target.value)} className="mt-0.5 w-full rounded border border-[#E7CF99] bg-white px-2 py-1 text-xs font-bold" />
+                                            </label>
+                                          ))}
+                                        </div>
+                                      </div>
+                                    ))}
+                                  </div>
+                                )}
+
+                                <div className="space-y-2.5">
+                                  <p className="text-[11px] font-bold text-[#A66A0A]">Business Email Pricing (Per Mail × Year 1–4)</p>
+                                  {BUSINESS_EMAIL_TIERS.map((tier) => (
+                                    <div key={tier.id} className="rounded-lg border border-[#E7CF99] bg-white/80 p-2.5">
+                                      <span className="text-[11px] font-bold text-[#202020]">{tier.label}</span>
+                                      <div className="mt-1.5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                                        {[1, 2, 3, 4].map((yr) => (
+                                          <label key={yr} className="block text-[10px] font-semibold text-[#202020]">
+                                            Year {yr}
+                                            <input type="number" min="0" value={addon.businessEmail[tier.id][yr]} onChange={(e) => updateNestedAddon("businessEmail", tier.id, yr, e.target.value)} className="mt-0.5 w-full rounded border border-[#E7CF99] bg-white px-2 py-1 text-xs font-bold" />
+                                          </label>
+                                        ))}
+                                      </div>
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            );
+                          })()}
+
                           {/* Terms & Conditions PDF Override */}
                           <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#E7CF99] bg-[#FFFDF9] p-4">
                             <div>
@@ -1041,6 +1217,18 @@ export default function AdminContentDashboard() {
                                           <label className="text-[11px] font-semibold text-[#202020]">
                                             <span>Extra Page Price</span>
                                             <input type="number" min="0" value={pEdit.extraPagePrice ?? activePlan.quotation.extraPagePrice} onChange={(e) => updatePlanField(service.slug, pKey, "extraPagePrice", e.target.value === "" ? "" : Number(e.target.value))} className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-2.5 py-1.5 text-xs font-bold" />
+                                          </label>
+                                        )}
+                                        {activePlan.quotation?.perProductPrice !== undefined && (
+                                          <label className="text-[11px] font-semibold text-[#202020]">
+                                            <span>Per Product Price</span>
+                                            <input type="number" min="0" value={pEdit.perProductPrice ?? activePlan.quotation.perProductPrice} onChange={(e) => updatePlanField(service.slug, pKey, "perProductPrice", e.target.value === "" ? "" : Number(e.target.value))} className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-2.5 py-1.5 text-xs font-bold" />
+                                          </label>
+                                        )}
+                                        {activePlan.quotation?.mockupPrice !== undefined && (
+                                          <label className="text-[11px] font-semibold text-[#202020]">
+                                            <span>Product Mockup Price</span>
+                                            <input type="number" min="0" value={pEdit.mockupPrice ?? activePlan.quotation.mockupPrice} onChange={(e) => updatePlanField(service.slug, pKey, "mockupPrice", e.target.value === "" ? "" : Number(e.target.value))} className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-2.5 py-1.5 text-xs font-bold" />
                                           </label>
                                         )}
                                       </div>

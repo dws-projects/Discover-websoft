@@ -51,7 +51,7 @@ import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { addToCart } from "../../features/cart/cartSlice";
 import { computeDiscount } from "../../data/pricing";
-import { useGstMode } from "../../hooks/useManagedServices";
+import { useAddonPricing, useGstMode } from "../../hooks/useManagedServices";
 import {
   getBusinessEmailPrice,
   getBusinessEmailTier,
@@ -69,6 +69,7 @@ export default function OrderSummary({
 }) {
   const navigate = useNavigate();
   const dispatch = useDispatch();
+  const addonPricing = useAddonPricing();
   // ==========================================
   // Selected Values
   // ==========================================
@@ -85,19 +86,21 @@ if (service.quotationStructure) {
     );
 
     if (feature.id === "domain" && (service.quotationType === "website" || service.quotationType === "ecommerce")) {
-      selectedValues.domain = getDomainPrice(quotationSelection.domainYears || 1);
+      selectedValues.domain = getDomainPrice(quotationSelection.domainYears ?? 1, addonPricing);
     } else if (feature.id === "hosting" && service.quotationType === "website") {
-      selectedValues.hosting = getWebsiteHostingPrice(quotationSelection.hostingYears || 1);
+      selectedValues.hosting = getWebsiteHostingPrice(quotationSelection.hostingYears ?? 1, addonPricing);
     } else if (feature.id === "hosting" && service.quotationType === "ecommerce") {
       selectedValues.hosting = getEcommerceHostingPrice(
         quotationSelection.ecommerceHostingPlan || "plan-1",
-        quotationSelection.hostingYears || 1
+        quotationSelection.hostingYears ?? 1,
+        addonPricing
       );
     } else if (feature.id === "businessEmail" && (service.quotationType === "website" || service.quotationType === "ecommerce")) {
       selectedValues.businessEmail = getBusinessEmailPrice(
         quotationSelection.businessEmailTier || "5gb",
         quotationSelection.businessEmailYears || 1,
-        quotationSelection.businessEmailCount ?? 1
+        quotationSelection.businessEmailCount ?? 1,
+        addonPricing
       );
     } else if (selectedPlan?.quotation?.values) {
       selectedValues[feature.id] =
@@ -248,17 +251,23 @@ py-6
     />
 
     <SummaryRow
-      label={`Domain (${quotationSelection.domainYears || 1} ${(quotationSelection.domainYears || 1) === 1 ? "Year" : "Years"})`}
-      value={selectedValues.domain}
+      label={
+        (quotationSelection.domainYears ?? 1) === 0
+          ? "Domain"
+          : `Domain (${quotationSelection.domainYears ?? 1} ${(quotationSelection.domainYears ?? 1) === 1 ? "Year" : "Years"})`
+      }
+      value={(quotationSelection.domainYears ?? 1) === 0 ? "Not needed" : selectedValues.domain}
     />
 
     <SummaryRow
       label={
-        quotationType === "ecommerce"
-          ? `Hosting (${getEcommerceHostingPlan(quotationSelection.ecommerceHostingPlan || "plan-1").limitLabel}, ${quotationSelection.hostingYears || 1} ${(quotationSelection.hostingYears || 1) === 1 ? "Year" : "Years"})`
-          : `Hosting (${quotationSelection.hostingYears || 1} ${(quotationSelection.hostingYears || 1) === 1 ? "Year" : "Years"})`
+        (quotationSelection.hostingYears ?? 1) === 0
+          ? "Hosting"
+          : quotationType === "ecommerce"
+          ? `Hosting (${getEcommerceHostingPlan(quotationSelection.ecommerceHostingPlan || "plan-1").limitLabel}, ${quotationSelection.hostingYears ?? 1} ${(quotationSelection.hostingYears ?? 1) === 1 ? "Year" : "Years"})`
+          : `Hosting (${quotationSelection.hostingYears ?? 1} ${(quotationSelection.hostingYears ?? 1) === 1 ? "Year" : "Years"})`
       }
-      value={selectedValues.hosting}
+      value={(quotationSelection.hostingYears ?? 1) === 0 ? "Not needed" : selectedValues.hosting}
     />
 
     <SummaryRow

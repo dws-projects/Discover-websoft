@@ -1,8 +1,12 @@
-import { HiOutlineChatAlt2, HiLockClosed, HiChevronDown, HiArrowRight } from "react-icons/hi";
+import { HiOutlineChatAlt2, HiLockClosed, HiArrowRight } from "react-icons/hi";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { addToCart } from "../../features/cart/cartSlice";
+import {
+  ECOMMERCE_HOSTING_PLANS,
+  WEBSITE_HOSTING_DELIVERABLES,
+} from "../../data/domainPricing";
 import { useGstMode } from "../../hooks/useManagedServices";
 import GetQuoteModal from "./GetQuoteModal";
 
@@ -18,7 +22,6 @@ const navigate = useNavigate();
 const gstMode = useGstMode();
 const [addedToCart, setAddedToCart] = useState(false);
 const [quoteModalOpen, setQuoteModalOpen] = useState(false);
-const [readMoreOpen, setReadMoreOpen] = useState(false);
 
 const cartItems = useSelector((state) => state.cart.items);
 const isInCart = cartItems.some((item) => item.slug === plan.slug);
@@ -280,51 +283,51 @@ font-black
                 </div>
               ))}
             </div>
-          </div>
 
-          {/* ================================
-      READ MORE
-================================ */}
-          {service.readMore && service.readMore.length > 0 && (
-            <div className="mt-5">
-              <button
-                onClick={() => setReadMoreOpen((v) => !v)}
-                aria-expanded={readMoreOpen}
-                className="
-                  flex
-                  items-center
-                  gap-1.5
-                  text-[15px]
-                  font-semibold
-                  text-[#F5A623]
-                  transition-all
-                  duration-300
-                  hover:underline
-                "
-              >
-                {readMoreOpen ? "Show Less" : "Read More"}
-                <HiChevronDown
-                  className={`text-[16px] transition-transform duration-300 ${
-                    readMoreOpen ? "rotate-180" : ""
-                  }`}
-                />
-              </button>
-
-              {readMoreOpen && (
-                <ul className="mt-4 max-w-[560px] space-y-3">
-                  {service.readMore.map((point, index) => (
-                    <li
-                      key={index}
-                      className="flex items-start gap-3 text-[15px] leading-[22px] text-[#202020]"
-                    >
-                      <span className="mt-[7px] h-[6px] w-[6px] shrink-0 rounded-full bg-[#F5A623]" />
-                      {point}
-                    </li>
+            {(serviceSlug === "website-designing" || serviceSlug === "website-design") && (
+              <div className="mt-6">
+                <h4 className="text-[16px] font-bold text-[#202020]">
+                  Hosting Specification
+                </h4>
+                <div className="mt-2.5 grid grid-cols-1 gap-x-6 gap-y-2.5 sm:grid-cols-2">
+                  {WEBSITE_HOSTING_DELIVERABLES.map((item) => (
+                    <div key={item} className="flex items-center gap-3">
+                      <div className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 border-[#F5A623] text-[9px] font-bold text-[#F5A623]">
+                        ✓
+                      </div>
+                      <span className="text-[14px] text-[#202020]">{item}</span>
+                    </div>
                   ))}
-                </ul>
-              )}
-            </div>
-          )}
+                </div>
+              </div>
+            )}
+
+            {serviceSlug === "ecommerce-website" && (() => {
+              const planIndex = Math.max(
+                0,
+                (service?.plans || []).findIndex((p) => p.slug === plan?.slug)
+              );
+              const matchedHosting =
+                ECOMMERCE_HOSTING_PLANS[planIndex] || ECOMMERCE_HOSTING_PLANS[0];
+              return (
+                <div className="mt-6">
+                  <h4 className="text-[16px] font-bold text-[#202020]">
+                    Hosting Specification ({matchedHosting.name} · {matchedHosting.limitLabel})
+                  </h4>
+                  <div className="mt-2.5 grid grid-cols-1 gap-x-6 gap-y-2.5 sm:grid-cols-2">
+                    {matchedHosting.deliverables.map((item) => (
+                      <div key={item} className="flex items-center gap-3">
+                        <div className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 border-[#F5A623] text-[9px] font-bold text-[#F5A623]">
+                          ✓
+                        </div>
+                        <span className="text-[14px] text-[#202020]">{item}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })()}
+          </div>
         </div>
       </div>
 
