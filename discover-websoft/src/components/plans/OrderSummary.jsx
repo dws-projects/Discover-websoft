@@ -53,13 +53,14 @@ import { addToCart } from "../../features/cart/cartSlice";
 import { computeDiscount } from "../../data/pricing";
 import { useAddonPricing, useGstMode } from "../../hooks/useManagedServices";
 import {
-  WEBSITE_HOSTING_DELIVERABLES,
   getBusinessEmailPrice,
   getBusinessEmailTier,
   getDomainPrice,
   getEcommerceHostingPlan,
   getEcommerceHostingPrice,
+  getEcommerceHostingSpecs,
   getWebsiteHostingPrice,
+  getWebsiteHostingSpecs,
 } from "../../data/domainPricing";
 
 export default function OrderSummary({
@@ -379,11 +380,12 @@ py-6
         !hasHosting
           ? []
           : quotationType === "ecommerce"
-          ? getEcommerceHostingPlan(
-              quotationSelection.ecommerceHostingPlan || "plan-1"
-            ).deliverables
+          ? getEcommerceHostingSpecs(
+              quotationSelection.ecommerceHostingPlan || "plan-1",
+              addonPricing
+            ).filter((s) => s.trim())
           : quotationType === "website"
-          ? WEBSITE_HOSTING_DELIVERABLES
+          ? getWebsiteHostingSpecs(addonPricing).filter((s) => s.trim())
           : [];
 
       dispatch(

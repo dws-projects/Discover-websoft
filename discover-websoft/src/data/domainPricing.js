@@ -106,10 +106,19 @@ export const DEFAULT_ADDON_PRICING = {
     "20gb": { 1: 3000, 2: 5500, 3: 8500, 4: 10500 },
     "50gb": { 1: 5000, 2: 8500, 3: 12500, 4: 1500 },
   },
+  websiteHostingSpecs: [...WEBSITE_HOSTING_DELIVERABLES],
+  ecommerceHostingSpecs: {
+    "plan-1": [...ECOMMERCE_HOSTING_PLANS[0].deliverables],
+    "plan-2": [...ECOMMERCE_HOSTING_PLANS[1].deliverables],
+    "plan-3": [...ECOMMERCE_HOSTING_PLANS[2].deliverables],
+    "plan-4": [...ECOMMERCE_HOSTING_PLANS[3].deliverables],
+  },
 };
 
 export function resolveAddonPricing(overrides = {}) {
   const safe = overrides || {};
+  const normalizeSpecs = (val, fallback) =>
+    Array.isArray(val) && val.length > 0 ? val : [...fallback];
   return {
     domain: { ...DEFAULT_ADDON_PRICING.domain, ...(safe.domain || {}) },
     websiteHosting: { ...DEFAULT_ADDON_PRICING.websiteHosting, ...(safe.websiteHosting || {}) },
@@ -124,7 +133,38 @@ export function resolveAddonPricing(overrides = {}) {
       "20gb": { ...DEFAULT_ADDON_PRICING.businessEmail["20gb"], ...(safe.businessEmail?.["20gb"] || {}) },
       "50gb": { ...DEFAULT_ADDON_PRICING.businessEmail["50gb"], ...(safe.businessEmail?.["50gb"] || {}) },
     },
+    websiteHostingSpecs: normalizeSpecs(
+      safe.websiteHostingSpecs,
+      DEFAULT_ADDON_PRICING.websiteHostingSpecs
+    ),
+    ecommerceHostingSpecs: {
+      "plan-1": normalizeSpecs(
+        safe.ecommerceHostingSpecs?.["plan-1"],
+        DEFAULT_ADDON_PRICING.ecommerceHostingSpecs["plan-1"]
+      ),
+      "plan-2": normalizeSpecs(
+        safe.ecommerceHostingSpecs?.["plan-2"],
+        DEFAULT_ADDON_PRICING.ecommerceHostingSpecs["plan-2"]
+      ),
+      "plan-3": normalizeSpecs(
+        safe.ecommerceHostingSpecs?.["plan-3"],
+        DEFAULT_ADDON_PRICING.ecommerceHostingSpecs["plan-3"]
+      ),
+      "plan-4": normalizeSpecs(
+        safe.ecommerceHostingSpecs?.["plan-4"],
+        DEFAULT_ADDON_PRICING.ecommerceHostingSpecs["plan-4"]
+      ),
+    },
   };
+}
+
+export function getWebsiteHostingSpecs(addonPricing) {
+  return resolveAddonPricing(addonPricing).websiteHostingSpecs;
+}
+
+export function getEcommerceHostingSpecs(planId = "plan-1", addonPricing) {
+  const specs = resolveAddonPricing(addonPricing).ecommerceHostingSpecs;
+  return specs[planId] || specs["plan-1"];
 }
 
 export function getBusinessEmailTier(tierId = "5gb") {

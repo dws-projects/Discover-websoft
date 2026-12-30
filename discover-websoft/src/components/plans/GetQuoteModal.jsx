@@ -5,8 +5,10 @@ import { useAuth } from "../../context/AuthContext";
 import { submitQuotationRequest } from "../../api/quotation";
 import {
   ECOMMERCE_HOSTING_PLANS,
-  WEBSITE_HOSTING_DELIVERABLES,
+  getEcommerceHostingSpecs,
+  getWebsiteHostingSpecs,
 } from "../../data/domainPricing";
+import { useAddonPricing } from "../../hooks/useManagedServices";
 import PhoneInput from "../PhoneInput";
 
 // Business WhatsApp number for the "Chat on WhatsApp" button below.
@@ -25,6 +27,7 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export default function GetQuoteModal({ service, plan, onClose }) {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const addonPricing = useAddonPricing();
 
   const [form, setForm] = useState({
     name: user?.name || "",
@@ -59,15 +62,14 @@ export default function GetQuoteModal({ service, plan, onClose }) {
     try {
       let hostingSpecifications = [];
       if (service.slug === "website-designing" || service.slug === "website-design") {
-        hostingSpecifications = WEBSITE_HOSTING_DELIVERABLES;
+        hostingSpecifications = getWebsiteHostingSpecs(addonPricing).filter((s) => s.trim());
       } else if (service.slug === "ecommerce-website") {
         const idx = Math.max(
           0,
           (service.plans || []).findIndex((p) => p.slug === plan.slug)
         );
-        hostingSpecifications =
-          (ECOMMERCE_HOSTING_PLANS[idx] || ECOMMERCE_HOSTING_PLANS[0])
-            .deliverables || [];
+        const matchedPlan = ECOMMERCE_HOSTING_PLANS[idx] || ECOMMERCE_HOSTING_PLANS[0];
+        hostingSpecifications = getEcommerceHostingSpecs(matchedPlan.id, addonPricing).filter((s) => s.trim());
       }
 
       const result = await submitQuotationRequest({

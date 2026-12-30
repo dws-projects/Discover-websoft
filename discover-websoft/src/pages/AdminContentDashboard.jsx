@@ -1011,24 +1011,48 @@ export default function AdminContentDashboard() {
                                 </div>
 
                                 {service.slug === "website-designing" ? (
-                                  <div>
-                                    <p className="text-[11px] font-bold text-[#A66A0A]">Website Hosting Pricing (1–4 Years)</p>
-                                    <div className="mt-2 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                                      {WEBSITE_HOSTING_DURATIONS.map((h) => (
-                                        <label key={h.years} className="block text-[11px] font-semibold text-[#202020]">
-                                          {h.label}
-                                          <input type="number" min="0" value={addon.websiteHosting[h.years]} onChange={(e) => updateAddon("websiteHosting", h.years, e.target.value)} className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-2.5 py-1.5 text-xs font-bold" />
-                                        </label>
-                                      ))}
+                                  <div className="space-y-3">
+                                    <div>
+                                      <p className="text-[11px] font-bold text-[#A66A0A]">Website Hosting Pricing (1–4 Years)</p>
+                                      <div className="mt-2 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                                        {WEBSITE_HOSTING_DURATIONS.map((h) => (
+                                          <label key={h.years} className="block text-[11px] font-semibold text-[#202020]">
+                                            {h.label}
+                                            <input type="number" min="0" value={addon.websiteHosting[h.years]} onChange={(e) => updateAddon("websiteHosting", h.years, e.target.value)} className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-2.5 py-1.5 text-xs font-bold" />
+                                          </label>
+                                        ))}
+                                      </div>
+                                    </div>
+                                    <div>
+                                      <label className="block text-[11px] font-bold text-[#A66A0A]">
+                                        Hosting Specification (one per line)
+                                        <textarea
+                                          rows={4}
+                                          value={(addon.websiteHostingSpecs || []).join("\n")}
+                                          onChange={(e) =>
+                                            setServiceEdits((prev) => {
+                                              const current = resolveAddonPricing(prev._addonPricing);
+                                              return {
+                                                ...prev,
+                                                _addonPricing: {
+                                                  ...current,
+                                                  websiteHostingSpecs: e.target.value.split("\n"),
+                                                },
+                                              };
+                                            })
+                                          }
+                                          className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-2.5 py-1.5 text-xs font-medium text-[#202020]"
+                                        />
+                                      </label>
                                     </div>
                                   </div>
                                 ) : (
                                   <div className="space-y-2.5">
-                                    <p className="text-[11px] font-bold text-[#A66A0A]">E-Commerce Hosting Pricing (Plan 1–4 × Year 1–4)</p>
+                                    <p className="text-[11px] font-bold text-[#A66A0A]">E-Commerce Hosting Pricing &amp; Specification (Plan 1–4 × Year 1–4)</p>
                                     {ECOMMERCE_HOSTING_PLANS.map((hp) => (
-                                      <div key={hp.id} className="rounded-lg border border-[#E7CF99] bg-white/80 p-2.5">
+                                      <div key={hp.id} className="rounded-lg border border-[#E7CF99] bg-white/80 p-2.5 space-y-2">
                                         <span className="text-[11px] font-bold text-[#202020]">{hp.name} [{hp.limitLabel}]</span>
-                                        <div className="mt-1.5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                                        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                                           {[1, 2, 3, 4].map((yr) => (
                                             <label key={yr} className="block text-[10px] font-semibold text-[#202020]">
                                               Year {yr}
@@ -1036,6 +1060,29 @@ export default function AdminContentDashboard() {
                                             </label>
                                           ))}
                                         </div>
+                                        <label className="block text-[10px] font-semibold text-[#A66A0A]">
+                                          Hosting Specification (one per line)
+                                          <textarea
+                                            rows={3}
+                                            value={(addon.ecommerceHostingSpecs?.[hp.id] || []).join("\n")}
+                                            onChange={(e) =>
+                                              setServiceEdits((prev) => {
+                                                const current = resolveAddonPricing(prev._addonPricing);
+                                                return {
+                                                  ...prev,
+                                                  _addonPricing: {
+                                                    ...current,
+                                                    ecommerceHostingSpecs: {
+                                                      ...current.ecommerceHostingSpecs,
+                                                      [hp.id]: e.target.value.split("\n"),
+                                                    },
+                                                  },
+                                                };
+                                              })
+                                            }
+                                            className="mt-0.5 w-full rounded border border-[#E7CF99] bg-white px-2 py-1 text-xs font-medium text-[#202020]"
+                                          />
+                                        </label>
                                       </div>
                                     ))}
                                   </div>

@@ -5,9 +5,10 @@ import { useDispatch, useSelector } from "react-redux";
 import { addToCart } from "../../features/cart/cartSlice";
 import {
   ECOMMERCE_HOSTING_PLANS,
-  WEBSITE_HOSTING_DELIVERABLES,
+  getEcommerceHostingSpecs,
+  getWebsiteHostingSpecs,
 } from "../../data/domainPricing";
-import { useGstMode } from "../../hooks/useManagedServices";
+import { useAddonPricing, useGstMode } from "../../hooks/useManagedServices";
 import GetQuoteModal from "./GetQuoteModal";
 
 export default function ProductHero({
@@ -19,6 +20,7 @@ export default function ProductHero({
 }) {
 const dispatch = useDispatch();
 const navigate = useNavigate();
+const addonPricing = useAddonPricing();
 const gstMode = useGstMode();
 const [addedToCart, setAddedToCart] = useState(false);
 const [quoteModalOpen, setQuoteModalOpen] = useState(false);
@@ -123,20 +125,24 @@ const handleAddToCart = () => {
           {/* Top Row */}
           <div className="flex flex-wrap items-center justify-between gap-3">
             {/* Badge */}
-            <span
-              className="
-                rounded-[10px]
-                bg-[#F5A623]
-                px-5
-                py-2.5
-                text-[11px]
-                font-bold
-                tracking-[2px]
-                text-[#202020]
-              "
-            >
-              {plan.tag}
-            </span>
+            {plan.tag?.trim() ? (
+              <span
+                className="
+                  rounded-[10px]
+                  bg-[#F5A623]
+                  px-5
+                  py-2.5
+                  text-[11px]
+                  font-bold
+                  tracking-[2px]
+                  text-[#202020]
+                "
+              >
+                {plan.tag}
+              </span>
+            ) : (
+              <span />
+            )}
 
             {/* Buttons — white pill, thin neutral border, black text/icon */}
             <div className="flex items-center gap-3">
@@ -290,8 +296,8 @@ font-black
                   Hosting Specification
                 </h4>
                 <div className="mt-2.5 grid grid-cols-1 gap-x-6 gap-y-2.5 sm:grid-cols-2">
-                  {WEBSITE_HOSTING_DELIVERABLES.map((item) => (
-                    <div key={item} className="flex items-center gap-3">
+                  {getWebsiteHostingSpecs(addonPricing).filter((s) => s.trim()).map((item, idx) => (
+                    <div key={`${item}-${idx}`} className="flex items-center gap-3">
                       <div className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 border-[#F5A623] text-[9px] font-bold text-[#F5A623]">
                         ✓
                       </div>
@@ -309,14 +315,15 @@ font-black
               );
               const matchedHosting =
                 ECOMMERCE_HOSTING_PLANS[planIndex] || ECOMMERCE_HOSTING_PLANS[0];
+              const specs = getEcommerceHostingSpecs(matchedHosting.id, addonPricing).filter((s) => s.trim());
               return (
                 <div className="mt-6">
                   <h4 className="text-[16px] font-bold text-[#202020]">
                     Hosting Specification ({matchedHosting.name} · {matchedHosting.limitLabel})
                   </h4>
                   <div className="mt-2.5 grid grid-cols-1 gap-x-6 gap-y-2.5 sm:grid-cols-2">
-                    {matchedHosting.deliverables.map((item) => (
-                      <div key={item} className="flex items-center gap-3">
+                    {specs.map((item, idx) => (
+                      <div key={`${item}-${idx}`} className="flex items-center gap-3">
                         <div className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 border-[#F5A623] text-[9px] font-bold text-[#F5A623]">
                           ✓
                         </div>
