@@ -30,6 +30,26 @@ export function writeCachedShopConfig(config) {
   window.dispatchEvent(new Event("dws-shop-config-updated"));
 }
 
+export function useGstMode() {
+  const [gstMode, setGstMode] = useState(
+    () => readCachedConfig()?.serviceEdits?._gstMode || "exclusive"
+  );
+
+  useEffect(() => {
+    const sync = () => {
+      setGstMode(readCachedConfig()?.serviceEdits?._gstMode || "exclusive");
+    };
+    window.addEventListener("dws-shop-config-updated", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("dws-shop-config-updated", sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+
+  return gstMode;
+}
+
 export default function useManagedServices() {
   const [services, setServices] = useState(() => {
     const cached = readCachedConfig();

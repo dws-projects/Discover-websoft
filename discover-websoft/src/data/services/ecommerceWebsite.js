@@ -77,6 +77,7 @@ const ecommerceWebsite = {
       image: service3,
 
       price: 18400,
+      originalPrice: 22900,
 
       description:
         "A complete online store for startups with responsive design, secure checkout, product management, and WhatsApp order integration.",
@@ -90,6 +91,10 @@ const ecommerceWebsite = {
         "Business Email",
         "Payment Gateway Ready",
         "Basic SEO",
+        "20GB - SSD STORAGE",
+        "FREE CDN",
+        "BACKUP OPTION - MONTHLY",
+        "BANDWIDTH - 10K - 40K MONTHLY",
       ],
 
       quotation: {
@@ -134,6 +139,7 @@ const ecommerceWebsite = {
       image: service3,
 
       price: 24400,
+      originalPrice: 29900,
 
       description:
         "Designed for growing businesses requiring larger catalogs, enhanced UI, customer accounts, and advanced store functionality.",
@@ -148,6 +154,10 @@ const ecommerceWebsite = {
         "Business Email",
         "Advanced SEO",
         "Coupon System",
+        "30GB - SSD STORAGE",
+        "FREE CDN",
+        "BACKUP OPTION - WEEKLY",
+        "BANDWIDTH - 50K - 70K MONTHLY",
       ],
 
       quotation: {
@@ -192,6 +202,7 @@ const ecommerceWebsite = {
       image: service3,
 
       price: 34400,
+      originalPrice: 42900,
 
       description:
         "Enterprise-grade e-commerce solution with advanced automation, integrations, premium UI, and high-performance architecture.",
@@ -207,6 +218,10 @@ const ecommerceWebsite = {
         "Premium SEO",
         "Speed Optimization",
         "Inventory Management",
+        "40GB - SSD STORAGE",
+        "FREE CDN",
+        "BACKUP OPTION - DAILY",
+        "BANDWIDTH - 1 LAKH - 1.5 LAKH MONTHLY",
       ],
 
       quotation: {

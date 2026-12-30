@@ -108,6 +108,10 @@ function mergePlanEdits(plan, edit) {
     name: edit.name || plan.name,
     title: edit.name || plan.title,
     price: edit.price !== undefined && edit.price !== "" ? Number(edit.price) : plan.price,
+    originalPrice:
+      edit.originalPrice !== undefined && edit.originalPrice !== ""
+        ? Number(edit.originalPrice)
+        : plan.originalPrice,
     priceUnit: edit.priceUnit !== undefined ? edit.priceUnit : plan.priceUnit,
     description: edit.description !== undefined ? edit.description : plan.description,
     image: edit.image || plan.image,
@@ -132,6 +136,7 @@ function normalizeCustomSubService(sub, fallbackImage) {
           subtitle: p.subtitle || p.name || "Standard Plan",
           tag: p.tag || "STANDARD",
           price: Number(p.price) || 0,
+          originalPrice: p.originalPrice !== undefined && p.originalPrice !== "" ? Number(p.originalPrice) : undefined,
           description: p.description || "",
           image: p.image || sub.image || fallbackImage || "",
           imageTitle: p.imageTitle || p.name || "",
@@ -183,6 +188,7 @@ export function applyShopConfig(services, config = {}, { includeHidden = false }
             tag: p.tag || "CUSTOM",
             image: p.image || service.image,
             price: Number(p.price) || 0,
+          originalPrice: p.originalPrice !== undefined && p.originalPrice !== "" ? Number(p.originalPrice) : undefined,
             deliverables: Array.isArray(p.deliverables) && p.deliverables.length
               ? p.deliverables
               : Array.isArray(p.features)
@@ -274,6 +280,7 @@ export function applyShopConfig(services, config = {}, { includeHidden = false }
                 imageTitle: p.imageTitle || p.name || "",
                 imageAlt: p.imageAlt || p.name || "",
                 price: Number(p.price) || 0,
+          originalPrice: p.originalPrice !== undefined && p.originalPrice !== "" ? Number(p.originalPrice) : undefined,
                 deliverables: Array.isArray(p.deliverables) ? p.deliverables : Array.isArray(p.features) ? p.features : [],
                 features: Array.isArray(p.features) ? p.features : [],
               }))

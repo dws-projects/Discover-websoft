@@ -51,6 +51,7 @@ import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { addToCart } from "../../features/cart/cartSlice";
 import { computeDiscount } from "../../data/pricing";
+import { useGstMode } from "../../hooks/useManagedServices";
 import {
   getBusinessEmailPrice,
   getBusinessEmailTier,
@@ -184,10 +185,12 @@ const quantityGrandTotal = quantitySubtotal + quantityGst;
 const isQuantityFlow =
   quotationType === "quantity" || quotationType === "bundle";
 
+const gstMode = useGstMode();
+const isInclusiveGst = gstMode === "inclusive";
 const activeSubtotal = isQuantityFlow ? quantitySubtotal : subtotal;
 const discountAmount = computeDiscount(activeSubtotal, service?.discountRule);
 const discountedSubtotal = Math.max(0, activeSubtotal - discountAmount);
-const activeGst = Math.round(discountedSubtotal * 0.18);
+const activeGst = isInclusiveGst ? 0 : Math.round(discountedSubtotal * 0.18);
 const activeGrandTotal = discountedSubtotal + activeGst;
 
   return (
@@ -317,8 +320,8 @@ py-6
     )}
 
     <SummaryRow
-      label="GST (18%)"
-      value={`₹${activeGst.toLocaleString()}`}
+      label={isInclusiveGst ? "GST (18%)" : "GST (18%)"}
+      value={isInclusiveGst ? "Included" : `₹${activeGst.toLocaleString()}`}
     />
   </div>
 

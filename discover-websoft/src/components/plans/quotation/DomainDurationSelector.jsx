@@ -1,37 +1,37 @@
-import { DOMAIN_DURATIONS } from "../../../data/domainPricing";
+import { DOMAIN_DURATIONS, getDomainPrice } from "../../../data/domainPricing";
+import { useGstMode } from "../../../hooks/useManagedServices";
 
 export default function DomainDurationSelector({
   domainYears = 1,
   onChange,
 }) {
+  const gstMode = useGstMode();
+  const gstSuffix = gstMode === "inclusive" ? "Incl. GST" : "+ GST";
+  const selectedPrice = getDomainPrice(domainYears);
+
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      {DOMAIN_DURATIONS.map((option) => {
-        const active = Number(domainYears || 1) === option.years;
-        return (
-          <button
-            key={option.years}
-            type="button"
-            onClick={() => onChange(option.years)}
-            className={`rounded-xl border px-3.5 py-2 text-left transition ${
-              active
-                ? "border-[#202020] bg-[#202020] text-[#F5C15C] shadow-sm"
-                : "border-[#E7CF99] bg-[#FCEBC5] text-[#202020] hover:border-[#F5A623] hover:bg-[#FFF4DB]"
-            }`}
-          >
-            <span className="block text-[12px] font-bold leading-tight">
-              {option.label}
-            </span>
-            <span
-              className={`mt-0.5 block text-[11px] font-semibold ${
-                active ? "text-white" : "text-[#5B4518]"
-              }`}
-            >
-              ₹{option.price.toLocaleString()} + GST
-            </span>
-          </button>
-        );
-      })}
+    <div className="flex w-full flex-wrap items-center justify-between gap-3">
+      <select
+        aria-label="Select domain duration"
+        value={Number(domainYears || 1)}
+        onChange={(e) => onChange(Number(e.target.value))}
+        className="h-10 min-w-[210px] flex-1 rounded-xl border border-[#D8B979] bg-[#FFF8E8] px-3.5 text-[13px] font-semibold text-[#202020] outline-none transition focus:border-[#202020] sm:max-w-[300px]"
+      >
+        {DOMAIN_DURATIONS.map((option) => (
+          <option key={option.years} value={option.years}>
+            {option.label} — ₹{option.price.toLocaleString()} ({gstSuffix})
+          </option>
+        ))}
+      </select>
+
+      <div className="flex items-center gap-2">
+        <span className="text-[15px] font-bold text-[#202020]">
+          ₹{selectedPrice.toLocaleString()}/-
+        </span>
+        <span className="rounded-full bg-[#FFE3A6] px-2.5 py-0.5 text-[10px] font-bold text-[#754A08]">
+          {gstSuffix}
+        </span>
+      </div>
     </div>
   );
 }

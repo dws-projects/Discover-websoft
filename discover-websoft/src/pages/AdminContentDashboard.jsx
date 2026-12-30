@@ -727,6 +727,22 @@ export default function AdminContentDashboard() {
                           <p className="mt-0.5 text-xs text-black">{edit.category ?? service.category}</p>
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
+                          <label className="flex items-center gap-2 rounded-xl border border-[#E7CF99] bg-[#FDF6E8] px-3 py-1.5 text-xs font-bold text-[#202020]">
+                            <span>GST:</span>
+                            <select
+                              value={serviceEdits._gstMode || "exclusive"}
+                              onChange={(e) =>
+                                setServiceEdits((prev) => ({
+                                  ...prev,
+                                  _gstMode: e.target.value,
+                                }))
+                              }
+                              className="bg-transparent text-xs font-bold text-[#A66A0A] outline-none"
+                            >
+                              <option value="exclusive">Exclusive (+ 18% GST)</option>
+                              <option value="inclusive">Inclusive (Incl. GST)</option>
+                            </select>
+                          </label>
                           {edit.hidden ? (
                             <button type="button" onClick={() => updateServiceField(service.slug, "hidden", false)} className="rounded-xl border border-[#E7CF99] bg-[#FDF6E8] px-3.5 py-2 text-xs font-bold text-[#202020] hover:bg-[#FFE9B9]">
                               Restore Service
@@ -966,9 +982,13 @@ export default function AdminContentDashboard() {
                                 />
                                 <div className="grid gap-6 md:grid-cols-2">
                                 <div className="space-y-3.5">
-                                  <div className="grid gap-3 sm:grid-cols-[1fr_160px]">
+                                  <div className="grid gap-3 sm:grid-cols-[1fr_140px]">
                                     <label className="block text-xs font-bold text-[#202020]">Plan Name<input value={pEdit.name ?? activePlan.name} onChange={(e) => updatePlanField(service.slug, pKey, "name", e.target.value)} className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-sm font-semibold" /></label>
                                     <label className="block text-xs font-bold text-[#202020]">Badge<input value={pEdit.tag ?? (activePlan.tag || "")} onChange={(e) => updatePlanField(service.slug, pKey, "tag", e.target.value)} placeholder="STANDARD" className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-xs font-bold uppercase" /></label>
+                                  </div>
+                                  <div className="grid grid-cols-2 gap-3">
+                                    <label className="block text-xs font-bold text-[#202020]">Sale Price (₹)<input type="number" min="0" value={prices[pKey] ?? activePlan.price ?? 0} onChange={(e) => setPrices((cur) => ({ ...cur, [pKey]: e.target.value === "" ? "" : Number(e.target.value) }))} className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-sm font-bold text-[#202020]" /></label>
+                                    <label className="block text-xs font-bold text-[#202020]">Actual / MRP Price (₹, strikethrough)<input type="number" min="0" value={pEdit.originalPrice ?? (activePlan.originalPrice ?? "")} onChange={(e) => updatePlanField(service.slug, pKey, "originalPrice", e.target.value === "" ? "" : Number(e.target.value))} placeholder="e.g. 15500" className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-sm" /></label>
                                   </div>
                                   <label className="block text-xs font-bold text-[#202020]">Description<textarea rows="3" value={pEdit.description ?? (activePlan.description || "")} onChange={(e) => updatePlanField(service.slug, pKey, "description", e.target.value)} className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2 text-xs leading-5" /></label>
                                   <div className="grid grid-cols-2 gap-3">

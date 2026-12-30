@@ -3,10 +3,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { addToCart } from "../../features/cart/cartSlice";
-import {
-  ECOMMERCE_HOSTING_PLANS,
-  WEBSITE_HOSTING_DELIVERABLES,
-} from "../../data/domainPricing";
+import { useGstMode } from "../../hooks/useManagedServices";
 import GetQuoteModal from "./GetQuoteModal";
 
 export default function ProductHero({
@@ -18,6 +15,7 @@ export default function ProductHero({
 }) {
 const dispatch = useDispatch();
 const navigate = useNavigate();
+const gstMode = useGstMode();
 const [addedToCart, setAddedToCart] = useState(false);
 const [quoteModalOpen, setQuoteModalOpen] = useState(false);
 const [readMoreOpen, setReadMoreOpen] = useState(false);
@@ -179,17 +177,20 @@ font-black
             {plan.name}
           </h1>
 
-          {/* Price — orange accent */}
-          <h2
-            className="
-              mt-4
-              text-[24px] sm:text-[28px]
-              font-extrabold
-              text-[#F5A623]
-            "
-          >
-            ₹{plan.price.toLocaleString()}/-
-          </h2>
+          {/* Price — Sale price + strikethrough Actual/MRP price + Admin GST mode */}
+          <div className="mt-4 flex flex-wrap items-baseline gap-3">
+            <h2 className="text-[24px] font-extrabold text-[#F5A623] sm:text-[28px]">
+              ₹{Number(plan.price || 0).toLocaleString()}/-
+            </h2>
+            {Number(plan.originalPrice) > Number(plan.price || 0) && (
+              <span className="text-[16px] font-semibold text-black/50 line-through sm:text-[18px]">
+                ₹{Number(plan.originalPrice).toLocaleString()}/-
+              </span>
+            )}
+            <span className="rounded-full bg-[#FFE9B9] px-2.5 py-0.5 text-[11px] font-bold text-[#754A08]">
+              {gstMode === "inclusive" ? "Incl. GST" : "+ 18% GST"}
+            </span>
+          </div>
 
           {/* Description */}
           <p
@@ -279,48 +280,6 @@ font-black
                 </div>
               ))}
             </div>
-            {serviceSlug === "website-design" && (
-              <div className="mt-5 rounded-2xl border border-[#E7CF99] bg-[#FFF8E8] p-4">
-                <p className="text-[12px] font-bold uppercase tracking-wider text-[#A66A0A]">
-                  Basic Hosting Deliverables
-                </p>
-                <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  {WEBSITE_HOSTING_DELIVERABLES.map((item) => (
-                    <div key={item} className="flex items-center gap-2 text-[13px] font-medium text-[#202020]">
-                      <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 border-[#F5A623] text-[9px] font-bold text-[#F5A623]">
-                        ✓
-                      </span>
-                      <span>{item}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {serviceSlug === "ecommerce-website" && (
-              <div className="mt-5 rounded-2xl border border-[#E7CF99] bg-[#FFF8E8] p-4">
-                <p className="text-[12px] font-bold uppercase tracking-wider text-[#A66A0A]">
-                  E-Commerce Hosting Plan Deliverables
-                </p>
-                <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                  {ECOMMERCE_HOSTING_PLANS.map((hp) => (
-                    <div key={hp.id} className="rounded-xl border border-[#E7CF99] bg-white/80 p-3">
-                      <p className="text-[12px] font-bold text-[#202020]">
-                        E-Commerce - {hp.name} <span className="text-[#A66A0A]">[{hp.limitLabel}]</span>
-                      </p>
-                      <ul className="mt-1.5 space-y-1">
-                        {hp.deliverables.map((d) => (
-                          <li key={d} className="flex items-center gap-1.5 text-[11.5px] text-[#202020]">
-                            <span className="font-bold text-[#F5A623]">✓</span>
-                            <span>{d}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
           </div>
 
           {/* ================================

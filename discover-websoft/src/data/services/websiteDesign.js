@@ -65,6 +65,7 @@ const websiteDesign = {
       subtitle: "Standard Plan",
     
       price: 12400,
+      originalPrice: 15500,
     
       tag: "STANDARD",
     
@@ -82,6 +83,10 @@ const websiteDesign = {
         "WhatsApp Integration",
         "SEO Friendly",
         "Google Map",
+        "10 GB - SSD STORAGE",
+        "FREE CDN",
+        "BACKUP OPTION - MONTHLY",
+        "BANDWIDTH - 10K - 20K MONTHLY",
       ],
     features: {
       pages: "5–10 Pages",
@@ -119,6 +124,7 @@ const websiteDesign = {
       subtitle: "Premium",
     
       price: 18400,
+      originalPrice: 22900,
     
       tag: "",
     
@@ -138,6 +144,10 @@ const websiteDesign = {
         "Google Map",
         "Blog Module",
         "Social Media Integration",
+        "10 GB - SSD STORAGE",
+        "FREE CDN",
+        "BACKUP OPTION - MONTHLY",
+        "BANDWIDTH - 10K - 20K MONTHLY",
       ],
     
       features: {
@@ -178,6 +188,7 @@ const websiteDesign = {
       subtitle: "Advanced",
     
       price: 24400,
+      originalPrice: 29900,
     
       tag: "Popular",
     
@@ -199,6 +210,10 @@ const websiteDesign = {
         "Speed Optimization",
         "Google Analytics",
         "Premium Support",
+        "10 GB - SSD STORAGE",
+        "FREE CDN",
+        "BACKUP OPTION - MONTHLY",
+        "BANDWIDTH - 10K - 20K MONTHLY",
       ],
     
       features: {
