@@ -78,7 +78,7 @@ export default function WebsiteQuotation({
             {feature.id === "domain" ? (
               <div className="mt-3">
                 <DomainDurationSelector
-                  domainYears={quotationSelection.domainYears || 1}
+                  domainYears={quotationSelection.domainYears ?? 1}
                   onChange={(years) =>
                     setQuotationSelection((prev) => ({
                       ...prev,
@@ -91,7 +91,7 @@ export default function WebsiteQuotation({
               <div className="mt-3">
                 <HostingSelector
                   mode="website"
-                  hostingYears={quotationSelection.hostingYears || 1}
+                  hostingYears={quotationSelection.hostingYears ?? 1}
                   onChangeYears={(years) =>
                     setQuotationSelection((prev) => ({
                       ...prev,
@@ -319,7 +319,7 @@ export default function WebsiteQuotation({
           style={{ gridColumn: `span ${service.plans.length} / span ${service.plans.length}` }}
         >
           <DomainDurationSelector
-            domainYears={quotationSelection.domainYears || 1}
+            domainYears={quotationSelection.domainYears ?? 1}
             onChange={(years) =>
               setQuotationSelection((prev) => ({
                 ...prev,
@@ -335,7 +335,7 @@ export default function WebsiteQuotation({
         >
           <HostingSelector
             mode="website"
-            hostingYears={quotationSelection.hostingYears || 1}
+            hostingYears={quotationSelection.hostingYears ?? 1}
             onChangeYears={(years) =>
               setQuotationSelection((prev) => ({
                 ...prev,

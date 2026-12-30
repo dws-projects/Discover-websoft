@@ -125,7 +125,7 @@ export default function EcommerceQuotation({
                 style={{ gridColumn: `span ${service.plans.length} / span ${service.plans.length}` }}
               >
                 <DomainDurationSelector
-                  domainYears={quotationSelection.domainYears || 1}
+                  domainYears={quotationSelection.domainYears ?? 1}
                   onChange={(years) =>
                     setQuotationSelection((prev) => ({
                       ...prev,
@@ -141,7 +141,7 @@ export default function EcommerceQuotation({
               >
                 <HostingSelector
                   mode="ecommerce"
-                  hostingYears={quotationSelection.hostingYears || 1}
+                  hostingYears={quotationSelection.hostingYears ?? 1}
                   ecommerceHostingPlan={quotationSelection.ecommerceHostingPlan || "plan-1"}
                   onChangeYears={(years) =>
                     setQuotationSelection((prev) => ({
