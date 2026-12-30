@@ -3,6 +3,10 @@ import { HiX, HiArrowRight } from "react-icons/hi";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { submitQuotationRequest } from "../../api/quotation";
+import {
+  ECOMMERCE_HOSTING_PLANS,
+  WEBSITE_HOSTING_DELIVERABLES,
+} from "../../data/domainPricing";
 import PhoneInput from "../PhoneInput";
 
 // Business WhatsApp number for the "Chat on WhatsApp" button below.
@@ -53,13 +57,32 @@ export default function GetQuoteModal({ service, plan, onClose }) {
     setError("");
 
     try {
+      let hostingSpecifications = [];
+      if (service.slug === "website-designing" || service.slug === "website-design") {
+        hostingSpecifications = WEBSITE_HOSTING_DELIVERABLES;
+      } else if (service.slug === "ecommerce-website") {
+        const idx = Math.max(
+          0,
+          (service.plans || []).findIndex((p) => p.slug === plan.slug)
+        );
+        hostingSpecifications =
+          (ECOMMERCE_HOSTING_PLANS[idx] || ECOMMERCE_HOSTING_PLANS[0])
+            .deliverables || [];
+      }
+
       const result = await submitQuotationRequest({
         serviceSlug: service.slug,
         planSlug: plan.slug,
         planName: plan.name,
         quotationType: "quick_quote",
         planPrice: plan.price,
-        details: { note: "Requested via Get Quote button" },
+        details: {
+          note: "Requested via Get Quote button",
+          deliverables: Array.isArray(plan?.deliverables)
+            ? plan.deliverables
+            : [],
+          hostingSpecifications,
+        },
         customerName: form.name,
         customerPhone: form.phone,
         customerEmail: form.email,

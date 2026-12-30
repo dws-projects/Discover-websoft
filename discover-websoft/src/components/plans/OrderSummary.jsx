@@ -53,6 +53,7 @@ import { addToCart } from "../../features/cart/cartSlice";
 import { computeDiscount } from "../../data/pricing";
 import { useAddonPricing, useGstMode } from "../../hooks/useManagedServices";
 import {
+  WEBSITE_HOSTING_DELIVERABLES,
   getBusinessEmailPrice,
   getBusinessEmailTier,
   getDomainPrice,
@@ -345,6 +346,17 @@ py-6
   <button
     type="button"
     onClick={() => {
+      const hostingSpecs =
+        (quotationSelection.hostingYears ?? 1) === 0
+          ? []
+          : quotationType === "ecommerce"
+          ? getEcommerceHostingPlan(
+              quotationSelection.ecommerceHostingPlan || "plan-1"
+            ).deliverables
+          : quotationType === "website"
+          ? WEBSITE_HOSTING_DELIVERABLES
+          : [];
+
       dispatch(
         addToCart({
           slug: quotationMeta.planSlug,
@@ -355,7 +367,13 @@ py-6
           serviceTitle: service?.title,
           subServiceSlug: quotationMeta.subServiceSlug,
           quotationType: quotationMeta.quotationType,
-          details: quotationSelection,
+          details: {
+            ...quotationSelection,
+            deliverables: Array.isArray(plan?.deliverables)
+              ? plan.deliverables
+              : [],
+            hostingSpecifications: hostingSpecs,
+          },
         })
       );
       navigate("/cart");

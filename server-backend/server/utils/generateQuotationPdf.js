@@ -532,6 +532,40 @@ function drawPriceAndNotes(doc, quotation) {
   doc.y = top + panelHeight + 18;
 }
 
+function drawDeliverablesAndSpecs(doc, quotation) {
+  const deliverables = Array.isArray(quotation.details?.deliverables)
+    ? quotation.details.deliverables.filter(Boolean)
+    : [];
+  const hostingSpecs = Array.isArray(quotation.details?.hostingSpecifications)
+    ? quotation.details.hostingSpecifications.filter(Boolean)
+    : [];
+  if (!deliverables.length && !hostingSpecs.length) return;
+
+  const drawBulletSection = (title, items) => {
+    if (!items.length) return;
+    const rows = Math.ceil(items.length / 2);
+    const needed = 30 + rows * 16;
+    ensureSpace(doc, Math.min(needed, 140), quotation);
+    drawSectionTitle(doc, title);
+    const colWidth = (CONTENT_WIDTH - 20) / 2;
+    for (let i = 0; i < items.length; i += 2) {
+      ensureSpace(doc, 22, quotation);
+      const y = doc.y;
+      doc.font("Helvetica").fontSize(8.5).fillColor(COLORS.ink)
+        .text(`• ${String(items[i])}`, LEFT, y, { width: colWidth });
+      if (items[i + 1]) {
+        doc.font("Helvetica").fontSize(8.5).fillColor(COLORS.ink)
+          .text(`• ${String(items[i + 1])}`, LEFT + colWidth + 20, y, { width: colWidth });
+      }
+      doc.y = y + 16;
+    }
+    doc.y += 10;
+  };
+
+  drawBulletSection("Deliverables", deliverables);
+  drawBulletSection("Hosting Specification", hostingSpecs);
+}
+
 function drawQuotationDoc(doc, quotation) {
   drawPageHeader(doc, quotation);
   drawInfoCards(doc, quotation);
@@ -542,6 +576,7 @@ function drawQuotationDoc(doc, quotation) {
     drawPricingTable(doc, quotation, getCustomPricingRows(quotation));
   }
   drawPriceAndNotes(doc, quotation);
+  drawDeliverablesAndSpecs(doc, quotation);
 
   const range = doc.bufferedPageRange();
   for (let index = range.start; index < range.start + range.count; index += 1) {

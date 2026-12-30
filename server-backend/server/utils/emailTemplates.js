@@ -115,7 +115,7 @@ function quotationDetailRows(details = {}) {
   }
 
   for (const [key, value] of Object.entries(details)) {
-    if (["selections", "selectedPlan", "pincode"].includes(key)) continue;
+    if (["selections", "selectedPlan", "pincode", "deliverables", "hostingSpecifications"].includes(key)) continue;
     if (
       key === "note" &&
       [
@@ -166,6 +166,30 @@ function customerQuotationEmail({
     ["IGST", igst],
   ].filter(([, value]) => value != null && Number(value) !== 0);
 
+  const deliverables = Array.isArray(details?.deliverables) ? details.deliverables.filter(Boolean) : [];
+  const hostingSpecs = Array.isArray(details?.hostingSpecifications) ? details.hostingSpecifications.filter(Boolean) : [];
+  const specsHtml = (deliverables.length || hostingSpecs.length) ? `
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 22px; border:1px solid #EAD9B5; border-radius:12px; background:#FFFCF6;">
+      ${deliverables.length ? `
+      <tr>
+        <td style="padding:14px 16px ${hostingSpecs.length ? "8px" : "14px"};">
+          <p style="margin:0 0 8px; font-size:12px; font-weight:bold; color:#9B6C12; text-transform:uppercase; letter-spacing:0.8px;">Deliverables</p>
+          <p style="margin:0; font-size:13px; line-height:22px; color:#202020;">
+            ${deliverables.map((item) => `&#10003; ${escapeHtml(item)}`).join("<br>")}
+          </p>
+        </td>
+      </tr>` : ""}
+      ${hostingSpecs.length ? `
+      <tr>
+        <td style="padding:${deliverables.length ? "8px" : "14px"} 16px 14px; ${deliverables.length ? "border-top:1px solid #F0E6CF;" : ""}">
+          <p style="margin:0 0 8px; font-size:12px; font-weight:bold; color:#9B6C12; text-transform:uppercase; letter-spacing:0.8px;">Hosting Specification</p>
+          <p style="margin:0; font-size:13px; line-height:22px; color:#202020;">
+            ${hostingSpecs.map((item) => `&#10003; ${escapeHtml(item)}`).join("<br>")}
+          </p>
+        </td>
+      </tr>` : ""}
+    </table>` : "";
+
   const bodyHtml = `
     <div style="display:inline-block; margin:0 0 16px; padding:7px 11px; border-radius:999px; background:#FFF3D8; color:#805A16; font-size:11px; font-weight:bold; letter-spacing:1px; text-transform:uppercase;">
       ${isStatic ? "Fixed plan quotation" : "Custom quotation"}
@@ -188,6 +212,8 @@ function customerQuotationEmail({
       ${dynamicRows.map(([label, value]) => `<tr><td style="padding:9px 14px; border-top:1px solid #F0E6CF; font-size:13px; color:#76694F;">${label}</td><td align="right" style="padding:9px 14px; border-top:1px solid #F0E6CF; font-size:13px; color:#202020;">${money(value)}</td></tr>`).join("")}
       <tr><td style="padding:14px; border-top:2px solid #E7CF99; font-size:14px; color:#202020; font-weight:bold;">Grand total</td><td align="right" style="padding:14px; border-top:2px solid #E7CF99; font-size:18px; color:#202020; font-weight:bold;">${money(grandTotal)}</td></tr>
     </table>`}
+
+    ${specsHtml}
 
     ${
       adminNote
@@ -253,6 +279,30 @@ function adminQuotationEmail({
     igst ? detailRow("IGST", `₹${Number(igst).toLocaleString("en-IN")}`) : "",
     grandTotal ? detailRow("Grand Total", `₹${Number(grandTotal).toLocaleString("en-IN")}`) : "",
   ].join("");
+
+  const deliverables = Array.isArray(details?.deliverables) ? details.deliverables.filter(Boolean) : [];
+  const hostingSpecs = Array.isArray(details?.hostingSpecifications) ? details.hostingSpecifications.filter(Boolean) : [];
+  const specsHtml = (deliverables.length || hostingSpecs.length) ? `
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 22px; border:1px solid #EAD9B5; border-radius:12px; background:#FFFCF6;">
+      ${deliverables.length ? `
+      <tr>
+        <td style="padding:14px 16px ${hostingSpecs.length ? "8px" : "14px"};">
+          <p style="margin:0 0 8px; font-size:12px; font-weight:bold; color:#9B6C12; text-transform:uppercase; letter-spacing:0.8px;">Deliverables</p>
+          <p style="margin:0; font-size:13px; line-height:22px; color:#202020;">
+            ${deliverables.map((item) => `&#10003; ${escapeHtml(item)}`).join("<br>")}
+          </p>
+        </td>
+      </tr>` : ""}
+      ${hostingSpecs.length ? `
+      <tr>
+        <td style="padding:${deliverables.length ? "8px" : "14px"} 16px 14px; ${deliverables.length ? "border-top:1px solid #F0E6CF;" : ""}">
+          <p style="margin:0 0 8px; font-size:12px; font-weight:bold; color:#9B6C12; text-transform:uppercase; letter-spacing:0.8px;">Hosting Specification</p>
+          <p style="margin:0; font-size:13px; line-height:22px; color:#202020;">
+            ${hostingSpecs.map((item) => `&#10003; ${escapeHtml(item)}`).join("<br>")}
+          </p>
+        </td>
+      </tr>` : ""}
+    </table>` : "";
 
   const bodyHtml = `
     <h1 style="margin:0 0 4px; font-size:20px; color:#202020;">New Quote Request</h1>
