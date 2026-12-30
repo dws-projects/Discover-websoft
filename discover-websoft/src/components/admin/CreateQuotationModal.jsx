@@ -3,6 +3,7 @@ import { HiX } from "react-icons/hi";
 import useManagedServices from "../../hooks/useManagedServices";
 import { createAdminQuotation, downloadQuotationPdf } from "../../api/admin";
 import QuotationRenderer from "../plans/quotation/QuotationRenderer";
+import CustomSelect from "../plans/quotation/CustomSelect";
 
 function collectServicePlans(service) {
   if (!service) return [];
@@ -376,34 +377,30 @@ export default function CreateQuotationModal({ onClose, onCreated }) {
               <label className="block text-[12px] font-semibold text-[#202020]">
                 Service *
               </label>
-              <select
+              <CustomSelect
+                ariaLabel="Select service"
                 value={serviceSlug}
-                onChange={(e) => handleServiceChange(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-[#E7CF99] bg-white px-3 py-2 text-[13px] text-[#202020] outline-none focus:border-[#202020]"
-              >
-                {services.map((s) => (
-                  <option key={s.slug} value={s.slug}>
-                    {s.title}
-                  </option>
-                ))}
-              </select>
+                onChange={(val) => handleServiceChange(val)}
+                options={services.map((s) => ({ value: s.slug, label: s.title }))}
+                className="mt-1"
+                buttonClassName="flex h-10 w-full items-center justify-between gap-2 rounded-xl border border-[#E7CF99] bg-white px-3 text-left text-[13px] font-medium text-[#202020] hover:border-[#F5A623]"
+              />
             </div>
             <div>
               <label className="block text-[12px] font-semibold text-[#202020]">
                 Plan *
               </label>
-              <select
+              <CustomSelect
+                ariaLabel="Select plan"
                 value={planSlug}
-                onChange={(e) => handlePlanChange(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-[#E7CF99] bg-white px-3 py-2 text-[13px] text-[#202020] outline-none focus:border-[#202020]"
-              >
-                {availablePlans.map((p) => (
-                  <option key={p.slug} value={p.slug}>
-                    {p.name}
-                  </option>
-                ))}
-                <option value="custom-plan">Custom Plan</option>
-              </select>
+                onChange={(val) => handlePlanChange(val)}
+                options={[
+                  ...availablePlans.map((p) => ({ value: p.slug, label: p.name })),
+                  { value: "custom-plan", label: "Custom Plan" },
+                ]}
+                className="mt-1"
+                buttonClassName="flex h-10 w-full items-center justify-between gap-2 rounded-xl border border-[#E7CF99] bg-white px-3 text-left text-[13px] font-medium text-[#202020] hover:border-[#F5A623]"
+              />
             </div>
           </div>
 

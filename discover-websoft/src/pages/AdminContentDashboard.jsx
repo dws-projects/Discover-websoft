@@ -24,6 +24,7 @@ import {
   updateAdminBlogPost,
 } from "../api/admin";
 import { fetchShopConfig } from "../api/content";
+import CustomSelect from "../components/plans/quotation/CustomSelect";
 
 function LivePlanPreview({ name, tag, price, description, image, imageTitle, imageAlt, deliverables = [] }) {
   return (
@@ -597,27 +598,26 @@ export default function AdminContentDashboard() {
               </div>
               {/* Compact mobile dropdown selector so admin doesn't scroll past all services */}
               <div className="lg:hidden">
-                <select
-                  aria-label="Select service"
+                <CustomSelect
+                  ariaLabel="Select service"
                   value={expandedService || services[0]?.slug || ""}
-                  onChange={(e) => {
-                    setExpandedService(e.target.value);
+                  onChange={(val) => {
+                    setExpandedService(val);
                     setSelectedPlanKey("");
                     setSelectedSubKey("");
                   }}
-                  className="h-10 w-full rounded-lg border border-white/20 bg-[#2D2C2C] px-3 text-sm font-semibold text-white outline-none focus:border-[#F5A623]"
-                >
-                  {services.map((service) => (
-                    <option key={service.slug} value={service.slug}>
-                      {serviceEdits[service.slug]?.title ?? service.title}
-                    </option>
-                  ))}
-                  {customServices.map((cs) => (
-                    <option key={cs.slug} value={cs.slug}>
-                      {cs.title || "New Service"} (Custom)
-                    </option>
-                  ))}
-                </select>
+                  options={[
+                    ...services.map((service) => ({
+                      value: service.slug,
+                      label: serviceEdits[service.slug]?.title ?? service.title,
+                    })),
+                    ...customServices.map((cs) => ({
+                      value: cs.slug,
+                      label: `${cs.title || "New Service"} (Custom)`,
+                    })),
+                  ]}
+                  buttonClassName="flex h-10 w-full items-center justify-between gap-2 rounded-lg border border-white/20 bg-[#2D2C2C] px-3 text-left text-sm font-semibold text-white outline-none"
+                />
               </div>
               <input
                 value={pricingSearch}
@@ -727,22 +727,25 @@ export default function AdminContentDashboard() {
                           <p className="mt-0.5 text-xs text-black">{edit.category ?? service.category}</p>
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
-                          <label className="flex items-center gap-2 rounded-xl border border-[#E7CF99] bg-[#FDF6E8] px-3 py-1.5 text-xs font-bold text-[#202020]">
+                          <div className="flex items-center gap-2 rounded-xl border border-[#E7CF99] bg-[#FDF6E8] px-3 py-1 text-xs font-bold text-[#202020]">
                             <span>GST:</span>
-                            <select
+                            <CustomSelect
+                              ariaLabel="GST display mode"
                               value={serviceEdits._gstMode || "exclusive"}
-                              onChange={(e) =>
+                              onChange={(val) =>
                                 setServiceEdits((prev) => ({
                                   ...prev,
-                                  _gstMode: e.target.value,
+                                  _gstMode: val,
                                 }))
                               }
-                              className="bg-transparent text-xs font-bold text-[#A66A0A] outline-none"
-                            >
-                              <option value="exclusive">Exclusive (+ 18% GST)</option>
-                              <option value="inclusive">Inclusive (Incl. GST)</option>
-                            </select>
-                          </label>
+                              options={[
+                                { value: "exclusive", label: "Exclusive (+ 18% GST)" },
+                                { value: "inclusive", label: "Inclusive (Incl. GST)" },
+                              ]}
+                              buttonClassName="flex h-7 items-center gap-1.5 bg-transparent text-xs font-bold text-[#A66A0A] outline-none"
+                              menuClassName="min-w-[185px]"
+                            />
+                          </div>
                           {edit.hidden ? (
                             <button type="button" onClick={() => updateServiceField(service.slug, "hidden", false)} className="rounded-xl border border-[#E7CF99] bg-[#FDF6E8] px-3.5 py-2 text-xs font-bold text-[#202020] hover:bg-[#FFE9B9]">
                               Restore Service
@@ -866,12 +869,19 @@ export default function AdminContentDashboard() {
                           <div className="grid gap-3 rounded-xl border border-[#E7CF99] bg-[#FDF6E8] p-4 sm:grid-cols-3">
                             <div className="sm:col-span-3 text-xs font-bold text-[#202020]">Conditional Discount Rule (for Customised Quotation)</div>
                             <label className="block text-xs font-semibold text-[#202020]">Min Subtotal (₹)<input type="number" min="0" value={edit.discountRule?.minAmount ?? ""} onChange={(e) => updateServiceField(service.slug, "discountRule", { ...(edit.discountRule || {}), minAmount: e.target.value === "" ? "" : Number(e.target.value) })} placeholder="e.g. 25000" className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-1.5 text-xs" /></label>
-                            <label className="block text-xs font-semibold text-[#202020]">Discount Type
-                              <select value={edit.discountRule?.discountType || "percent"} onChange={(e) => updateServiceField(service.slug, "discountRule", { ...(edit.discountRule || {}), discountType: e.target.value })} className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-1.5 text-xs">
-                                <option value="percent">% Off</option>
-                                <option value="flat">Flat ₹ Off</option>
-                              </select>
-                            </label>
+                            <div className="block text-xs font-semibold text-[#202020]">Discount Type
+                              <CustomSelect
+                                ariaLabel="Discount type"
+                                value={edit.discountRule?.discountType || "percent"}
+                                onChange={(val) => updateServiceField(service.slug, "discountRule", { ...(edit.discountRule || {}), discountType: val })}
+                                options={[
+                                  { value: "percent", label: "% Off" },
+                                  { value: "flat", label: "Flat ₹ Off" },
+                                ]}
+                                className="mt-1"
+                                buttonClassName="flex h-8 w-full items-center justify-between gap-2 rounded-lg border border-[#E7CF99] bg-white px-3 text-left text-xs font-semibold text-[#202020]"
+                              />
+                            </div>
                             <label className="block text-xs font-semibold text-[#202020]">Discount Value<input type="number" min="0" value={edit.discountRule?.discountValue ?? ""} onChange={(e) => updateServiceField(service.slug, "discountRule", { ...(edit.discountRule || {}), discountValue: e.target.value === "" ? "" : Number(e.target.value) })} placeholder="e.g. 10" className="mt-1 w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-1.5 text-xs" /></label>
                           </div>
 
@@ -1113,27 +1123,27 @@ export default function AdminContentDashboard() {
                       {shopSubTab === "subservices" && activeSub && (
                         <div className="space-y-5">
                           <div className="flex flex-wrap items-end justify-between gap-4 rounded-xl bg-[#FDF6E8] p-4">
-                            <label className="block min-w-[220px] flex-1 text-xs font-bold text-[#202020]">
+                            <div className="block min-w-[220px] flex-1 text-xs font-bold text-[#202020]">
                               Choose Sub-Service ({subServices.length})
-                              <select
+                              <CustomSelect
+                                ariaLabel="Choose sub-service"
                                 value={activeSubKey}
-                                onChange={(e) => {
-                                  setSelectedSubKey(e.target.value);
+                                onChange={(val) => {
+                                  setSelectedSubKey(val);
                                   setSelectedSubPlanKey("");
                                 }}
-                                className="mt-1.5 h-10 w-full rounded-lg border border-[#E7CF99] bg-white px-3 text-sm font-bold text-[#202020] outline-none"
-                              >
-                                {subServices.map((sub) => {
+                                options={subServices.map((sub) => {
                                   const sKey = subServicePriceKey(service, sub);
                                   const sEdit = edit.subServices?.[sKey] || {};
-                                  return (
-                                    <option key={sKey} value={sKey}>
-                                      {sEdit.title ?? sub.title}
-                                    </option>
-                                  );
+                                  return {
+                                    value: sKey,
+                                    label: sEdit.title ?? sub.title,
+                                  };
                                 })}
-                              </select>
-                            </label>
+                                className="mt-1.5"
+                                buttonClassName="flex h-10 w-full items-center justify-between gap-2 rounded-lg border border-[#E7CF99] bg-white px-3 text-left text-sm font-bold text-[#202020] outline-none"
+                              />
+                            </div>
 
                             {(() => {
                               const subPlans = activeSub.plans || [];
@@ -1310,10 +1320,17 @@ export default function AdminContentDashboard() {
                               <div className="flex flex-wrap items-center gap-2 text-xs">
                                 <span className="font-bold text-[#202020]">Discount if ≥ ₹</span>
                                 <input type="number" min="0" value={sub.discountRule?.minAmount ?? ""} onChange={(e) => { const next = [...customServices]; const subs = [...cs.subServices]; subs[subIdx] = { ...sub, discountRule: { ...(sub.discountRule || {}), minAmount: e.target.value === "" ? "" : Number(e.target.value) } }; next[sIdx] = { ...cs, subServices: subs }; setCustomServices(next); }} placeholder="20000" className="w-20 rounded border border-[#E7CF99] px-2 py-1 text-xs" />
-                                <select value={sub.discountRule?.discountType || "percent"} onChange={(e) => { const next = [...customServices]; const subs = [...cs.subServices]; subs[subIdx] = { ...sub, discountRule: { ...(sub.discountRule || {}), discountType: e.target.value } }; next[sIdx] = { ...cs, subServices: subs }; setCustomServices(next); }} className="rounded border border-[#E7CF99] px-2 py-1 text-xs">
-                                  <option value="percent">% Off</option>
-                                  <option value="flat">₹ Off</option>
-                                </select>
+                                <CustomSelect
+                                  ariaLabel="Sub-service discount type"
+                                  value={sub.discountRule?.discountType || "percent"}
+                                  onChange={(val) => { const next = [...customServices]; const subs = [...cs.subServices]; subs[subIdx] = { ...sub, discountRule: { ...(sub.discountRule || {}), discountType: val } }; next[sIdx] = { ...cs, subServices: subs }; setCustomServices(next); }}
+                                  options={[
+                                    { value: "percent", label: "% Off" },
+                                    { value: "flat", label: "₹ Off" },
+                                  ]}
+                                  buttonClassName="flex h-7 items-center gap-1 rounded border border-[#E7CF99] bg-white px-2 text-xs font-semibold text-[#202020]"
+                                  menuClassName="min-w-[110px]"
+                                />
                                 <input type="number" min="0" value={sub.discountRule?.discountValue ?? ""} onChange={(e) => { const next = [...customServices]; const subs = [...cs.subServices]; subs[subIdx] = { ...sub, discountRule: { ...(sub.discountRule || {}), discountValue: e.target.value === "" ? "" : Number(e.target.value) } }; next[sIdx] = { ...cs, subServices: subs }; setCustomServices(next); }} placeholder="10" className="w-16 rounded border border-[#E7CF99] px-2 py-1 text-xs" />
                               </div>
                             </div>

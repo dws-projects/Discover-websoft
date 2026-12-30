@@ -6,7 +6,11 @@ export default function CustomSelect({
   options = [],
   onChange,
   ariaLabel,
+  name,
+  disabled = false,
   className = "",
+  buttonClassName = "",
+  menuClassName = "",
 }) {
   const [open, setOpen] = useState(false);
   const containerRef = useRef(null);
@@ -21,36 +25,44 @@ export default function CustomSelect({
     return () => document.removeEventListener("mousedown", handleOutside);
   }, []);
 
-  const selected = options.find((opt) => String(opt.value) === String(value)) || options[0];
+  const selected =
+    options.find((opt) => String(opt.value) === String(value)) || options[0];
 
   return (
     <div ref={containerRef} className={`relative ${className}`}>
+      {name && <input type="hidden" name={name} value={value ?? ""} />}
       <button
         type="button"
+        disabled={disabled}
         aria-label={ariaLabel}
         aria-expanded={open}
-        onClick={() => setOpen((v) => !v)}
-        className={`flex h-10 w-full items-center justify-between gap-2 rounded-xl border px-3.5 text-left text-[13px] font-semibold transition ${
-          open
-            ? "border-[#202020] bg-[#FFF4DB] text-[#202020] shadow-sm"
-            : "border-[#D8B979] bg-[#FFF8E8] text-[#202020] hover:border-[#F5A623]"
-        }`}
+        onClick={() => !disabled && setOpen((v) => !v)}
+        className={
+          buttonClassName ||
+          `flex h-10 w-full items-center justify-between gap-2 rounded-xl border px-3.5 text-left text-[13px] font-semibold transition disabled:opacity-60 ${
+            open
+              ? "border-[#202020] bg-[#FFF4DB] text-[#202020] shadow-sm"
+              : "border-[#D8B979] bg-[#FFF8E8] text-[#202020] hover:border-[#F5A623]"
+          }`
+        }
       >
         <span className="truncate">{selected?.label}</span>
         <HiChevronDown
-          className={`shrink-0 text-base text-[#754A08] transition-transform duration-200 ${
+          className={`shrink-0 text-base transition-transform duration-200 ${
             open ? "rotate-180" : ""
           }`}
         />
       </button>
 
       {open && (
-        <div className="absolute left-0 right-0 z-50 mt-1.5 max-h-60 overflow-y-auto rounded-xl border border-[#D8B979] bg-[#FFFDF7] p-1 shadow-[0_12px_28px_rgba(32,32,32,.16)]">
+        <div
+          className={`absolute left-0 right-0 z-50 mt-1.5 max-h-60 overflow-y-auto rounded-xl border border-[#D8B979] bg-[#FFFDF7] p-1 shadow-[0_12px_28px_rgba(32,32,32,.16)] ${menuClassName}`}
+        >
           {options.map((opt) => {
             const isSelected = String(opt.value) === String(value);
             return (
               <button
-                key={opt.value}
+                key={String(opt.value)}
                 type="button"
                 onClick={() => {
                   onChange(opt.value);

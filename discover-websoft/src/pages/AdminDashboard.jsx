@@ -8,6 +8,7 @@ import {
 import AdminChatPanel from "../components/admin/AdminChatPanel";
 import QuotationActionsModal from "../components/admin/QuotationActionsModal";
 import CreateQuotationModal from "../components/admin/CreateQuotationModal";
+import CustomSelect from "../components/plans/quotation/CustomSelect";
 
 const STATUS_STYLES = {
   pending: "bg-[#FDECC8] text-[#8A6D1E]",
@@ -201,22 +202,20 @@ export default function AdminDashboard() {
                       {q.grandTotal ? `₹${q.grandTotal.toLocaleString()}` : "-"}
                     </td>
                     <td className="px-5 py-4 align-top">
-                      <select
+                      <CustomSelect
+                        ariaLabel="Quotation status"
                         value={q.status}
                         disabled={updatingId === q._id}
-                        onChange={(e) =>
-                          handleStatusChange(q._id, e.target.value)
-                        }
-                        className={`rounded-full border-0 px-3 py-1.5 text-[12px] font-semibold capitalize outline-none disabled:opacity-60 ${
+                        onChange={(val) => handleStatusChange(q._id, val)}
+                        options={STATUS_OPTIONS.map((s) => ({
+                          value: s,
+                          label: s.charAt(0).toUpperCase() + s.slice(1),
+                        }))}
+                        buttonClassName={`inline-flex items-center gap-1.5 rounded-full border-0 px-3 py-1.5 text-[12px] font-semibold capitalize outline-none disabled:opacity-60 ${
                           STATUS_STYLES[q.status] || STATUS_STYLES.pending
                         }`}
-                      >
-                        {STATUS_OPTIONS.map((s) => (
-                          <option key={s} value={s}>
-                            {s}
-                          </option>
-                        ))}
-                      </select>
+                        menuClassName="min-w-[140px]"
+                      />
                     </td>
                     <td className="px-5 py-4 align-top">
                       <div className="flex flex-col gap-2">

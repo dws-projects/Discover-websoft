@@ -1,4 +1,5 @@
 import { useState } from "react";
+import CustomSelect from "./plans/quotation/CustomSelect";
 
 // Predefined list of countries with their international dial codes, for
 // use in phone number inputs so people don't have to type their country
@@ -227,20 +228,17 @@ export default function PhoneInput({
   return (
     <div>
       <div className="flex gap-2">
-        <select
+        <CustomSelect
+          ariaLabel="Country code"
           value={dialCode}
-          onChange={(e) => {
-            emit(e.target.value, localNumber);
-          }}
-          className={selectClasses}
-          aria-label="Country code"
-        >
-          {COUNTRY_CODES.map((c) => (
-            <option key={c.iso} value={c.dialCode}>
-              {c.iso} {c.dialCode}
-            </option>
-          ))}
-        </select>
+          onChange={(val) => emit(val, localNumber)}
+          options={COUNTRY_CODES.map((c) => ({
+            value: c.dialCode,
+            label: `${c.iso} ${c.dialCode}`,
+          }))}
+          buttonClassName={`${selectClasses} flex items-center justify-between gap-1`}
+          menuClassName="min-w-[130px]"
+        />
 
         <input
           type="tel"

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { HiOutlineLocationMarker, HiOutlineMail, HiOutlinePhone, HiOutlineClock, HiArrowRight } from "react-icons/hi";
+import CustomSelect from "../components/plans/quotation/CustomSelect";
 
 const contactDetails = [
   { icon: HiOutlinePhone, label: "Call our team", value: "+91 74899-63385", href: "tel:+917489963385", note: "Mon–Sat, 10:00 AM–7:00 PM" },
@@ -10,6 +11,7 @@ const contactDetails = [
 
 export default function Contact() {
   const [draftReady, setDraftReady] = useState(false);
+  const [selectedService, setSelectedService] = useState("");
 
   function handleSubmit(event) {
     event.preventDefault();
@@ -70,7 +72,7 @@ export default function Contact() {
               <label className="text-sm font-semibold">Your name <span className="text-[#B45309]">*</span><input required name="name" autoComplete="name" className="mt-2 h-12 w-full rounded-lg border border-[#DCCBA8] bg-[#FFFCF5] px-3 text-base font-normal text-black outline-none transition focus:border-[#C88511] focus:ring-2 focus:ring-[#F5A623]/25" /></label>
               <label className="text-sm font-semibold">Email address <span className="text-[#B45309]">*</span><input required type="email" name="email" autoComplete="email" className="mt-2 h-12 w-full rounded-lg border border-[#DCCBA8] bg-[#FFFCF5] px-3 text-base font-normal text-black outline-none transition focus:border-[#C88511] focus:ring-2 focus:ring-[#F5A623]/25" /></label>
               <label className="text-sm font-semibold">Phone number<input type="tel" name="phone" autoComplete="tel" className="mt-2 h-12 w-full rounded-lg border border-[#DCCBA8] bg-[#FFFCF5] px-3 text-base font-normal text-black outline-none transition focus:border-[#C88511] focus:ring-2 focus:ring-[#F5A623]/25" /></label>
-              <label className="text-sm font-semibold">Service you’re interested in<select name="service" defaultValue="" className="mt-2 h-12 w-full rounded-lg border border-[#DCCBA8] bg-[#FFFCF5] px-3 text-base font-normal text-black outline-none focus:border-[#C88511] focus:ring-2 focus:ring-[#F5A623]/25"><option value="">Choose a service</option><option>Website design and development</option><option>E-commerce</option><option>Digital marketing</option><option>SEO</option><option>Graphic design</option><option>Other</option></select></label>
+              <div className="text-sm font-semibold">Service you’re interested in<CustomSelect name="service" ariaLabel="Service you are interested in" value={selectedService} onChange={setSelectedService} options={[{ value: "", label: "Choose a service" }, { value: "Website design and development", label: "Website design and development" }, { value: "E-commerce", label: "E-commerce" }, { value: "Digital marketing", label: "Digital marketing" }, { value: "SEO", label: "SEO" }, { value: "Graphic design", label: "Graphic design" }, { value: "Other", label: "Other" }]} className="mt-2" buttonClassName="flex h-12 w-full items-center justify-between gap-2 rounded-lg border border-[#DCCBA8] bg-[#FFFCF5] px-3 text-base font-normal text-black outline-none transition hover:border-[#C88511]" /></div>
               <label className="text-sm font-semibold sm:col-span-2">How can we help? <span className="text-[#B45309">*</span><textarea required name="message" rows="5" className="mt-2 w-full resize-y rounded-lg border border-[#DCCBA8] bg-[#FFFCF5] px-3 py-3 text-base font-normal text-black outline-none transition focus:border-[#C88511] focus:ring-2 focus:ring-[#F5A623]/25" /></label>
             </div>
             {draftReady && <p role="status" className="mt-4 text-sm font-medium text-[#754A08]">Your email draft is ready. Send it from your email app to contact our team.</p>}
