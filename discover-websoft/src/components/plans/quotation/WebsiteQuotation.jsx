@@ -53,7 +53,6 @@ export default function WebsiteQuotation({
   return (
     <div
       className="
-        overflow-hidden
         rounded-[28px]
         border
         border-[#E6C980]
@@ -248,7 +247,7 @@ export default function WebsiteQuotation({
       =========================== */}
 
       <div
-        className="border-b border-[#E7CF99] bg-[#F7D38A] px-8 py-8"
+        className="rounded-t-[28px] border-b border-[#E7CF99] bg-[#F7D38A] px-8 py-8"
       >
         <div
           className="grid"
@@ -435,7 +434,7 @@ export default function WebsiteQuotation({
     </div>
     
   ))}
-  <div className="flex items-center justify-between border-t border-[#E7CF99] px-6 py-4">
+  <div className="flex items-center justify-between rounded-b-[28px] border-t border-[#E7CF99] px-6 py-4">
 
   <p className="text-[14px] font-bold tracking-[1px] text-[#3D3D3D] uppercase">
     Extra Page Charges:

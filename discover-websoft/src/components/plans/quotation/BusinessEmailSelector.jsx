@@ -4,6 +4,7 @@ import {
   getBusinessEmailTier,
 } from "../../../data/domainPricing";
 import { useGstMode } from "../../../hooks/useManagedServices";
+import CustomSelect from "./CustomSelect";
 
 export default function BusinessEmailSelector({
   tierId = "5gb",
@@ -18,34 +19,34 @@ export default function BusinessEmailSelector({
   const activeTier = getBusinessEmailTier(tierId);
   const totalPrice = getBusinessEmailPrice(tierId, years, count);
 
+  const tierOptions = BUSINESS_EMAIL_TIERS.map((tier) => ({
+    value: tier.id,
+    label: tier.label,
+  }));
+
+  const yearOptions = [1, 2, 3, 4].map((yr) => ({
+    value: yr,
+    label: `Year ${yr} — ₹${activeTier.prices[yr].toLocaleString()} (${gstSuffix})`,
+  }));
+
   return (
     <div className="flex w-full flex-wrap items-center justify-between gap-3">
       <div className="flex flex-1 flex-wrap items-center gap-2.5">
-        <select
-          aria-label="Select business email storage"
+        <CustomSelect
+          ariaLabel="Select business email storage"
           value={activeTier.id}
-          onChange={(e) => onChangeTier?.(e.target.value)}
-          className="h-10 min-w-[150px] rounded-xl border border-[#D8B979] bg-[#FFF8E8] px-3 text-[13px] font-semibold text-[#202020] outline-none transition focus:border-[#202020]"
-        >
-          {BUSINESS_EMAIL_TIERS.map((tier) => (
-            <option key={tier.id} value={tier.id}>
-              {tier.label}
-            </option>
-          ))}
-        </select>
+          options={tierOptions}
+          onChange={(val) => onChangeTier?.(val)}
+          className="min-w-[155px]"
+        />
 
-        <select
-          aria-label="Select business email duration"
+        <CustomSelect
+          ariaLabel="Select business email duration"
           value={Number(years || 1)}
-          onChange={(e) => onChangeYears?.(Number(e.target.value))}
-          className="h-10 min-w-[175px] rounded-xl border border-[#D8B979] bg-[#FFF8E8] px-3 text-[13px] font-semibold text-[#202020] outline-none transition focus:border-[#202020]"
-        >
-          {[1, 2, 3, 4].map((yr) => (
-            <option key={yr} value={yr}>
-              Year {yr} — ₹{activeTier.prices[yr].toLocaleString()} ({gstSuffix})
-            </option>
-          ))}
-        </select>
+          options={yearOptions}
+          onChange={(val) => onChangeYears?.(Number(val))}
+          className="min-w-[185px]"
+        />
 
         <div className="flex items-center gap-1.5">
           <span className="text-[11px] font-bold uppercase tracking-wide text-[#202020]">

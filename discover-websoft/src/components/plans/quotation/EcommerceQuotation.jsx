@@ -53,7 +53,6 @@ export default function EcommerceQuotation({
     <div
       style={{ minWidth: "560px" }}
       className="
-        overflow-hidden
         rounded-[28px]
         border
         border-[#E6C980]
@@ -65,7 +64,7 @@ export default function EcommerceQuotation({
             HEADER
       ====================================== */}
 
-      <div className="border-b border-[#E7CF99] bg-[#F7D38A] px-8 py-8">
+      <div className="rounded-t-[28px] border-b border-[#E7CF99] bg-[#F7D38A] px-8 py-8">
         <div
           className="grid"
           style={{

@@ -1,5 +1,6 @@
 import { DOMAIN_DURATIONS, getDomainPrice } from "../../../data/domainPricing";
 import { useGstMode } from "../../../hooks/useManagedServices";
+import CustomSelect from "./CustomSelect";
 
 export default function DomainDurationSelector({
   domainYears = 1,
@@ -9,20 +10,20 @@ export default function DomainDurationSelector({
   const gstSuffix = gstMode === "inclusive" ? "Incl. GST" : "+ GST";
   const selectedPrice = getDomainPrice(domainYears);
 
+  const options = DOMAIN_DURATIONS.map((option) => ({
+    value: option.years,
+    label: `${option.label} — ₹${option.price.toLocaleString()} (${gstSuffix})`,
+  }));
+
   return (
     <div className="flex w-full flex-wrap items-center justify-between gap-3">
-      <select
-        aria-label="Select domain duration"
+      <CustomSelect
+        ariaLabel="Select domain duration"
         value={Number(domainYears || 1)}
-        onChange={(e) => onChange(Number(e.target.value))}
-        className="h-10 min-w-[210px] flex-1 rounded-xl border border-[#D8B979] bg-[#FFF8E8] px-3.5 text-[13px] font-semibold text-[#202020] outline-none transition focus:border-[#202020] sm:max-w-[300px]"
-      >
-        {DOMAIN_DURATIONS.map((option) => (
-          <option key={option.years} value={option.years}>
-            {option.label} — ₹{option.price.toLocaleString()} ({gstSuffix})
-          </option>
-        ))}
-      </select>
+        options={options}
+        onChange={(val) => onChange(Number(val))}
+        className="min-w-[210px] flex-1 sm:max-w-[300px]"
+      />
 
       <div className="flex items-center gap-2">
         <span className="text-[15px] font-bold text-[#202020]">

@@ -6,6 +6,7 @@ import {
   getWebsiteHostingPrice,
 } from "../../../data/domainPricing";
 import { useGstMode } from "../../../hooks/useManagedServices";
+import CustomSelect from "./CustomSelect";
 
 export default function HostingSelector({
   mode = "website",
@@ -21,34 +22,34 @@ export default function HostingSelector({
     const activePlan = getEcommerceHostingPlan(ecommerceHostingPlan);
     const selectedPrice = getEcommerceHostingPrice(activePlan.id, hostingYears);
 
+    const planOptions = ECOMMERCE_HOSTING_PLANS.map((plan) => ({
+      value: plan.id,
+      label: `${plan.name} [${plan.limitLabel}]`,
+    }));
+
+    const yearOptions = [1, 2, 3, 4].map((years) => ({
+      value: years,
+      label: `Year ${years} — ₹${activePlan.prices[years].toLocaleString()} (${gstSuffix})`,
+    }));
+
     return (
       <div className="flex w-full flex-wrap items-center justify-between gap-3">
         <div className="flex flex-1 flex-wrap items-center gap-2.5">
-          <select
-            aria-label="Select e-commerce hosting plan"
+          <CustomSelect
+            ariaLabel="Select e-commerce hosting plan"
             value={activePlan.id}
-            onChange={(e) => onChangePlan?.(e.target.value)}
-            className="h-10 min-w-[200px] flex-1 rounded-xl border border-[#D8B979] bg-[#FFF8E8] px-3 text-[13px] font-semibold text-[#202020] outline-none transition focus:border-[#202020] sm:max-w-[230px]"
-          >
-            {ECOMMERCE_HOSTING_PLANS.map((plan) => (
-              <option key={plan.id} value={plan.id}>
-                {plan.name} [{plan.limitLabel}]
-              </option>
-            ))}
-          </select>
+            options={planOptions}
+            onChange={(val) => onChangePlan?.(val)}
+            className="min-w-[200px] flex-1 sm:max-w-[235px]"
+          />
 
-          <select
-            aria-label="Select hosting duration"
+          <CustomSelect
+            ariaLabel="Select hosting duration"
             value={Number(hostingYears || 1)}
-            onChange={(e) => onChangeYears?.(Number(e.target.value))}
-            className="h-10 min-w-[175px] flex-1 rounded-xl border border-[#D8B979] bg-[#FFF8E8] px-3 text-[13px] font-semibold text-[#202020] outline-none transition focus:border-[#202020] sm:max-w-[210px]"
-          >
-            {[1, 2, 3, 4].map((years) => (
-              <option key={years} value={years}>
-                Year {years} — ₹{activePlan.prices[years].toLocaleString()} ({gstSuffix})
-              </option>
-            ))}
-          </select>
+            options={yearOptions}
+            onChange={(val) => onChangeYears?.(Number(val))}
+            className="min-w-[180px] flex-1 sm:max-w-[220px]"
+          />
         </div>
 
         <div className="flex items-center gap-2">
@@ -64,21 +65,20 @@ export default function HostingSelector({
   }
 
   const selectedPrice = getWebsiteHostingPrice(hostingYears);
+  const websiteOptions = WEBSITE_HOSTING_DURATIONS.map((option) => ({
+    value: option.years,
+    label: `${option.label} — ₹${option.price.toLocaleString()} (${gstSuffix})`,
+  }));
 
   return (
     <div className="flex w-full flex-wrap items-center justify-between gap-3">
-      <select
-        aria-label="Select hosting duration"
+      <CustomSelect
+        ariaLabel="Select hosting duration"
         value={Number(hostingYears || 1)}
-        onChange={(e) => onChangeYears?.(Number(e.target.value))}
-        className="h-10 min-w-[210px] flex-1 rounded-xl border border-[#D8B979] bg-[#FFF8E8] px-3.5 text-[13px] font-semibold text-[#202020] outline-none transition focus:border-[#202020] sm:max-w-[300px]"
-      >
-        {WEBSITE_HOSTING_DURATIONS.map((option) => (
-          <option key={option.years} value={option.years}>
-            {option.label} — ₹{option.price.toLocaleString()} ({gstSuffix})
-          </option>
-        ))}
-      </select>
+        options={websiteOptions}
+        onChange={(val) => onChangeYears?.(Number(val))}
+        className="min-w-[210px] flex-1 sm:max-w-[300px]"
+      />
 
       <div className="flex items-center gap-2">
         <span className="text-[15px] font-bold text-[#202020]">
