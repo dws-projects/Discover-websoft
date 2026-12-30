@@ -98,6 +98,12 @@ mockups: 1,
 quantity: 1,
 
 selectedPlan: plan?.slug,
+    domainYears: 1,
+    hostingYears: 1,
+    ecommerceHostingPlan: "plan-1",
+    businessEmailTier: "5gb",
+    businessEmailYears: 1,
+    businessEmailCount: 1,
   };
 });
 

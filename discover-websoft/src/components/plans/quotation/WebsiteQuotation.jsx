@@ -1,3 +1,7 @@
+import DomainDurationSelector from "./DomainDurationSelector";
+import HostingSelector from "./HostingSelector";
+import BusinessEmailSelector from "./BusinessEmailSelector";
+
 function CustomRadio({ checked }) {
   return (
     <div
@@ -72,6 +76,58 @@ export default function WebsiteQuotation({
               </p>
             )}
 
+            {feature.id === "domain" ? (
+              <div className="mt-3">
+                <DomainDurationSelector
+                  domainYears={quotationSelection.domainYears || 1}
+                  onChange={(years) =>
+                    setQuotationSelection((prev) => ({
+                      ...prev,
+                      domainYears: years,
+                    }))
+                  }
+                />
+              </div>
+            ) : feature.id === "hosting" ? (
+              <div className="mt-3">
+                <HostingSelector
+                  mode="website"
+                  hostingYears={quotationSelection.hostingYears || 1}
+                  onChangeYears={(years) =>
+                    setQuotationSelection((prev) => ({
+                      ...prev,
+                      hostingYears: years,
+                    }))
+                  }
+                />
+              </div>
+            ) : feature.id === "businessEmail" ? (
+              <div className="mt-3">
+                <BusinessEmailSelector
+                  tierId={quotationSelection.businessEmailTier || "5gb"}
+                  years={quotationSelection.businessEmailYears || 1}
+                  count={quotationSelection.businessEmailCount ?? 1}
+                  onChangeTier={(tier) =>
+                    setQuotationSelection((prev) => ({
+                      ...prev,
+                      businessEmailTier: tier,
+                    }))
+                  }
+                  onChangeYears={(years) =>
+                    setQuotationSelection((prev) => ({
+                      ...prev,
+                      businessEmailYears: years,
+                    }))
+                  }
+                  onChangeCount={(count) =>
+                    setQuotationSelection((prev) => ({
+                      ...prev,
+                      businessEmailCount: count,
+                    }))
+                  }
+                />
+              </div>
+            ) : (
             <div className="mt-3 space-y-2">
               {service.plans.map((plan) => {
                 const value = plan.quotation?.values?.[feature.id] ?? 0;
@@ -100,7 +156,33 @@ export default function WebsiteQuotation({
                     <span className="flex items-center gap-2.5">
                       {feature.type === "included" ? (
                         <IncludedIcon />
-                      ) : (
+                      ) : feature.id === "businessEmail" ? (
+              <div className="mt-3">
+                <BusinessEmailSelector
+                  tierId={quotationSelection.businessEmailTier || "5gb"}
+                  years={quotationSelection.businessEmailYears || 1}
+                  count={quotationSelection.businessEmailCount ?? 1}
+                  onChangeTier={(tier) =>
+                    setQuotationSelection((prev) => ({
+                      ...prev,
+                      businessEmailTier: tier,
+                    }))
+                  }
+                  onChangeYears={(years) =>
+                    setQuotationSelection((prev) => ({
+                      ...prev,
+                      businessEmailYears: years,
+                    }))
+                  }
+                  onChangeCount={(count) =>
+                    setQuotationSelection((prev) => ({
+                      ...prev,
+                      businessEmailCount: count,
+                    }))
+                  }
+                />
+              </div>
+            ) : (
                         <CustomRadio checked={isSelected} />
                       )}
                       <span className="text-[13px] font-semibold text-[#202020]">
@@ -116,6 +198,7 @@ export default function WebsiteQuotation({
                 );
               })}
             </div>
+            )}
           </div>
         ))}
 
@@ -231,7 +314,68 @@ export default function WebsiteQuotation({
             PLAN VALUES
       ========================== */}
 
-      {service.plans.map((plan) => {
+      {feature.id === "domain" ? (
+        <div
+          className="flex items-center border-l border-[#E7CF99] px-5 py-4"
+          style={{ gridColumn: `span ${service.plans.length} / span ${service.plans.length}` }}
+        >
+          <DomainDurationSelector
+            domainYears={quotationSelection.domainYears || 1}
+            onChange={(years) =>
+              setQuotationSelection((prev) => ({
+                ...prev,
+                domainYears: years,
+              }))
+            }
+          />
+        </div>
+      ) : feature.id === "hosting" ? (
+        <div
+          className="flex items-center border-l border-[#E7CF99] px-5 py-4"
+          style={{ gridColumn: `span ${service.plans.length} / span ${service.plans.length}` }}
+        >
+          <HostingSelector
+            mode="website"
+            hostingYears={quotationSelection.hostingYears || 1}
+            onChangeYears={(years) =>
+              setQuotationSelection((prev) => ({
+                ...prev,
+                hostingYears: years,
+              }))
+            }
+          />
+        </div>
+      ) : feature.id === "businessEmail" ? (
+        <div
+          className="flex items-center border-l border-[#E7CF99] px-5 py-4"
+          style={{ gridColumn: `span ${service.plans.length} / span ${service.plans.length}` }}
+        >
+          <BusinessEmailSelector
+            tierId={quotationSelection.businessEmailTier || "5gb"}
+            years={quotationSelection.businessEmailYears || 1}
+            count={quotationSelection.businessEmailCount ?? 1}
+            onChangeTier={(tier) =>
+              setQuotationSelection((prev) => ({
+                ...prev,
+                businessEmailTier: tier,
+              }))
+            }
+            onChangeYears={(years) =>
+              setQuotationSelection((prev) => ({
+                ...prev,
+                businessEmailYears: years,
+              }))
+            }
+            onChangeCount={(count) =>
+              setQuotationSelection((prev) => ({
+                ...prev,
+                businessEmailCount: count,
+              }))
+            }
+          />
+        </div>
+      ) : (
+      service.plans.map((plan) => {
         const value =
           plan.quotation?.values?.[feature.id] ?? 0;
 
@@ -284,7 +428,8 @@ export default function WebsiteQuotation({
 )}
           </div>
         );
-      })}
+      })
+      )}
 
       
     </div>

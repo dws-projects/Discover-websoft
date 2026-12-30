@@ -3,6 +3,10 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { addToCart } from "../../features/cart/cartSlice";
+import {
+  ECOMMERCE_HOSTING_PLANS,
+  WEBSITE_HOSTING_DELIVERABLES,
+} from "../../data/domainPricing";
 import GetQuoteModal from "./GetQuoteModal";
 
 export default function ProductHero({
@@ -275,6 +279,48 @@ font-black
                 </div>
               ))}
             </div>
+            {serviceSlug === "website-design" && (
+              <div className="mt-5 rounded-2xl border border-[#E7CF99] bg-[#FFF8E8] p-4">
+                <p className="text-[12px] font-bold uppercase tracking-wider text-[#A66A0A]">
+                  Basic Hosting Deliverables
+                </p>
+                <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {WEBSITE_HOSTING_DELIVERABLES.map((item) => (
+                    <div key={item} className="flex items-center gap-2 text-[13px] font-medium text-[#202020]">
+                      <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 border-[#F5A623] text-[9px] font-bold text-[#F5A623]">
+                        ✓
+                      </span>
+                      <span>{item}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {serviceSlug === "ecommerce-website" && (
+              <div className="mt-5 rounded-2xl border border-[#E7CF99] bg-[#FFF8E8] p-4">
+                <p className="text-[12px] font-bold uppercase tracking-wider text-[#A66A0A]">
+                  E-Commerce Hosting Plan Deliverables
+                </p>
+                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                  {ECOMMERCE_HOSTING_PLANS.map((hp) => (
+                    <div key={hp.id} className="rounded-xl border border-[#E7CF99] bg-white/80 p-3">
+                      <p className="text-[12px] font-bold text-[#202020]">
+                        E-Commerce - {hp.name} <span className="text-[#A66A0A]">[{hp.limitLabel}]</span>
+                      </p>
+                      <ul className="mt-1.5 space-y-1">
+                        {hp.deliverables.map((d) => (
+                          <li key={d} className="flex items-center gap-1.5 text-[11.5px] text-[#202020]">
+                            <span className="font-bold text-[#F5A623]">✓</span>
+                            <span>{d}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* ================================

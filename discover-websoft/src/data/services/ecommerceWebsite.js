@@ -16,7 +16,7 @@ const ecommerceWebsite = {
 
   category: "E-Commerce Website",
 
-  price: 31400,
+  price: 18400,
 
   pageTitle: "E-Commerce Website Cost",
 
@@ -76,7 +76,7 @@ const ecommerceWebsite = {
 
       image: service3,
 
-      price: 31400,
+      price: 18400,
 
       description:
         "A complete online store for startups with responsive design, secure checkout, product management, and WhatsApp order integration.",
@@ -94,8 +94,8 @@ const ecommerceWebsite = {
 
       quotation: {
         values: {
-          website: 21400,
-          domain: 1500,
+          website: 18400,
+          domain: 2000,
           hosting: 8500,
           businessEmail: "Included",
         },
@@ -133,7 +133,7 @@ const ecommerceWebsite = {
 
       image: service3,
 
-      price: 41400,
+      price: 24400,
 
       description:
         "Designed for growing businesses requiring larger catalogs, enhanced UI, customer accounts, and advanced store functionality.",
@@ -152,8 +152,8 @@ const ecommerceWebsite = {
 
       quotation: {
         values: {
-          website: 31400,
-          domain: 1500,
+          website: 24400,
+          domain: 2000,
           hosting: 8500,
           businessEmail: "Included",
         },
@@ -191,7 +191,7 @@ const ecommerceWebsite = {
 
       image: service3,
 
-      price: 51400,
+      price: 34400,
 
       description:
         "Enterprise-grade e-commerce solution with advanced automation, integrations, premium UI, and high-performance architecture.",
@@ -211,8 +211,8 @@ const ecommerceWebsite = {
 
       quotation: {
         values: {
-          website: 41400,
-          domain: 1500,
+          website: 34400,
+          domain: 2000,
           hosting: 8500,
           businessEmail: "Included",
         },

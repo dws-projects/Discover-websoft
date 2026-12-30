@@ -14,7 +14,7 @@ const websiteDesign = {
   ],
   category: "Website Designing",
 
-  price: 24400,
+  price: 12400,
 
   pageTitle: "Website Design Cost",
 
@@ -64,7 +64,7 @@ const websiteDesign = {
       name: "Standard Landing Page",
       subtitle: "Standard Plan",
     
-      price: 24400,
+      price: 12400,
     
       tag: "STANDARD",
     
@@ -75,7 +75,7 @@ const websiteDesign = {
     
       deliverables: [
         "Admin Panel",
-        "10–15 Pages Website",
+        "5–10 Pages Website",
         "Fully Responsive Design",
         "Product / Service Pages",
         "Inquiry Form",
@@ -84,7 +84,7 @@ const websiteDesign = {
         "Google Map",
       ],
     features: {
-      pages: "10 Pages",
+      pages: "5–10 Pages",
       responsive: true,
       adminPanel: true,
       whatsapp: true,
@@ -97,8 +97,8 @@ const websiteDesign = {
     },
     quotation: {
       values: {
-        website: 18400,
-        domain: 1500,
+        website: 12400,
+        domain: 2000,
         hosting: 4500,
         businessEmail: "Included",
       },
@@ -118,7 +118,7 @@ const websiteDesign = {
       name: "Premium Landing Page",
       subtitle: "Premium",
     
-      price: 34400,
+      price: 18400,
     
       tag: "",
     
@@ -129,7 +129,7 @@ const websiteDesign = {
     
       deliverables: [
         "Admin Panel",
-        "15–20 Pages Website",
+        "10–15 Pages Website",
         "Fully Responsive Design",
         "Product / Service Pages",
         "Inquiry Form",
@@ -141,7 +141,7 @@ const websiteDesign = {
       ],
     
       features: {
-        pages: "20 Pages",
+        pages: "10–15 Pages",
         responsive: true,
         adminPanel: true,
         whatsapp: true,
@@ -155,9 +155,9 @@ const websiteDesign = {
     
       quotation: {
         values: {
-          website: 24400,
-          domain: 1500,
-          hosting: 8500,
+          website: 18400,
+          domain: 2000,
+          hosting: 4500,
           businessEmail: "Included",
         },
     
@@ -177,7 +177,7 @@ const websiteDesign = {
       name: "Advanced Landing Page",
       subtitle: "Advanced",
     
-      price: 44400,
+      price: 24400,
     
       tag: "Popular",
     
@@ -188,7 +188,7 @@ const websiteDesign = {
     
       deliverables: [
         "Admin Panel",
-        "25+ Pages Website",
+        "15–20 Pages Website",
         "Fully Responsive Design",
         "Product / Service Pages",
         "Inquiry Form",
@@ -202,7 +202,7 @@ const websiteDesign = {
       ],
     
       features: {
-        pages: "Unlimited",
+        pages: "15–20 Pages",
         responsive: true,
         adminPanel: true,
         whatsapp: true,
@@ -216,9 +216,9 @@ const websiteDesign = {
     
       quotation: {
         values: {
-          website: 34400,
-          domain: 1500,
-          hosting: 8500,
+          website: 24400,
+          domain: 2000,
+          hosting: 4500,
           businessEmail: "Included",
         },
     

@@ -1,3 +1,7 @@
+import DomainDurationSelector from "./DomainDurationSelector";
+import HostingSelector from "./HostingSelector";
+import BusinessEmailSelector from "./BusinessEmailSelector";
+
 function CustomRadio({ checked }) {
   return (
     <div
@@ -116,7 +120,75 @@ export default function EcommerceQuotation({
 
             {/* Right Columns */}
 
-            {service.plans.map((plan) => {
+            {feature.id === "domain" ? (
+              <div
+                className="flex items-center border-l border-[#E7CF99] px-5 py-4"
+                style={{ gridColumn: `span ${service.plans.length} / span ${service.plans.length}` }}
+              >
+                <DomainDurationSelector
+                  domainYears={quotationSelection.domainYears || 1}
+                  onChange={(years) =>
+                    setQuotationSelection((prev) => ({
+                      ...prev,
+                      domainYears: years,
+                    }))
+                  }
+                />
+              </div>
+            ) : feature.id === "hosting" ? (
+              <div
+                className="flex items-center border-l border-[#E7CF99] px-5 py-4"
+                style={{ gridColumn: `span ${service.plans.length} / span ${service.plans.length}` }}
+              >
+                <HostingSelector
+                  mode="ecommerce"
+                  hostingYears={quotationSelection.hostingYears || 1}
+                  ecommerceHostingPlan={quotationSelection.ecommerceHostingPlan || "plan-1"}
+                  onChangeYears={(years) =>
+                    setQuotationSelection((prev) => ({
+                      ...prev,
+                      hostingYears: years,
+                    }))
+                  }
+                  onChangePlan={(planId) =>
+                    setQuotationSelection((prev) => ({
+                      ...prev,
+                      ecommerceHostingPlan: planId,
+                    }))
+                  }
+                />
+              </div>
+            ) : feature.id === "businessEmail" ? (
+              <div
+                className="flex items-center border-l border-[#E7CF99] px-5 py-4"
+                style={{ gridColumn: `span ${service.plans.length} / span ${service.plans.length}` }}
+              >
+                <BusinessEmailSelector
+                  tierId={quotationSelection.businessEmailTier || "5gb"}
+                  years={quotationSelection.businessEmailYears || 1}
+                  count={quotationSelection.businessEmailCount ?? 1}
+                  onChangeTier={(tier) =>
+                    setQuotationSelection((prev) => ({
+                      ...prev,
+                      businessEmailTier: tier,
+                    }))
+                  }
+                  onChangeYears={(years) =>
+                    setQuotationSelection((prev) => ({
+                      ...prev,
+                      businessEmailYears: years,
+                    }))
+                  }
+                  onChangeCount={(count) =>
+                    setQuotationSelection((prev) => ({
+                      ...prev,
+                      businessEmailCount: count,
+                    }))
+                  }
+                />
+              </div>
+            ) : (
+            service.plans.map((plan) => {
               const value =
                 plan.quotation?.values?.[feature.id] ?? 0;
 
@@ -171,7 +243,8 @@ export default function EcommerceQuotation({
 
                 </div>
               );
-            })}
+            })
+            )}
           </div>
          ))}
 

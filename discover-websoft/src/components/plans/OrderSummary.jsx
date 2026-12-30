@@ -51,6 +51,14 @@ import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { addToCart } from "../../features/cart/cartSlice";
 import { computeDiscount } from "../../data/pricing";
+import {
+  getBusinessEmailPrice,
+  getBusinessEmailTier,
+  getDomainPrice,
+  getEcommerceHostingPlan,
+  getEcommerceHostingPrice,
+  getWebsiteHostingPrice,
+} from "../../data/domainPricing";
 
 export default function OrderSummary({
   service,
@@ -75,7 +83,22 @@ if (service.quotationStructure) {
       (plan) => plan.slug === selectedPlanSlug
     );
 
-    if (selectedPlan?.quotation?.values) {
+    if (feature.id === "domain" && (service.quotationType === "website" || service.quotationType === "ecommerce")) {
+      selectedValues.domain = getDomainPrice(quotationSelection.domainYears || 1);
+    } else if (feature.id === "hosting" && service.quotationType === "website") {
+      selectedValues.hosting = getWebsiteHostingPrice(quotationSelection.hostingYears || 1);
+    } else if (feature.id === "hosting" && service.quotationType === "ecommerce") {
+      selectedValues.hosting = getEcommerceHostingPrice(
+        quotationSelection.ecommerceHostingPlan || "plan-1",
+        quotationSelection.hostingYears || 1
+      );
+    } else if (feature.id === "businessEmail" && (service.quotationType === "website" || service.quotationType === "ecommerce")) {
+      selectedValues.businessEmail = getBusinessEmailPrice(
+        quotationSelection.businessEmailTier || "5gb",
+        quotationSelection.businessEmailYears || 1,
+        quotationSelection.businessEmailCount ?? 1
+      );
+    } else if (selectedPlan?.quotation?.values) {
       selectedValues[feature.id] =
         selectedPlan.quotation.values[feature.id];
     }
@@ -222,18 +245,30 @@ py-6
     />
 
     <SummaryRow
-      label="Domain (1 Year)"
+      label={`Domain (${quotationSelection.domainYears || 1} ${(quotationSelection.domainYears || 1) === 1 ? "Year" : "Years"})`}
       value={selectedValues.domain}
     />
 
     <SummaryRow
-      label="Hosting (1 Year)"
+      label={
+        quotationType === "ecommerce"
+          ? `Hosting (${getEcommerceHostingPlan(quotationSelection.ecommerceHostingPlan || "plan-1").limitLabel}, ${quotationSelection.hostingYears || 1} ${(quotationSelection.hostingYears || 1) === 1 ? "Year" : "Years"})`
+          : `Hosting (${quotationSelection.hostingYears || 1} ${(quotationSelection.hostingYears || 1) === 1 ? "Year" : "Years"})`
+      }
       value={selectedValues.hosting}
     />
 
     <SummaryRow
-      label="Business Email"
-      value="Included"
+      label={
+        (quotationSelection.businessEmailCount ?? 1) > 0
+          ? `Business Email (${quotationSelection.businessEmailCount ?? 1} × ${getBusinessEmailTier(quotationSelection.businessEmailTier || "5gb").shortLabel}, ${quotationSelection.businessEmailYears || 1} ${(quotationSelection.businessEmailYears || 1) === 1 ? "Yr" : "Yrs"})`
+          : "Business Email"
+      }
+      value={
+        (quotationSelection.businessEmailCount ?? 1) > 0
+          ? selectedValues.businessEmail
+          : "Not selected"
+      }
     />
 
     {(quotationType === "website" ||
