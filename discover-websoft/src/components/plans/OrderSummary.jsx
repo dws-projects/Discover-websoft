@@ -106,6 +106,8 @@ if (service.quotationStructure) {
     } else if (selectedPlan?.quotation?.values) {
       selectedValues[feature.id] =
         selectedPlan.quotation.values[feature.id];
+    } else if (feature.id === "website" && selectedPlanSlug === "none") {
+      selectedValues.website = 0;
     }
   });
 }
@@ -248,7 +250,11 @@ py-6
           ? "E-Commerce Website"
           : "Website Design"
       }
-      value={selectedValues.website}
+      value={
+        quotationSelection.selections?.website === "none"
+          ? "Not needed"
+          : selectedValues.website
+      }
     />
 
     <SummaryRow
@@ -273,14 +279,16 @@ py-6
 
     <SummaryRow
       label={
+        quotationSelection.businessEmailTier !== "none" &&
         (quotationSelection.businessEmailCount ?? 1) > 0
           ? `Business Email (${quotationSelection.businessEmailCount ?? 1} × ${getBusinessEmailTier(quotationSelection.businessEmailTier || "5gb").shortLabel}, ${quotationSelection.businessEmailYears || 1} ${(quotationSelection.businessEmailYears || 1) === 1 ? "Yr" : "Yrs"})`
           : "Business Email"
       }
       value={
+        quotationSelection.businessEmailTier !== "none" &&
         (quotationSelection.businessEmailCount ?? 1) > 0
           ? selectedValues.businessEmail
-          : "Not selected"
+          : "Not needed"
       }
     />
 
@@ -345,9 +353,30 @@ py-6
 
   <button
     type="button"
+    disabled={activeSubtotal <= 0}
     onClick={() => {
+      const hasWebsitePlan =
+        Boolean(quotationSelection.selections?.website) &&
+        quotationSelection.selections.website !== "none";
+      const hasDomain = (quotationSelection.domainYears ?? 1) > 0;
+      const hasHosting = (quotationSelection.hostingYears ?? 1) > 0;
+      const hasEmail =
+        quotationSelection.businessEmailTier !== "none" &&
+        (quotationSelection.businessEmailCount ?? 1) > 0;
+
+      let quotationMode = "Customised Package";
+      if (hasWebsitePlan && !hasDomain && !hasHosting && !hasEmail) {
+        quotationMode = quotationType === "ecommerce" ? "Only E-Commerce" : "Only Website";
+      } else if (!hasWebsitePlan && !hasDomain && hasHosting && !hasEmail) {
+        quotationMode = "Only Hosting";
+      } else if (!hasWebsitePlan && hasDomain && !hasHosting && !hasEmail) {
+        quotationMode = "Only Domain";
+      } else if (!hasWebsitePlan && !hasDomain && !hasHosting && hasEmail) {
+        quotationMode = "Only Business Email";
+      }
+
       const hostingSpecs =
-        (quotationSelection.hostingYears ?? 1) === 0
+        !hasHosting
           ? []
           : quotationType === "ecommerce"
           ? getEcommerceHostingPlan(
@@ -369,9 +398,11 @@ py-6
           quotationType: quotationMeta.quotationType,
           details: {
             ...quotationSelection,
-            deliverables: Array.isArray(plan?.deliverables)
-              ? plan.deliverables
-              : [],
+            quotationMode,
+            deliverables:
+              hasWebsitePlan && Array.isArray(plan?.deliverables)
+                ? plan.deliverables
+                : [],
             hostingSpecifications: hostingSpecs,
           },
         })
@@ -390,6 +421,8 @@ py-6
       text-[#F7D38A]
       transition-all
       hover:bg-black
+      disabled:cursor-not-allowed
+      disabled:opacity-40
     "
   >
     CONFIRM SELECTION

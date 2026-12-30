@@ -1,6 +1,7 @@
 import DomainDurationSelector from "./DomainDurationSelector";
 import HostingSelector from "./HostingSelector";
 import BusinessEmailSelector from "./BusinessEmailSelector";
+import QuotationPresetBar from "./QuotationPresetBar";
 
 function CustomRadio({ checked }) {
   return (
@@ -51,15 +52,22 @@ export default function WebsiteQuotation({
   setQuotationSelection,
 }) {
   return (
-    <div
-      className="
-        rounded-[28px]
-        border
-        border-[#E6C980]
-        bg-[#FCEBC5]
-        shadow-[0_10px_28px_rgba(0,0,0,.08)]
-      "
-    >
+    <div>
+      <QuotationPresetBar
+        service={service}
+        selectedPlan={selectedPlan}
+        quotationSelection={quotationSelection}
+        setQuotationSelection={setQuotationSelection}
+      />
+      <div
+        className="
+          rounded-[28px]
+          border
+          border-[#E6C980]
+          bg-[#FCEBC5]
+          shadow-[0_10px_28px_rgba(0,0,0,.08)]
+        "
+      >
       {/* ===========================
             MOBILE CARD VIEW (< md)
       =========================== */}
@@ -128,6 +136,35 @@ export default function WebsiteQuotation({
               </div>
             ) : (
             <div className="mt-3 space-y-2">
+              {feature.id === "website" && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setQuotationSelection((prev) => ({
+                      ...prev,
+                      selections: {
+                        ...prev.selections,
+                        website: "none",
+                      },
+                    }))
+                  }
+                  className={`flex w-full items-center justify-between rounded-xl border px-3.5 py-2.5 text-left transition ${
+                    quotationSelection.selections?.website === "none"
+                      ? "border-[#202020] bg-[#202020] text-[#F7D38A]"
+                      : "border-[#E7CF99] bg-[#FCEBC5]/60 text-[#202020]"
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5">
+                    <CustomRadio
+                      checked={quotationSelection.selections?.website === "none"}
+                    />
+                    <span className="text-[13px] font-semibold">
+                      Not Needed
+                    </span>
+                  </span>
+                  <span className="text-[13px] font-bold">₹0/-</span>
+                </button>
+              )}
               {service.plans.map((plan) => {
                 const value = plan.quotation?.values?.[feature.id] ?? 0;
                 const isSelected =
@@ -307,6 +344,28 @@ export default function WebsiteQuotation({
             {feature.description}
           </p>
         )}
+
+        {feature.id === "website" && (
+          <button
+            type="button"
+            onClick={() =>
+              setQuotationSelection((prev) => ({
+                ...prev,
+                selections: {
+                  ...prev.selections,
+                  website: "none",
+                },
+              }))
+            }
+            className={`mt-2.5 inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-bold transition ${
+              quotationSelection.selections?.website === "none"
+                ? "border-[#202020] bg-[#202020] text-[#F7D38A]"
+                : "border-[#D8B979] bg-[#FFF8E8] text-[#202020] hover:bg-[#FFE9B9]"
+            }`}
+          >
+            <span>Not Needed (₹0)</span>
+          </button>
+        )}
       </div>
 
       {/* ==========================
@@ -477,6 +536,7 @@ export default function WebsiteQuotation({
 
 </div>
 </div>
+      </div>
       </div>
     </div>
   );

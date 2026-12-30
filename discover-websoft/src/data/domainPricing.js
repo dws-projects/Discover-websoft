@@ -135,6 +135,7 @@ export function getBusinessEmailTier(tierId = "5gb") {
 }
 
 export function getBusinessEmailPrice(tierId = "5gb", years = 1, count = 1, addonPricing) {
+  if (tierId === "none") return 0;
   const mails = Math.max(0, Number(count) || 0);
   if (mails === 0) return 0;
   const pricing = resolveAddonPricing(addonPricing);

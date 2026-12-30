@@ -1,6 +1,7 @@
 import DomainDurationSelector from "./DomainDurationSelector";
 import HostingSelector from "./HostingSelector";
 import BusinessEmailSelector from "./BusinessEmailSelector";
+import QuotationPresetBar from "./QuotationPresetBar";
 
 function CustomRadio({ checked }) {
   return (
@@ -50,16 +51,23 @@ export default function EcommerceQuotation({
   setQuotationSelection,
 }) {
   return (
-    <div
-      style={{ minWidth: "560px" }}
-      className="
-        rounded-[28px]
-        border
-        border-[#E6C980]
-        bg-[#FCEBC5]
-        shadow-[0_10px_28px_rgba(0,0,0,.08)]
-      "
-    >
+    <div>
+      <QuotationPresetBar
+        service={service}
+        selectedPlan={selectedPlan}
+        quotationSelection={quotationSelection}
+        setQuotationSelection={setQuotationSelection}
+      />
+      <div
+        style={{ minWidth: "560px" }}
+        className="
+          rounded-[28px]
+          border
+          border-[#E6C980]
+          bg-[#FCEBC5]
+          shadow-[0_10px_28px_rgba(0,0,0,.08)]
+        "
+      >
       {/* ======================================
             HEADER
       ====================================== */}
@@ -114,6 +122,28 @@ export default function EcommerceQuotation({
                 <p className="mt-1 text-[11px] leading-[15px] text-[#202020]">
                   {feature.description}
                 </p>
+              )}
+
+              {feature.id === "website" && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setQuotationSelection((prev) => ({
+                      ...prev,
+                      selections: {
+                        ...prev.selections,
+                        website: "none",
+                      },
+                    }))
+                  }
+                  className={`mt-2.5 inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-bold transition ${
+                    quotationSelection.selections?.website === "none"
+                      ? "border-[#202020] bg-[#202020] text-[#F7D38A]"
+                      : "border-[#D8B979] bg-[#FFF8E8] text-[#202020] hover:bg-[#FFE9B9]"
+                  }`}
+                >
+                  <span>Not Needed (₹0)</span>
+                </button>
               )}
             </div>
 
@@ -398,6 +428,7 @@ export default function EcommerceQuotation({
 
 </div>
       </div>
+    </div>
     </div>
   );
 }
