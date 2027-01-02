@@ -10,6 +10,15 @@ const {
   adminQuotationEmail,
 } = require("../utils/emailTemplates");
 
+function buildActor(req) {
+  return {
+    actorId: req.admin?.id ? String(req.admin.id) : "",
+    actorName: req.admin?.name || "Primary Admin",
+    actorEmail: req.admin?.email || "",
+    actorRole: req.admin?.isSuperAdmin ? "super_admin" : "sub_admin",
+  };
+}
+
 // POST /api/quotations  -- public (works for logged-in users AND guests)
 // If the request has a valid Authorization header, req.user is optionally
 // attached upstream by an "attachUserIfPresent" style check -- but to keep
@@ -264,9 +273,20 @@ async function updateQuotationStatus(req, res) {
       return res.status(400).json({ message: "Invalid status value" });
     }
 
+    const actor = buildActor(req);
     const quotation = await Quotation.findByIdAndUpdate(
       req.params.id,
-      { status },
+      {
+        status,
+        $push: {
+          activityLogs: {
+            action: "status_updated",
+            ...actor,
+            note: status,
+            at: new Date(),
+          },
+        },
+      },
       { new: true }
     );
 
@@ -295,8 +315,18 @@ async function downloadQuotationPdf(req, res) {
     }
 
     const combinedPdf = await buildCombinedQuotationPdf(quotation);
+    const actor = buildActor(req);
     await Quotation.findByIdAndUpdate(quotation._id, {
       $inc: { adminPdfDownloadCount: 1 },
+      $push: {
+        activityLogs: {
+          action: "pdf_downloaded",
+          ...actor,
+          recipientName: quotation.user?.name || quotation.customerName || "",
+          recipientEmail: quotation.user?.email || quotation.customerEmail || "",
+          at: new Date(),
+        },
+      },
     });
 
     res.setHeader("Content-Type", "application/pdf");
@@ -364,7 +394,17 @@ async function sendQuotationToCustomer(req, res) {
         customerEmailSent: false,
       });
     }
+    const actor = buildActor(req);
     quotation.adminEmailCount = (quotation.adminEmailCount || 0) + 1;
+    quotation.activityLogs = quotation.activityLogs || [];
+    quotation.activityLogs.push({
+      action: "emailed",
+      ...actor,
+      recipientName: quotation.user?.name || quotation.customerName || "",
+      recipientEmail: customerEmail,
+      note: quotation.adminNote || undefined,
+      at: new Date(),
+    });
     await quotation.save();
     res.json({ quotation, ...emailStatus });
   } catch (err) {
@@ -410,8 +450,10 @@ async function createAdminQuotation(req, res) {
       });
     }
 
+    const actor = buildActor(req);
     const quotation = await Quotation.create({
       source: "admin",
+      createdBy: actor,
       customerName,
       customerPhone,
       customerEmail,
@@ -431,6 +473,15 @@ async function createAdminQuotation(req, res) {
       adminNote: adminNote?.trim() || undefined,
       lastSentAt: shouldSendEmail ? new Date() : undefined,
       adminEmailCount: 0,
+      activityLogs: [
+        {
+          action: "created",
+          ...actor,
+          recipientName: customerName || "",
+          recipientEmail: customerEmail || "",
+          at: new Date(),
+        },
+      ],
     });
 
     if (!shouldSendEmail) {
@@ -456,6 +507,14 @@ async function createAdminQuotation(req, res) {
     }
 
     quotation.adminEmailCount = 1;
+    quotation.activityLogs.push({
+      action: "emailed",
+      ...actor,
+      recipientName: quotation.customerName || "",
+      recipientEmail: quotation.customerEmail || "",
+      note: quotation.adminNote || undefined,
+      at: new Date(),
+    });
     await quotation.save();
 
     res.status(201).json({ quotation, ...emailStatus });
@@ -512,7 +571,7 @@ async function getQuotationReports(req, res) {
 
     const quotations = await Quotation.find(filter)
       .select(
-        "serviceSlug planSlug planName quotationType status grandTotal planPrice subtotal source autoEmailSent adminEmailCount adminPdfDownloadCount userPdfDownloadCount lastSentAt customerEmail createdAt"
+        "serviceSlug planSlug planName quotationType status grandTotal planPrice subtotal source autoEmailSent adminEmailCount adminPdfDownloadCount userPdfDownloadCount lastSentAt customerName customerPhone customerEmail createdBy activityLogs createdAt"
       )
       .lean();
 
@@ -535,6 +594,8 @@ async function getQuotationReports(req, res) {
     };
     const serviceMap = new Map();
     const dailyMap = new Map();
+    const actorMap = new Map();
+    const recentActivity = [];
 
     for (const q of quotations) {
       const isAdminCreated = q.source === "admin";
@@ -603,6 +664,43 @@ async function getQuotationReports(req, res) {
         dayEntry.downloaded += admPdf + usrPdf;
         dailyMap.set(dayKey, dayEntry);
       }
+
+      if (Array.isArray(q.activityLogs)) {
+        for (const log of q.activityLogs) {
+          const actorKey = log.actorEmail || log.actorId || log.actorName || "primary";
+          const entry = actorMap.get(actorKey) || {
+            actorId: log.actorId || "",
+            actorName: log.actorName || "Primary Admin",
+            actorEmail: log.actorEmail || "",
+            actorRole: log.actorRole || "super_admin",
+            createdCount: 0,
+            emailedCount: 0,
+            pdfDownloadedCount: 0,
+            statusUpdatedCount: 0,
+          };
+          if (log.action === "created") entry.createdCount += 1;
+          if (log.action === "emailed") entry.emailedCount += 1;
+          if (log.action === "pdf_downloaded") entry.pdfDownloadedCount += 1;
+          if (log.action === "status_updated") entry.statusUpdatedCount += 1;
+          actorMap.set(actorKey, entry);
+
+          recentActivity.push({
+            quotationId: q._id,
+            action: log.action,
+            actorName: log.actorName || "Primary Admin",
+            actorEmail: log.actorEmail || "",
+            actorRole: log.actorRole || "super_admin",
+            recipientName: log.recipientName || q.customerName || "-",
+            recipientEmail: log.recipientEmail || q.customerEmail || "-",
+            recipientPhone: q.customerPhone || "",
+            serviceSlug: q.serviceSlug,
+            planName: q.planName || q.planSlug,
+            amount: value,
+            note: log.note || "",
+            at: log.at || q.createdAt,
+          });
+        }
+      }
     }
 
     const topServices = Array.from(serviceMap.values()).sort(
@@ -611,6 +709,12 @@ async function getQuotationReports(req, res) {
     const dailyTrend = Array.from(dailyMap.values())
       .sort((a, b) => a.date.localeCompare(b.date))
       .slice(-14);
+    const actorActivity = Array.from(actorMap.values()).sort(
+      (a, b) =>
+        b.emailedCount + b.createdCount + b.pdfDownloadedCount -
+        (a.emailedCount + a.createdCount + a.pdfDownloadedCount)
+    );
+    recentActivity.sort((a, b) => new Date(b.at) - new Date(a.at));
 
     res.json({
       summary: {
@@ -631,6 +735,8 @@ async function getQuotationReports(req, res) {
       statusBreakdown,
       topServices,
       dailyTrend,
+      actorActivity,
+      recentActivity: recentActivity.slice(0, 60),
     });
   } catch (err) {
     res

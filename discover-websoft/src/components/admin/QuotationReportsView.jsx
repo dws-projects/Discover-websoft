@@ -112,6 +112,7 @@ export default function QuotationReportsView() {
   const [report, setReport] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [actorFilter, setActorFilter] = useState("all");
 
   const serviceTitleMap = useMemo(() => {
     const map = new Map();
@@ -160,6 +161,14 @@ export default function QuotationReportsView() {
   const statusBreakdown = report?.statusBreakdown || {};
   const topServices = report?.topServices || [];
   const dailyTrend = report?.dailyTrend || [];
+  const actorActivity = report?.actorActivity || [];
+  const recentActivity = report?.recentActivity || [];
+  const filteredActivity =
+    actorFilter === "all"
+      ? recentActivity
+      : recentActivity.filter(
+          (item) => (item.actorEmail || item.actorName) === actorFilter
+        );
 
   const maxServiceCount = Math.max(
     1,
@@ -477,6 +486,184 @@ export default function QuotationReportsView() {
               })}
             </div>
           </div>
+        )}
+      </div>
+
+      {/* Sub-User & Team Activity (Who sent how many & to whom) */}
+      <div className="rounded-2xl border border-[#E7CF99] bg-white p-5 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 className="text-[15px] font-bold text-[#202020]">
+              Sub-User &amp; Admin Activity (Who Sent What &amp; To Whom)
+            </h3>
+            <p className="mt-0.5 text-[12px] text-[#6e6146]">
+              Har sub-user ne kitne quotations banaye, email kiye, PDF download kiye aur kis customer ko bheje
+            </p>
+          </div>
+
+          {actorActivity.length > 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              <button
+                type="button"
+                onClick={() => setActorFilter("all")}
+                className={`rounded-full px-3 py-1 text-[11px] font-semibold transition ${
+                  actorFilter === "all"
+                    ? "bg-[#202020] text-[#F5C15C]"
+                    : "bg-[#FDF6E8] text-[#5b5140] hover:bg-[#FCEBC5]"
+                }`}
+              >
+                All Users
+              </button>
+              {actorActivity.map((act) => {
+                const key = act.actorEmail || act.actorName;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setActorFilter(key)}
+                    className={`rounded-full px-3 py-1 text-[11px] font-semibold transition ${
+                      actorFilter === key
+                        ? "bg-[#202020] text-[#F5C15C]"
+                        : "bg-[#FDF6E8] text-[#5b5140] hover:bg-[#FCEBC5]"
+                    }`}
+                  >
+                    {act.actorName}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {actorActivity.length === 0 ? (
+          <p className="mt-5 text-center text-[13px] text-[#6e6146]">
+            No sub-user or admin quotation actions recorded in this period yet.
+          </p>
+        ) : (
+          <>
+            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {actorActivity.map((act) => (
+                <div
+                  key={act.actorEmail || act.actorName}
+                  className="rounded-xl border border-[#E7CF99] bg-[#FFFDF8] p-3.5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[13.5px] font-bold text-[#202020]">
+                      {act.actorName}
+                    </span>
+                    <span className="rounded-full bg-[#FCEBC5] px-2.5 py-0.5 text-[10px] font-bold text-[#202020]">
+                      {act.actorRole === "super_admin" ? "Primary Admin" : "Sub-User"}
+                    </span>
+                  </div>
+                  {act.actorEmail && (
+                    <p className="mt-0.5 text-[11.5px] text-[#6e6146]">
+                      {act.actorEmail}
+                    </p>
+                  )}
+                  <div className="mt-3 grid grid-cols-3 gap-2 border-t border-[#F3E6C8] pt-2.5 text-center">
+                    <div>
+                      <p className="text-[15px] font-extrabold text-[#202020]">
+                        {act.createdCount}
+                      </p>
+                      <p className="text-[10px] font-semibold text-[#6e6146]">
+                        Created
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-[15px] font-extrabold text-[#1E7A46]">
+                        {act.emailedCount}
+                      </p>
+                      <p className="text-[10px] font-semibold text-[#6e6146]">
+                        Emailed
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-[15px] font-extrabold text-[#2563EB]">
+                        {act.pdfDownloadedCount}
+                      </p>
+                      <p className="text-[10px] font-semibold text-[#6e6146]">
+                        PDFs
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Detailed "Sent To" Log */}
+            <div className="mt-5 overflow-x-auto rounded-xl border border-[#E7CF99]">
+              <table className="w-full text-left text-[12.5px]">
+                <thead className="border-b border-[#E7CF99] bg-[#FCEBC5] text-[10.5px] font-bold uppercase tracking-wider text-[#5b5140]">
+                  <tr>
+                    <th className="px-4 py-2.5">User / Staff</th>
+                    <th className="px-4 py-2.5">Action</th>
+                    <th className="px-4 py-2.5">Sent To (Customer)</th>
+                    <th className="px-4 py-2.5">Service &amp; Plan</th>
+                    <th className="px-4 py-2.5">Amount</th>
+                    <th className="px-4 py-2.5">Date &amp; Time</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#F3E6C8]">
+                  {filteredActivity.map((log, i) => {
+                    const actionBadge =
+                      log.action === "emailed"
+                        ? "bg-[#DDF3E4] text-[#1E7A46]"
+                        : log.action === "pdf_downloaded"
+                        ? "bg-[#DCEBFB] text-[#1D5A96]"
+                        : log.action === "created"
+                        ? "bg-[#FCEBC5] text-[#8A6D1E]"
+                        : "bg-[#EDEDED] text-[#5b5b5b]";
+                    const actionLabel =
+                      log.action === "emailed"
+                        ? "Emailed"
+                        : log.action === "pdf_downloaded"
+                        ? "PDF Downloaded"
+                        : log.action === "created"
+                        ? "Created"
+                        : `Status: ${log.note || ""}`;
+                    const svcTitle =
+                      serviceTitleMap.get(log.serviceSlug) || log.serviceSlug;
+
+                    return (
+                      <tr key={`${log.quotationId}-${log.action}-${i}`} className="hover:bg-[#FFFDF8]">
+                        <td className="px-4 py-2.5 align-top">
+                          <p className="font-bold text-[#202020]">{log.actorName}</p>
+                          {log.actorEmail && (
+                            <p className="text-[11px] text-[#6e6146]">{log.actorEmail}</p>
+                          )}
+                        </td>
+                        <td className="px-4 py-2.5 align-top">
+                          <span className={`inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold ${actionBadge}`}>
+                            {actionLabel}
+                          </span>
+                        </td>
+                        <td className="px-4 py-2.5 align-top">
+                          <p className="font-semibold text-[#202020]">{log.recipientName}</p>
+                          <p className="text-[11px] text-[#6e6146]">
+                            {log.recipientEmail}
+                            {log.recipientPhone ? ` · ${log.recipientPhone}` : ""}
+                          </p>
+                        </td>
+                        <td className="px-4 py-2.5 align-top">
+                          <p className="font-semibold text-[#202020]">{svcTitle}</p>
+                          <p className="text-[11px] text-[#6e6146]">{log.planName}</p>
+                        </td>
+                        <td className="px-4 py-2.5 align-top font-bold text-[#202020]">
+                          {log.amount ? `₹${Math.round(log.amount).toLocaleString("en-IN")}` : "-"}
+                        </td>
+                        <td className="px-4 py-2.5 align-top text-[11px] text-[#6e6146]">
+                          {new Date(log.at).toLocaleString("en-IN", {
+                            dateStyle: "medium",
+                            timeStyle: "short",
+                          })}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
     </div>

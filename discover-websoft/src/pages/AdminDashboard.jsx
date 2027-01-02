@@ -288,6 +288,11 @@ export default function AdminDashboard() {
                       <div className="text-[11px] uppercase text-[#a89a7c]">
                         {q.quotationType}
                       </div>
+                      {q.createdBy?.actorName && (
+                        <div className="mt-1 inline-block rounded-full bg-[#FCEBC5] px-2 py-0.5 text-[10.5px] font-semibold text-[#202020]">
+                          By: {q.createdBy.actorName}
+                        </div>
+                      )}
                     </td>
                     <td className="px-5 py-4 align-top font-semibold text-[#202020]">
                       {q.grandTotal ? `₹${q.grandTotal.toLocaleString()}` : "-"}

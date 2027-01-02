@@ -68,6 +68,30 @@ const quotationSchema = new mongoose.Schema(
     adminEmailCount: { type: Number, default: 0 },
     adminPdfDownloadCount: { type: Number, default: 0 },
     userPdfDownloadCount: { type: Number, default: 0 },
+
+    // Attribution & sub-user audit trail
+    createdBy: {
+      actorId: String,
+      actorName: String,
+      actorEmail: String,
+      actorRole: String,
+    },
+    activityLogs: [
+      {
+        action: {
+          type: String,
+          enum: ["created", "emailed", "pdf_downloaded", "status_updated"],
+        },
+        actorId: String,
+        actorName: String,
+        actorEmail: String,
+        actorRole: String,
+        recipientName: String,
+        recipientEmail: String,
+        note: String,
+        at: { type: Date, default: Date.now },
+      },
+    ],
   },
   { timestamps: true }
 );
