@@ -99,10 +99,8 @@ export default function Register() {
             <div className="mt-2">
               <PhoneInput
                 value={form.phone}
-                onChange={(val, valid) => {
-                  setForm((prev) => ({ ...prev, phone: val }));
-                  setPhoneValid(valid);
-                }}
+                onChange={(val) => setForm((prev) => ({ ...prev, phone: val }))}
+                onValidityChange={setPhoneValid}
                 placeholder="Phone number (optional)"
               />
             </div>

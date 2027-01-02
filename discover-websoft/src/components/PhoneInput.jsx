@@ -211,8 +211,8 @@ export default function PhoneInput({
     : "rounded-lg border bg-white px-2 py-2 text-[13px] text-[#202020] outline-none";
 
   const baseInputClasses = isUnderline
-    ? "flex-1 border-b bg-transparent pb-2 text-[15px] text-[#202020] outline-none placeholder:text-[#8a7a55]"
-    : "flex-1 rounded-lg border bg-white px-3 py-2 text-[13px] text-[#202020] outline-none placeholder:text-[#8a7c5c]";
+    ? "min-w-0 w-full flex-1 border-b bg-transparent pb-2 text-[15px] text-[#202020] outline-none placeholder:text-[#8a7a55]"
+    : "min-w-0 w-full flex-1 rounded-lg border bg-white px-3 py-2 text-[13px] text-[#202020] outline-none placeholder:text-[#8a7c5c]";
 
   const borderClasses = showError
     ? isUnderline
@@ -226,8 +226,8 @@ export default function PhoneInput({
   const inputClasses = `${baseInputClasses} ${borderClasses}`;
 
   return (
-    <div>
-      <div className="flex gap-2">
+    <div className="min-w-0 w-full">
+      <div className="flex min-w-0 gap-2">
         <CustomSelect
           ariaLabel="Country code"
           value={dialCode}

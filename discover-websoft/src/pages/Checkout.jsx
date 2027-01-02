@@ -205,10 +205,10 @@ export default function Checkout() {
                 />
                 <PhoneInput
                   value={guestInfo.phone}
-                  onChange={(val, valid) => {
-                    setGuestInfo((prev) => ({ ...prev, phone: val }));
-                    setGuestPhoneValid(valid);
-                  }}
+                  onChange={(val) =>
+                    setGuestInfo((prev) => ({ ...prev, phone: val }))
+                  }
+                  onValidityChange={setGuestPhoneValid}
                   required
                   placeholder="Phone number"
                 />

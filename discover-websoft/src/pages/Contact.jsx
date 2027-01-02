@@ -93,10 +93,8 @@ export default function Contact() {
                 <div className="mt-2">
                   <PhoneInput
                     value={phone}
-                    onChange={(val, valid) => {
-                      setPhone(val);
-                      setPhoneValid(valid);
-                    }}
+                    onChange={(val) => setPhone(val)}
+                    onValidityChange={setPhoneValid}
                     placeholder="Phone number (optional)"
                   />
                 </div>

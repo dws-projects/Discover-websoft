@@ -340,8 +340,8 @@ export default function CreateQuotationModal({ onClose, onCreated }) {
       onClick={onClose}
     >
       <div
-        className={`max-h-[92vh] w-full overflow-y-auto rounded-[20px] border border-[#E7CF99] bg-[#FDF6E8] shadow-[0_20px_45px_rgba(0,0,0,.25)] ${
-          hasInteractiveQuotation ? "max-w-[980px]" : "max-w-[680px]"
+        className={`max-h-[92vh] w-full overflow-x-hidden overflow-y-auto rounded-[20px] border border-[#E7CF99] bg-[#FDF6E8] shadow-[0_20px_45px_rgba(0,0,0,.25)] ${
+          hasInteractiveQuotation ? "max-w-[1020px]" : "max-w-[760px]"
         }`}
         onClick={(e) => e.stopPropagation()}
       >
@@ -392,8 +392,8 @@ export default function CreateQuotationModal({ onClose, onCreated }) {
           </div>
 
           {/* Customer fields */}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="min-w-0">
               <label className="block text-[12px] font-semibold text-[#202020]">
                 Customer Name *
               </label>
@@ -405,7 +405,7 @@ export default function CreateQuotationModal({ onClose, onCreated }) {
                 className="mt-1 w-full rounded-xl border border-[#E7CF99] bg-white px-3 py-2 text-[13px] text-[#202020] outline-none focus:border-[#202020]"
               />
             </div>
-            <div>
+            <div className="min-w-0">
               <label className="block text-[12px] font-semibold text-[#202020]">
                 Customer Email
               </label>
@@ -417,26 +417,20 @@ export default function CreateQuotationModal({ onClose, onCreated }) {
                 className="mt-1 w-full rounded-xl border border-[#E7CF99] bg-white px-3 py-2 text-[13px] text-[#202020] outline-none focus:border-[#202020]"
               />
             </div>
-            <div>
+            <div className="min-w-0">
               <label className="block text-[12px] font-semibold text-[#202020]">
                 Phone Number
               </label>
               <div className="mt-1">
                 <PhoneInput
                   value={customerPhone}
-                  onChange={(val, valid) => {
-                    setCustomerPhone(val);
-                    setCustomerPhoneValid(valid);
-                  }}
+                  onChange={(val) => setCustomerPhone(val)}
+                  onValidityChange={setCustomerPhoneValid}
                   placeholder="10-digit phone number"
                 />
               </div>
             </div>
-          </div>
-
-          {/* Service & Plan */}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
+            <div className="min-w-0">
               <label className="block text-[12px] font-semibold text-[#202020]">
                 Service *
               </label>
@@ -449,7 +443,11 @@ export default function CreateQuotationModal({ onClose, onCreated }) {
                 buttonClassName="flex h-10 w-full items-center justify-between gap-2 rounded-xl border border-[#E7CF99] bg-white px-3 text-left text-[13px] font-medium text-[#202020] hover:border-[#F5A623]"
               />
             </div>
-            <div>
+          </div>
+
+          {/* Plan */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="min-w-0">
               <label className="block text-[12px] font-semibold text-[#202020]">
                 Plan *
               </label>
@@ -463,6 +461,18 @@ export default function CreateQuotationModal({ onClose, onCreated }) {
                 ]}
                 className="mt-1"
                 buttonClassName="flex h-10 w-full items-center justify-between gap-2 rounded-xl border border-[#E7CF99] bg-white px-3 text-left text-[13px] font-medium text-[#202020] hover:border-[#F5A623]"
+              />
+            </div>
+            <div className="min-w-0">
+              <label className="block text-[12px] font-semibold text-[#202020]">
+                Plan Name (shown on PDF)
+              </label>
+              <input
+                type="text"
+                value={customPlanName}
+                onChange={(e) => setCustomPlanName(e.target.value)}
+                placeholder="e.g. Custom Business Website"
+                className="mt-1 h-10 w-full rounded-xl border border-[#E7CF99] bg-white px-3 text-[13px] text-[#202020] outline-none focus:border-[#202020]"
               />
             </div>
           </div>
@@ -479,22 +489,8 @@ export default function CreateQuotationModal({ onClose, onCreated }) {
             </div>
           )}
 
-          {/* Plan display name & Fixed Subtotal + Discount / Adjustment */}
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <div>
-              <label className="block text-[12px] font-semibold text-[#202020]">
-                Plan Name (shown on PDF)
-              </label>
-              <input
-                type="text"
-                value={customPlanName}
-                onChange={(e) => setCustomPlanName(e.target.value)}
-                placeholder="e.g. Custom Business Website"
-                className="mt-1 w-full rounded-xl border border-[#E7CF99] bg-white px-3 py-2 text-[13px] text-[#202020] outline-none focus:border-[#202020]"
-              />
-            </div>
-
-            <div className="space-y-2.5 rounded-2xl border border-[#E7CF99] bg-white/85 p-4">
+          {/* Fixed Subtotal + Discount / Adjustment */}
+          <div className="space-y-2.5 rounded-2xl border border-[#E7CF99] bg-white/85 p-4">
               <div className="flex items-center justify-between text-[13px]">
                 <span className="font-bold text-[#202020]">Sub Total</span>
                 {isSubtotalEditable ? (
@@ -578,7 +574,6 @@ export default function CreateQuotationModal({ onClose, onCreated }) {
                   ₹{grandTotal.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </span>
               </div>
-            </div>
           </div>
 
           {quotationMode === "custom" && (
