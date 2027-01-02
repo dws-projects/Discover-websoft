@@ -513,7 +513,7 @@ export default function CreateQuotationModal({ onClose, onCreated }) {
               <div className="flex items-center justify-between gap-2 text-[12.5px]">
                 <span className="font-medium text-[#5b5140]">Discount</span>
                 <div className="flex items-center gap-1.5">
-                  <div className="flex overflow-hidden rounded-lg border border-[#E7CF99] bg-white">
+                  <div className="flex items-center rounded-lg border border-[#E7CF99] bg-white">
                     <input
                       type="number"
                       min="0"
@@ -521,17 +521,21 @@ export default function CreateQuotationModal({ onClose, onCreated }) {
                       value={discountValue}
                       onChange={(e) => setDiscountValue(e.target.value)}
                       placeholder="0"
-                      className="w-20 px-2 py-1 text-right text-[12px] font-semibold text-[#202020] outline-none"
+                      className="w-20 rounded-l-lg px-2 py-1 text-right text-[12px] font-semibold text-[#202020] outline-none"
                     />
-                    <select
-                      aria-label="Discount type"
-                      value={discountType}
-                      onChange={(e) => setDiscountType(e.target.value)}
-                      className="border-l border-[#E7CF99] bg-[#FDF6E8] px-1.5 py-1 text-[11px] font-bold text-[#202020] outline-none"
-                    >
-                      <option value="percent">%</option>
-                      <option value="flat">₹</option>
-                    </select>
+                    <div className="border-l border-[#E7CF99]">
+                      <CustomSelect
+                        ariaLabel="Discount type"
+                        value={discountType}
+                        onChange={(val) => setDiscountType(val)}
+                        options={[
+                          { value: "percent", label: "%" },
+                          { value: "flat", label: "₹" },
+                        ]}
+                        buttonClassName="flex h-7 items-center gap-1 rounded-r-lg bg-[#FDF6E8] px-2 text-[11px] font-bold text-[#202020] hover:bg-[#FFE9B9]"
+                        menuClassName="min-w-[64px] right-0 left-auto"
+                      />
+                    </div>
                   </div>
                   <span className="min-w-[72px] text-right font-semibold text-[#202020]">
                     {discountAmount > 0 ? `-${discountAmount.toFixed(2)}` : "0.00"}
