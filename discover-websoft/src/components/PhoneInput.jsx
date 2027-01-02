@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import CustomSelect from "./plans/quotation/CustomSelect";
+import { isValidPhoneDigits } from "../utils/validation";
 
 // Predefined list of countries with their international dial codes, for
 // use in phone number inputs so people don't have to type their country
@@ -191,16 +192,23 @@ export default function PhoneInput({
   );
   const [touched, setTouched] = useState(false);
 
-  const digitCount = localNumber.replace(/\D/g, "").length;
-  const isValid = digitCount >= minDigits;
+  const isValid = isValidPhoneDigits(localNumber, dialCode);
   const showError = touched && localNumber.length > 0 && !isValid;
 
+  useEffect(() => {
+    if (onValidityChange && localNumber.length > 0) {
+      onValidityChange(isValid);
+    }
+  }, [isValid, localNumber.length, onValidityChange]);
+
   function emit(nextDialCode, nextLocalNumber) {
-    setPhoneParts({ dialCode: nextDialCode, localNumber: nextLocalNumber });
-    onChange(`${nextDialCode} ${nextLocalNumber}`.trim());
+    const cleanDigits = String(nextLocalNumber || "")
+      .replace(/\D/g, "")
+      .slice(0, nextDialCode === "+91" ? 10 : 15);
+    setPhoneParts({ dialCode: nextDialCode, localNumber: cleanDigits });
+    onChange(`${nextDialCode} ${cleanDigits}`.trim());
     if (onValidityChange) {
-      const nextDigitCount = nextLocalNumber.replace(/\D/g, "").length;
-      onValidityChange(nextDigitCount >= minDigits);
+      onValidityChange(isValidPhoneDigits(cleanDigits, nextDialCode));
     }
   }
 
@@ -255,7 +263,9 @@ export default function PhoneInput({
 
       {showError && (
         <p className="mt-1 text-[11.5px] font-medium text-[#E53935]">
-          Please enter at least {minDigits} digits.
+          {dialCode === "+91"
+            ? "Please enter a valid 10-digit mobile number."
+            : `Please enter at least ${minDigits} digits.`}
         </p>
       )}
     </div>

@@ -254,11 +254,12 @@ export default function CreateQuotationModal({ onClose, onCreated }) {
       return;
     }
     if (customerEmail.trim() && !isValidEmail(customerEmail)) {
-      setError("Please enter a valid customer email address.");
+      setError("Please enter a valid customer email address (e.g. name@domain.com).");
       return;
     }
-    if (customerPhone.trim() && !customerPhoneValid) {
-      setError("Please enter a valid 10-digit phone number.");
+    const hasPhoneInput = customerPhone.replace(/^\+\d+\s*/, "").trim().length > 0;
+    if (hasPhoneInput && !customerPhoneValid) {
+      setError("Please enter a valid 10-digit mobile number.");
       return;
     }
     if (!serviceSlug) {
