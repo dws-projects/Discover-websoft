@@ -10,6 +10,7 @@ import {
 } from "../../data/domainPricing";
 import { useAddonPricing } from "../../hooks/useManagedServices";
 import PhoneInput from "../PhoneInput";
+import { isValidEmail } from "../../utils/validation";
 
 // Business WhatsApp number for the "Chat on WhatsApp" button below.
 // wa.me links need the number with country code, digits only (no +,
@@ -22,7 +23,6 @@ const WHATSAPP_NUMBER = "917489963385";
 // than lock in a specific configuration.
 // Simple, standard email format check -- good enough to catch typos
 // like missing "@" or "." without being overly strict about edge cases.
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function GetQuoteModal({ service, plan, onClose }) {
   const { user } = useAuth();
@@ -47,7 +47,7 @@ export default function GetQuoteModal({ service, plan, onClose }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!EMAIL_REGEX.test(form.email.trim())) {
+    if (!isValidEmail(form.email)) {
       setError("Please enter a valid email address.");
       return;
     }

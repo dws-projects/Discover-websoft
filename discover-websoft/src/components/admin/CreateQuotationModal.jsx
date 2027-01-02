@@ -1,9 +1,17 @@
 import { useEffect, useMemo, useState } from "react";
 import { HiX } from "react-icons/hi";
-import useManagedServices from "../../hooks/useManagedServices";
+import useManagedServices, { useAddonPricing } from "../../hooks/useManagedServices";
 import { createAdminQuotation, downloadQuotationPdf } from "../../api/admin";
 import QuotationRenderer from "../plans/quotation/QuotationRenderer";
 import CustomSelect from "../plans/quotation/CustomSelect";
+import PhoneInput from "../PhoneInput";
+import { isValidEmail } from "../../utils/validation";
+import {
+  getBusinessEmailPrice,
+  getDomainPrice,
+  getEcommerceHostingPrice,
+  getWebsiteHostingPrice,
+} from "../../data/domainPricing";
 
 function collectServicePlans(service) {
   if (!service) return [];
@@ -54,10 +62,16 @@ function buildInitialSelection(service, planSlug) {
     quantity: 1,
     selectedPlan: planSlug,
     platforms: {},
+    domainYears: 1,
+    hostingYears: 1,
+    ecommerceHostingPlan: "plan-1",
+    businessEmailTier: "5gb",
+    businessEmailYears: 1,
+    businessEmailCount: 1,
   };
 }
 
-function computeQuotationSubtotal(service, quotationSelection) {
+function computeQuotationSubtotal(service, quotationSelection, addonPricing) {
   if (!service) return 0;
   const quotationType = service.quotationType;
 
@@ -79,10 +93,29 @@ function computeQuotationSubtotal(service, quotationSelection) {
   if (service.quotationStructure && Array.isArray(service.plans)) {
     let sum = 0;
     service.quotationStructure.forEach((feature) => {
-      const selectedPlanSlug = quotationSelection?.selections?.[feature.id];
-      const selectedPlan = service.plans.find((p) => p.slug === selectedPlanSlug);
-      const val = selectedPlan?.quotation?.values?.[feature.id];
-      if (typeof val === "number") sum += val;
+      if (feature.id === "domain" && (quotationType === "website" || quotationType === "ecommerce")) {
+        sum += getDomainPrice(quotationSelection?.domainYears ?? 1, addonPricing);
+      } else if (feature.id === "hosting" && quotationType === "website") {
+        sum += getWebsiteHostingPrice(quotationSelection?.hostingYears ?? 1, addonPricing);
+      } else if (feature.id === "hosting" && quotationType === "ecommerce") {
+        sum += getEcommerceHostingPrice(
+          quotationSelection?.ecommerceHostingPlan || "plan-1",
+          quotationSelection?.hostingYears ?? 1,
+          addonPricing
+        );
+      } else if (feature.id === "businessEmail" && (quotationType === "website" || quotationType === "ecommerce")) {
+        sum += getBusinessEmailPrice(
+          quotationSelection?.businessEmailTier || "5gb",
+          quotationSelection?.businessEmailYears || 1,
+          quotationSelection?.businessEmailCount ?? 1,
+          addonPricing
+        );
+      } else {
+        const selectedPlanSlug = quotationSelection?.selections?.[feature.id];
+        const selectedPlan = service.plans.find((p) => p.slug === selectedPlanSlug);
+        const val = selectedPlan?.quotation?.values?.[feature.id];
+        if (typeof val === "number") sum += val;
+      }
     });
 
     const selectedWebsitePlan =
@@ -102,6 +135,7 @@ function computeQuotationSubtotal(service, quotationSelection) {
 
 export default function CreateQuotationModal({ onClose, onCreated }) {
   const services = useManagedServices();
+  const addonPricing = useAddonPricing();
   const initialService = services[0];
   const initialPlans = collectServicePlans(initialService);
   const initialPlan = initialPlans[0];
@@ -109,6 +143,7 @@ export default function CreateQuotationModal({ onClose, onCreated }) {
   const [customerName, setCustomerName] = useState("");
   const [customerEmail, setCustomerEmail] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
+  const [customerPhoneValid, setCustomerPhoneValid] = useState(false);
   const [quotationMode, setQuotationMode] = useState("quick_quote");
   const [serviceSlug, setServiceSlug] = useState(initialService?.slug || "");
   const [planSlug, setPlanSlug] = useState(initialPlan?.slug || "custom-plan");
@@ -116,6 +151,9 @@ export default function CreateQuotationModal({ onClose, onCreated }) {
   const [baseAmount, setBaseAmount] = useState(
     initialPlan?.price ? String(initialPlan.price) : ""
   );
+  const [discountType, setDiscountType] = useState("percent");
+  const [discountValue, setDiscountValue] = useState("");
+  const [adjustment, setAdjustment] = useState("");
   const [quotationSelection, setQuotationSelection] = useState(() =>
     buildInitialSelection(initialService, initialPlan?.slug)
   );
@@ -151,11 +189,9 @@ export default function CreateQuotationModal({ onClose, onCreated }) {
 
   useEffect(() => {
     if (!hasInteractiveQuotation) return;
-    const computed = computeQuotationSubtotal(selectedService, quotationSelection);
-    if (computed > 0) {
-      setBaseAmount(String(computed));
-    }
-  }, [hasInteractiveQuotation, selectedService, quotationSelection]);
+    const computed = computeQuotationSubtotal(selectedService, quotationSelection, addonPricing);
+    setBaseAmount(String(computed));
+  }, [hasInteractiveQuotation, selectedService, quotationSelection, addonPricing]);
 
   function handleServiceChange(nextSlug) {
     setServiceSlug(nextSlug);
@@ -190,10 +226,20 @@ export default function CreateQuotationModal({ onClose, onCreated }) {
   }
 
   const numericBase = Number(baseAmount) || 0;
-  const cgst = quotationMode === "custom" ? Math.round(numericBase * 0.09) : 0;
-  const sgst = quotationMode === "custom" ? Math.round(numericBase * 0.09) : 0;
-  const grandTotal =
-    quotationMode === "custom" ? numericBase + cgst + sgst : numericBase;
+  const rawDiscount = Math.max(0, Number(discountValue) || 0);
+  const discountAmount =
+    discountType === "percent"
+      ? Math.min(numericBase, Math.round((numericBase * rawDiscount) / 100))
+      : Math.min(numericBase, rawDiscount);
+  const discountedSubtotal = Math.max(0, numericBase - discountAmount);
+  const cgst = quotationMode === "custom" ? Math.round(discountedSubtotal * 0.09) : 0;
+  const sgst = quotationMode === "custom" ? Math.round(discountedSubtotal * 0.09) : 0;
+  const adjustmentAmount = Number(adjustment) || 0;
+  const grandTotal = Math.max(
+    0,
+    Math.round((discountedSubtotal + cgst + sgst + adjustmentAmount) * 100) / 100
+  );
+  const isSubtotalEditable = planSlug === "custom-plan" && !hasInteractiveQuotation;
 
   async function submitQuotation(action) {
     setError("");
@@ -205,6 +251,14 @@ export default function CreateQuotationModal({ onClose, onCreated }) {
     }
     if (action === "send" && !customerEmail.trim()) {
       setError("Please enter the customer's email address to send the quotation.");
+      return;
+    }
+    if (customerEmail.trim() && !isValidEmail(customerEmail)) {
+      setError("Please enter a valid customer email address.");
+      return;
+    }
+    if (customerPhone.trim() && !customerPhoneValid) {
+      setError("Please enter a valid 10-digit phone number.");
       return;
     }
     if (!serviceSlug) {
@@ -220,9 +274,15 @@ export default function CreateQuotationModal({ onClose, onCreated }) {
     const detailsPayload = hasInteractiveQuotation
       ? {
           ...quotationSelection,
+          baseSubtotal: numericBase,
+          discountAmount,
+          adjustmentAmount,
           ...(customRequirements.trim() ? { note: customRequirements.trim() } : {}),
         }
       : {
+          baseSubtotal: numericBase,
+          discountAmount,
+          adjustmentAmount,
           note:
             customRequirements.trim() ||
             (quotationMode === "quick_quote"
@@ -241,11 +301,11 @@ export default function CreateQuotationModal({ onClose, onCreated }) {
         quotationMode === "quick_quote"
           ? "quick_quote"
           : selectedService?.quotationType || "website",
-      planPrice: quotationMode === "quick_quote" ? numericBase : undefined,
-      subtotal: quotationMode === "custom" ? numericBase : undefined,
+      planPrice: quotationMode === "quick_quote" ? grandTotal : undefined,
+      subtotal: quotationMode === "custom" ? discountedSubtotal : undefined,
       cgst: quotationMode === "custom" ? cgst : undefined,
       sgst: quotationMode === "custom" ? sgst : undefined,
-      grandTotal: numericBase > 0 ? grandTotal : undefined,
+      grandTotal: numericBase > 0 || grandTotal > 0 ? grandTotal : undefined,
       details: detailsPayload,
       adminNote: adminNote.trim() || undefined,
       sendEmail: action === "send",
@@ -361,13 +421,16 @@ export default function CreateQuotationModal({ onClose, onCreated }) {
               <label className="block text-[12px] font-semibold text-[#202020]">
                 Phone Number
               </label>
-              <input
-                type="tel"
-                value={customerPhone}
-                onChange={(e) => setCustomerPhone(e.target.value)}
-                placeholder="9876543210"
-                className="mt-1 w-full rounded-xl border border-[#E7CF99] bg-white px-3 py-2 text-[13px] text-[#202020] outline-none focus:border-[#202020]"
-              />
+              <div className="mt-1">
+                <PhoneInput
+                  value={customerPhone}
+                  onChange={(val, valid) => {
+                    setCustomerPhone(val);
+                    setCustomerPhoneValid(valid);
+                  }}
+                  placeholder="10-digit phone number"
+                />
+              </div>
             </div>
           </div>
 
@@ -416,8 +479,8 @@ export default function CreateQuotationModal({ onClose, onCreated }) {
             </div>
           )}
 
-          {/* Plan display name & amount */}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {/* Plan display name & Fixed Subtotal + Discount / Adjustment */}
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <div>
               <label className="block text-[12px] font-semibold text-[#202020]">
                 Plan Name (shown on PDF)
@@ -430,27 +493,91 @@ export default function CreateQuotationModal({ onClose, onCreated }) {
                 className="mt-1 w-full rounded-xl border border-[#E7CF99] bg-white px-3 py-2 text-[13px] text-[#202020] outline-none focus:border-[#202020]"
               />
             </div>
-            <div>
-              <label className="block text-[12px] font-semibold text-[#202020]">
-                {quotationMode === "custom" ? "Subtotal (₹)" : "Plan Price (₹)"}
-              </label>
-              <input
-                type="number"
-                min="0"
-                value={baseAmount}
-                onChange={(e) => setBaseAmount(e.target.value)}
-                placeholder="e.g. 15000"
-                className="mt-1 w-full rounded-xl border border-[#E7CF99] bg-white px-3 py-2 text-[13px] text-[#202020] outline-none focus:border-[#202020]"
-              />
-              {quotationMode === "custom" && numericBase > 0 && (
-                <p className="mt-1 text-[11px] text-[#5b5140]">
-                  CGST (9%): ₹{cgst.toLocaleString()} + SGST (9%): ₹
-                  {sgst.toLocaleString()} ={" "}
-                  <strong className="text-[#202020]">
-                    Total: ₹{grandTotal.toLocaleString()}
-                  </strong>
-                </p>
+
+            <div className="space-y-2.5 rounded-2xl border border-[#E7CF99] bg-white/85 p-4">
+              <div className="flex items-center justify-between text-[13px]">
+                <span className="font-bold text-[#202020]">Sub Total</span>
+                {isSubtotalEditable ? (
+                  <input
+                    type="number"
+                    min="0"
+                    value={baseAmount}
+                    onChange={(e) => setBaseAmount(e.target.value)}
+                    placeholder="Enter price"
+                    className="w-36 rounded-lg border border-[#E7CF99] bg-white px-2.5 py-1 text-right text-[13px] font-bold text-[#202020] outline-none focus:border-[#202020]"
+                  />
+                ) : (
+                  <span className="font-bold text-[#202020]">
+                    ₹{numericBase.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  </span>
+                )}
+              </div>
+
+              <div className="flex items-center justify-between gap-2 text-[12.5px]">
+                <span className="font-medium text-[#5b5140]">Discount</span>
+                <div className="flex items-center gap-1.5">
+                  <div className="flex overflow-hidden rounded-lg border border-[#E7CF99] bg-white">
+                    <input
+                      type="number"
+                      min="0"
+                      step="any"
+                      value={discountValue}
+                      onChange={(e) => setDiscountValue(e.target.value)}
+                      placeholder="0"
+                      className="w-20 px-2 py-1 text-right text-[12px] font-semibold text-[#202020] outline-none"
+                    />
+                    <select
+                      aria-label="Discount type"
+                      value={discountType}
+                      onChange={(e) => setDiscountType(e.target.value)}
+                      className="border-l border-[#E7CF99] bg-[#FDF6E8] px-1.5 py-1 text-[11px] font-bold text-[#202020] outline-none"
+                    >
+                      <option value="percent">%</option>
+                      <option value="flat">₹</option>
+                    </select>
+                  </div>
+                  <span className="min-w-[72px] text-right font-semibold text-[#202020]">
+                    {discountAmount > 0 ? `-${discountAmount.toFixed(2)}` : "0.00"}
+                  </span>
+                </div>
+              </div>
+
+              {quotationMode === "custom" && (
+                <div className="flex items-center justify-between text-[12px] text-[#5b5140]">
+                  <span>GST (CGST 9% + SGST 9%)</span>
+                  <span className="font-semibold text-[#202020]">
+                    ₹{(cgst + sgst).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  </span>
+                </div>
               )}
+
+              <div className="flex items-center justify-between gap-2 text-[12.5px]">
+                <span className="font-medium text-[#5b5140]">Adjustment</span>
+                <div className="flex items-center gap-1.5">
+                  <input
+                    type="number"
+                    step="any"
+                    value={adjustment}
+                    onChange={(e) => setAdjustment(e.target.value)}
+                    placeholder="0.00"
+                    className="w-28 rounded-lg border border-[#E7CF99] bg-white px-2 py-1 text-right text-[12px] font-semibold text-[#202020] outline-none focus:border-[#202020]"
+                  />
+                  <span
+                    className={`min-w-[72px] text-right font-semibold ${
+                      adjustmentAmount < 0 ? "text-[#C0392B]" : "text-[#202020]"
+                    }`}
+                  >
+                    {adjustmentAmount.toFixed(2)}
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between border-t border-[#E7CF99] pt-2 text-[15px] font-bold text-[#202020]">
+                <span>Total ( ₹ )</span>
+                <span>
+                  ₹{grandTotal.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </span>
+              </div>
             </div>
           </div>
 

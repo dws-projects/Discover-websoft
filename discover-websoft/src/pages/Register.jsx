@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { isValidEmail } from "../utils/validation";
+import PhoneInput from "../components/PhoneInput";
 
 export default function Register() {
   const { user, register } = useAuth();
@@ -12,6 +14,7 @@ export default function Register() {
     phone: "",
     password: "",
   });
+  const [phoneValid, setPhoneValid] = useState(false);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -22,6 +25,14 @@ export default function Register() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+    if (!isValidEmail(form.email)) {
+      setError("Please enter a valid email address.");
+      return;
+    }
+    if (form.phone.trim() && !phoneValid) {
+      setError("Please enter a valid phone number.");
+      return;
+    }
     setSubmitting(true);
 
     try {
@@ -85,14 +96,16 @@ export default function Register() {
             <label className="block text-[13px] font-semibold text-[#202020]">
               Phone
             </label>
-            <input
-              type="tel"
-              name="phone"
-              value={form.phone}
-              onChange={handleChange}
-              className="mt-2 w-full rounded-xl border border-[#E7CF99] bg-[#FDF0D2] px-4 py-3 text-[14px] outline-none focus:border-[#F5A623]"
-              placeholder="Optional"
-            />
+            <div className="mt-2">
+              <PhoneInput
+                value={form.phone}
+                onChange={(val, valid) => {
+                  setForm((prev) => ({ ...prev, phone: val }));
+                  setPhoneValid(valid);
+                }}
+                placeholder="Phone number (optional)"
+              />
+            </div>
           </div>
 
           <div>

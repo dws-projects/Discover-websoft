@@ -2,6 +2,8 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { HiOutlineLocationMarker, HiOutlineMail, HiOutlinePhone, HiOutlineClock, HiArrowRight } from "react-icons/hi";
 import CustomSelect from "../components/plans/quotation/CustomSelect";
+import { isValidEmail } from "../utils/validation";
+import PhoneInput from "../components/PhoneInput";
 
 const contactDetails = [
   { icon: HiOutlinePhone, label: "Call our team", value: "+91 74899-63385", href: "tel:+917489963385", note: "Mon–Sat, 10:00 AM–7:00 PM" },
@@ -12,13 +14,28 @@ const contactDetails = [
 export default function Contact() {
   const [draftReady, setDraftReady] = useState(false);
   const [selectedService, setSelectedService] = useState("");
+  const [phone, setPhone] = useState("");
+  const [phoneValid, setPhoneValid] = useState(false);
+  const [error, setError] = useState("");
 
   function handleSubmit(event) {
     event.preventDefault();
+    setError("");
     const form = new FormData(event.currentTarget);
+    const email = String(form.get("email") || "").trim();
+
+    if (!isValidEmail(email)) {
+      setError("Please enter a valid email address.");
+      return;
+    }
+    if (phone.trim() && !phoneValid) {
+      setError("Please enter a valid 10-digit phone number.");
+      return;
+    }
+
     const subject = encodeURIComponent(`Website enquiry from ${form.get("name")}`);
     const body = encodeURIComponent(
-      `Name: ${form.get("name")}\nEmail: ${form.get("email")}\nPhone: ${form.get("phone") || "Not provided"}\nService: ${form.get("service") || "Not selected"}\n\n${form.get("message")}`,
+      `Name: ${form.get("name")}\nEmail: ${email}\nPhone: ${phone || "Not provided"}\nService: ${form.get("service") || "Not selected"}\n\n${form.get("message")}`,
     );
     setDraftReady(true);
     window.location.href = `mailto:quotation@discoverwebsoft.com?subject=${subject}&body=${body}`;
@@ -71,10 +88,23 @@ export default function Contact() {
             <div className="mt-6 grid gap-5 sm:grid-cols-2">
               <label className="text-sm font-semibold">Your name <span className="text-[#B45309]">*</span><input required name="name" autoComplete="name" className="mt-2 h-12 w-full rounded-lg border border-[#DCCBA8] bg-[#FFFCF5] px-3 text-base font-normal text-black outline-none transition focus:border-[#C88511] focus:ring-2 focus:ring-[#F5A623]/25" /></label>
               <label className="text-sm font-semibold">Email address <span className="text-[#B45309]">*</span><input required type="email" name="email" autoComplete="email" className="mt-2 h-12 w-full rounded-lg border border-[#DCCBA8] bg-[#FFFCF5] px-3 text-base font-normal text-black outline-none transition focus:border-[#C88511] focus:ring-2 focus:ring-[#F5A623]/25" /></label>
-              <label className="text-sm font-semibold">Phone number<input type="tel" name="phone" autoComplete="tel" className="mt-2 h-12 w-full rounded-lg border border-[#DCCBA8] bg-[#FFFCF5] px-3 text-base font-normal text-black outline-none transition focus:border-[#C88511] focus:ring-2 focus:ring-[#F5A623]/25" /></label>
+              <div className="text-sm font-semibold">
+                Phone number
+                <div className="mt-2">
+                  <PhoneInput
+                    value={phone}
+                    onChange={(val, valid) => {
+                      setPhone(val);
+                      setPhoneValid(valid);
+                    }}
+                    placeholder="Phone number (optional)"
+                  />
+                </div>
+              </div>
               <div className="text-sm font-semibold">Service you’re interested in<CustomSelect name="service" ariaLabel="Service you are interested in" value={selectedService} onChange={setSelectedService} options={[{ value: "", label: "Choose a service" }, { value: "Website design and development", label: "Website design and development" }, { value: "E-commerce", label: "E-commerce" }, { value: "Digital marketing", label: "Digital marketing" }, { value: "SEO", label: "SEO" }, { value: "Graphic design", label: "Graphic design" }, { value: "Other", label: "Other" }]} className="mt-2" buttonClassName="flex h-12 w-full items-center justify-between gap-2 rounded-lg border border-[#DCCBA8] bg-[#FFFCF5] px-3 text-base font-normal text-black outline-none transition hover:border-[#C88511]" /></div>
               <label className="text-sm font-semibold sm:col-span-2">How can we help? <span className="text-[#B45309">*</span><textarea required name="message" rows="5" className="mt-2 w-full resize-y rounded-lg border border-[#DCCBA8] bg-[#FFFCF5] px-3 py-3 text-base font-normal text-black outline-none transition focus:border-[#C88511] focus:ring-2 focus:ring-[#F5A623]/25" /></label>
             </div>
+            {error && <p role="alert" className="mt-4 text-sm font-medium text-[#C0392B]">{error}</p>}
             {draftReady && <p role="status" className="mt-4 text-sm font-medium text-[#754A08]">Your email draft is ready. Send it from your email app to contact our team.</p>}
             <button type="submit" className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#242323] px-6 py-3 font-bold text-[#F7C66F] transition hover:bg-[#F5A623] hover:text-black sm:w-auto">Prepare email <HiArrowRight aria-hidden="true" /></button>
           </form>

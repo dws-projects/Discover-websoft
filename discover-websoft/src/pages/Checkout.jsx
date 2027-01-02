@@ -6,6 +6,8 @@ import { useAuth } from "../context/AuthContext";
 import { submitQuotationRequest } from "../api/quotation";
 import { getGstBreakdown } from "../utils/gst";
 import { clearCart } from "../features/cart/cartSlice";
+import { isValidEmail } from "../utils/validation";
+import PhoneInput from "../components/PhoneInput";
 
 function Row({ label, value, bold = false, large = false }) {
   return (
@@ -40,6 +42,7 @@ export default function Checkout() {
 
   const [pincode, setPincode] = useState("");
   const [guestInfo, setGuestInfo] = useState({ name: "", phone: "", email: "" });
+  const [guestPhoneValid, setGuestPhoneValid] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
@@ -75,6 +78,20 @@ export default function Checkout() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!user) {
+      if (!guestInfo.name.trim()) {
+        setError("Please enter your name.");
+        return;
+      }
+      if (!guestPhoneValid) {
+        setError("Please enter a valid 10-digit phone number.");
+        return;
+      }
+      if (!isValidEmail(guestInfo.email)) {
+        setError("Please enter a valid email address.");
+        return;
+      }
+    }
     if (!pincodeEntered) {
       setError("Please enter a valid 6-digit pincode.");
       return;
@@ -186,14 +203,14 @@ export default function Checkout() {
                   onChange={handleGuestChange}
                   className="w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2.5 text-[13px] outline-none focus:border-[#F5A623]"
                 />
-                <input
-                  type="tel"
-                  name="phone"
+                <PhoneInput
+                  value={guestInfo.phone}
+                  onChange={(val, valid) => {
+                    setGuestInfo((prev) => ({ ...prev, phone: val }));
+                    setGuestPhoneValid(valid);
+                  }}
                   required
                   placeholder="Phone number"
-                  value={guestInfo.phone}
-                  onChange={handleGuestChange}
-                  className="w-full rounded-lg border border-[#E7CF99] bg-white px-3 py-2.5 text-[13px] outline-none focus:border-[#F5A623]"
                 />
                 <input
                   type="email"
