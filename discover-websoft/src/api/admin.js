@@ -2,6 +2,7 @@ import axios from "axios";
 import { API_BASE_URL } from "./config";
 
 const ADMIN_TOKEN_KEY = "dw_admin_token";
+const ADMIN_PROFILE_KEY = "dw_admin_profile";
 
 const adminClient = axios.create({
   baseURL: API_BASE_URL,
@@ -38,11 +39,60 @@ export function setAdminToken(token) {
 
 export function clearAdminToken() {
   localStorage.removeItem(ADMIN_TOKEN_KEY);
+  localStorage.removeItem(ADMIN_PROFILE_KEY);
 }
 
-export async function adminLoginRequest(securityKey) {
-  const { data } = await adminClient.post("/admin/login", { securityKey });
-  return data.token;
+export function getStoredAdminProfile() {
+  try {
+    const raw = localStorage.getItem(ADMIN_PROFILE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function hasAdminPermission(profile, permission) {
+  if (!profile) return true; // fallback while loading
+  if (profile.isSuperAdmin) return true;
+  return Array.isArray(profile.permissions) && profile.permissions.includes(permission);
+}
+
+export async function adminLoginRequest(credentials) {
+  const payload =
+    typeof credentials === "string" ? { securityKey: credentials } : credentials;
+  const { data } = await adminClient.post("/admin/login", payload);
+  if (data.admin) {
+    localStorage.setItem(ADMIN_PROFILE_KEY, JSON.stringify(data.admin));
+  }
+  return data;
+}
+
+export async function fetchAdminProfile() {
+  const { data } = await adminClient.get("/admin/me");
+  if (data.admin) {
+    localStorage.setItem(ADMIN_PROFILE_KEY, JSON.stringify(data.admin));
+  }
+  return data.admin;
+}
+
+export async function fetchSubUsers() {
+  const { data } = await adminClient.get("/admin/sub-users");
+  return data.subUsers;
+}
+
+export async function createSubUser(payload) {
+  const { data } = await adminClient.post("/admin/sub-users", payload);
+  return data.subUser;
+}
+
+export async function updateSubUser(id, payload) {
+  const { data } = await adminClient.patch(`/admin/sub-users/${id}`, payload);
+  return data.subUser;
+}
+
+export async function deleteSubUser(id) {
+  const { data } = await adminClient.delete(`/admin/sub-users/${id}`);
+  return data;
 }
 
 export async function fetchQuotations() {

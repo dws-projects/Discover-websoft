@@ -3,10 +3,15 @@ import { Navigate, useNavigate } from "react-router-dom";
 import { HiEye, HiEyeOff, HiOutlineShieldCheck } from "react-icons/hi";
 import { adminLoginRequest, setAdminToken, getAdminToken } from "../api/admin";
 
+import { isValidEmail } from "../utils/validation";
+
 export default function AdminLogin() {
   const navigate = useNavigate();
+  const [loginMode, setLoginMode] = useState("primary");
   const [showLockoutInfo, setShowLockoutInfo] = useState(false);
-const [securityKey, setSecurityKey] = useState("");
+  const [securityKey, setSecurityKey] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [showKey, setShowKey] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -19,23 +24,48 @@ const [securityKey, setSecurityKey] = useState("");
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setSubmitting(true);
     setError("");
 
+    if (loginMode === "sub" && !isValidEmail(email)) {
+      setError("Please enter a valid sub-user email address.");
+      return;
+    }
+
+    setSubmitting(true);
+
     try {
-      const token = await adminLoginRequest(securityKey);
-      setAdminToken(token);
-      navigate("/admin/dashboard");
+      const result = await adminLoginRequest(
+        loginMode === "primary" ? securityKey : { email: email.trim(), password }
+      );
+      setAdminToken(result.token);
+      const admin = result.admin;
+      if (
+        admin &&
+        !admin.isSuperAdmin &&
+        !admin.permissions?.includes("view_quotations") &&
+        !admin.permissions?.includes("view_reports") &&
+        admin.permissions?.includes("manage_content")
+      ) {
+        navigate("/admin/content");
+      } else {
+        navigate("/admin/dashboard");
+      }
     } catch (err) {
       const status = err.response?.status;
       if (!err.response) {
-        setError("Cannot reach the local backend. Start the server on port 5000 and check its MongoDB connection.");
+        setError("Cannot reach the backend API. Check your server connection.");
       } else if (status === 401) {
-        setError("Invalid security key. Please try again.");
+        setError(
+          loginMode === "primary"
+            ? "Invalid security key. Please try again."
+            : "Invalid email or password. Please try again."
+        );
+      } else if (status === 403) {
+        setError(err.response.data?.message || "Your access has been disabled.");
       } else if (status >= 500) {
-        setError("The backend could not complete login. Check the server terminal for its database or configuration error.");
+        setError("The backend could not complete login. Check server logs.");
       } else {
-        setError(err.response.data?.message || "Could not log in. Check the backend API configuration.");
+        setError(err.response.data?.message || "Could not log in.");
       }
     } finally {
       setSubmitting(false);
@@ -58,29 +88,104 @@ const [securityKey, setSecurityKey] = useState("");
           Restricted access for authorised person only.
         </p>
 
-        <form onSubmit={handleSubmit} className="mt-7">
-          <label className="block text-[11px] font-bold uppercase tracking-[1.5px] text-[#4a4232]">
-            Security Key
-          </label>
+        {/* Mode Switcher */}
+        <div className="mt-6 grid grid-cols-2 gap-2 rounded-xl bg-[#FDF6E8] p-1">
+          <button
+            type="button"
+            onClick={() => {
+              setLoginMode("primary");
+              setError("");
+            }}
+            className={`rounded-lg py-2 text-[12px] font-bold transition ${
+              loginMode === "primary"
+                ? "bg-[#202020] text-[#F5C15C]"
+                : "text-[#5b5140] hover:text-[#202020]"
+            }`}
+          >
+            Primary Admin
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setLoginMode("sub");
+              setError("");
+            }}
+            className={`rounded-lg py-2 text-[12px] font-bold transition ${
+              loginMode === "sub"
+                ? "bg-[#202020] text-[#F5C15C]"
+                : "text-[#5b5140] hover:text-[#202020]"
+            }`}
+          >
+            Sub-User Login
+          </button>
+        </div>
 
-          <div className="relative mt-2">
-            <input
-              type={showKey ? "text" : "password"}
-              required
-              value={securityKey}
-              onChange={(e) => setSecurityKey(e.target.value)}
-              placeholder="Enter credentials..."
-              className="w-full rounded-xl border border-[#D3B98A] bg-white px-4 py-3 pr-11 text-[14px] text-[#202020] outline-none placeholder:text-[#a89a7c] focus:border-[#202020]"
-            />
-            <button
-              type="button"
-              onClick={() => setShowKey((v) => !v)}
-              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#8a7c5c] hover:text-[#202020]"
-              aria-label={showKey ? "Hide security key" : "Show security key"}
-            >
-              {showKey ? <HiEyeOff size={18} /> : <HiEye size={18} />}
-            </button>
-          </div>
+        <form onSubmit={handleSubmit} className="mt-5">
+          {loginMode === "primary" ? (
+            <>
+              <label className="block text-[11px] font-bold uppercase tracking-[1.5px] text-[#4a4232]">
+                Security Key
+              </label>
+
+              <div className="relative mt-2">
+                <input
+                  type={showKey ? "text" : "password"}
+                  required
+                  value={securityKey}
+                  onChange={(e) => setSecurityKey(e.target.value)}
+                  placeholder="Enter credentials..."
+                  className="w-full rounded-xl border border-[#D3B98A] bg-white px-4 py-3 pr-11 text-[14px] text-[#202020] outline-none placeholder:text-[#a89a7c] focus:border-[#202020]"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowKey((v) => !v)}
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#8a7c5c] hover:text-[#202020]"
+                  aria-label={showKey ? "Hide security key" : "Show security key"}
+                >
+                  {showKey ? <HiEyeOff size={18} /> : <HiEye size={18} />}
+                </button>
+              </div>
+            </>
+          ) : (
+            <div className="space-y-4">
+              <div>
+                <label className="block text-[11px] font-bold uppercase tracking-[1.5px] text-[#4a4232]">
+                  Sub-User Email
+                </label>
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="staff@discoverwebsoft.com"
+                  className="mt-1.5 w-full rounded-xl border border-[#D3B98A] bg-white px-4 py-3 text-[14px] text-[#202020] outline-none placeholder:text-[#a89a7c] focus:border-[#202020]"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold uppercase tracking-[1.5px] text-[#4a4232]">
+                  Password
+                </label>
+                <div className="relative mt-1.5">
+                  <input
+                    type={showKey ? "text" : "password"}
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Enter password..."
+                    className="w-full rounded-xl border border-[#D3B98A] bg-white px-4 py-3 pr-11 text-[14px] text-[#202020] outline-none placeholder:text-[#a89a7c] focus:border-[#202020]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowKey((v) => !v)}
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#8a7c5c] hover:text-[#202020]"
+                    aria-label={showKey ? "Hide password" : "Show password"}
+                  >
+                    {showKey ? <HiEyeOff size={18} /> : <HiEye size={18} />}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
 
           {error && (
             <p className="mt-3 text-[13px] font-medium text-[#C0392B]">

@@ -2,6 +2,9 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   fetchQuotations,
+  fetchAdminProfile,
+  getStoredAdminProfile,
+  hasAdminPermission,
   updateQuotationStatus,
   clearAdminToken,
 } from "../api/admin";
@@ -9,6 +12,7 @@ import AdminChatPanel from "../components/admin/AdminChatPanel";
 import QuotationActionsModal from "../components/admin/QuotationActionsModal";
 import CreateQuotationModal from "../components/admin/CreateQuotationModal";
 import QuotationReportsView from "../components/admin/QuotationReportsView";
+import SubUsersView from "../components/admin/SubUsersView";
 import CustomSelect from "../components/plans/quotation/CustomSelect";
 
 const STATUS_STYLES = {
@@ -32,6 +36,7 @@ function getQuotationLoadError(err) {
 
 export default function AdminDashboard() {
   const navigate = useNavigate();
+  const [adminProfile, setAdminProfile] = useState(() => getStoredAdminProfile());
   const [quotations, setQuotations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -42,12 +47,32 @@ export default function AdminDashboard() {
   const [createOpen, setCreateOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("quotations");
 
+  const canViewQuotations = hasAdminPermission(adminProfile, "view_quotations");
+  const canCreateQuotations = hasAdminPermission(adminProfile, "create_quotations");
+  const canSendQuotations = hasAdminPermission(adminProfile, "send_quotations");
+  const canViewReports = hasAdminPermission(adminProfile, "view_reports");
+  const canManageContent = hasAdminPermission(adminProfile, "manage_content");
+  const isSuperAdmin = Boolean(adminProfile?.isSuperAdmin);
+
   const loadQuotations = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
-      const data = await fetchQuotations();
-      setQuotations(data);
+      const profile = await fetchAdminProfile();
+      setAdminProfile(profile);
+
+      if (hasAdminPermission(profile, "view_quotations")) {
+        const data = await fetchQuotations();
+        setQuotations(data);
+      } else {
+        setQuotations([]);
+        if (hasAdminPermission(profile, "view_reports")) {
+          setActiveTab("reports");
+        } else if (hasAdminPermission(profile, "manage_content")) {
+          navigate("/admin/content");
+          return;
+        }
+      }
     } catch (err) {
       if (err.response?.status === 401) {
         navigate("/admin/login");
@@ -94,9 +119,16 @@ export default function AdminDashboard() {
       <div className="mx-auto max-w-[1100px]">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-[26px] font-extrabold text-[#202020]">
-              Quote Requests
-            </h1>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="text-[26px] font-extrabold text-[#202020]">
+                Quote Requests
+              </h1>
+              {adminProfile && (
+                <span className="rounded-full bg-[#FCEBC5] px-3 py-0.5 text-[11px] font-bold text-[#202020]">
+                  {isSuperAdmin ? "Primary Admin" : `${adminProfile.name} (Sub-User)`}
+                </span>
+              )}
+            </div>
             <p className="mt-1 text-[13px] text-[#5b5140]">
               {quotations.length} total request
               {quotations.length === 1 ? "" : "s"}
@@ -104,15 +136,19 @@ export default function AdminDashboard() {
           </div>
 
           <div className="flex flex-wrap gap-2">
-            <button
-              onClick={() => setCreateOpen(true)}
-              className="inline-flex h-[42px] items-center rounded-xl bg-[#F5C15C] px-5 text-[13px] font-semibold text-[#202020] hover:bg-[#eab145]"
-            >
-              + New Quotation
-            </button>
-            <Link to="/admin/content" className="inline-flex h-[42px] items-center rounded-xl bg-[#202020] px-5 text-[13px] font-semibold text-[#F5C15C] hover:bg-black">
-              Blog &amp; Shop Pricing
-            </Link>
+            {canCreateQuotations && (
+              <button
+                onClick={() => setCreateOpen(true)}
+                className="inline-flex h-[42px] items-center rounded-xl bg-[#F5C15C] px-5 text-[13px] font-semibold text-[#202020] hover:bg-[#eab145]"
+              >
+                + New Quotation
+              </button>
+            )}
+            {canManageContent && (
+              <Link to="/admin/content" className="inline-flex h-[42px] items-center rounded-xl bg-[#202020] px-5 text-[13px] font-semibold text-[#F5C15C] hover:bg-black">
+                Blog &amp; Shop Pricing
+              </Link>
+            )}
             <button
               onClick={handleLogout}
               className="h-[42px] rounded-xl border border-[#202020] px-5 text-[13px] font-semibold text-[#202020] hover:bg-black/5"
@@ -122,34 +158,57 @@ export default function AdminDashboard() {
           </div>
         </div>
 
-        {/* Main View Switcher: Quotations | Reports & Analytics */}
+        {/* Main View Switcher: Quotations | Reports & Analytics | Sub-Users */}
         <div className="mt-6 flex flex-wrap items-center gap-2 border-b border-[#E7CF99] pb-3">
-          <button
-            type="button"
-            onClick={() => setActiveTab("quotations")}
-            className={`rounded-xl px-4 py-2 text-[13px] font-bold transition ${
-              activeTab === "quotations"
-                ? "bg-[#202020] text-[#F5C15C]"
-                : "bg-white text-[#5b5140] hover:bg-black/5"
-            }`}
-          >
-            Quotations ({quotations.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab("reports")}
-            className={`rounded-xl px-4 py-2 text-[13px] font-bold transition ${
-              activeTab === "reports"
-                ? "bg-[#202020] text-[#F5C15C]"
-                : "bg-white text-[#5b5140] hover:bg-black/5"
-            }`}
-          >
-            Reports &amp; Analytics
-          </button>
+          {canViewQuotations && (
+            <button
+              type="button"
+              onClick={() => setActiveTab("quotations")}
+              className={`rounded-xl px-4 py-2 text-[13px] font-bold transition ${
+                activeTab === "quotations"
+                  ? "bg-[#202020] text-[#F5C15C]"
+                  : "bg-white text-[#5b5140] hover:bg-black/5"
+              }`}
+            >
+              Quotations ({quotations.length})
+            </button>
+          )}
+          {canViewReports && (
+            <button
+              type="button"
+              onClick={() => setActiveTab("reports")}
+              className={`rounded-xl px-4 py-2 text-[13px] font-bold transition ${
+                activeTab === "reports"
+                  ? "bg-[#202020] text-[#F5C15C]"
+                  : "bg-white text-[#5b5140] hover:bg-black/5"
+              }`}
+            >
+              Reports &amp; Analytics
+            </button>
+          )}
+          {isSuperAdmin && (
+            <button
+              type="button"
+              onClick={() => setActiveTab("sub-users")}
+              className={`rounded-xl px-4 py-2 text-[13px] font-bold transition ${
+                activeTab === "sub-users"
+                  ? "bg-[#202020] text-[#F5C15C]"
+                  : "bg-white text-[#5b5140] hover:bg-black/5"
+              }`}
+            >
+              Sub-Users Access
+            </button>
+          )}
         </div>
 
-        {activeTab === "reports" ? (
+        {activeTab === "sub-users" && isSuperAdmin ? (
+          <SubUsersView />
+        ) : activeTab === "reports" && canViewReports ? (
           <QuotationReportsView />
+        ) : !canViewQuotations ? (
+          <div className="mt-8 rounded-2xl border border-[#E7CF99] bg-white p-8 text-center text-[13px] text-[#5b5140]">
+            You do not have permission to view quotations. Use the tabs above to access your allowed sections.
+          </div>
         ) : (
           <>
         {/* Status filter tabs */}
@@ -237,7 +296,7 @@ export default function AdminDashboard() {
                       <CustomSelect
                         ariaLabel="Quotation status"
                         value={q.status}
-                        disabled={updatingId === q._id}
+                        disabled={updatingId === q._id || !canSendQuotations}
                         onChange={(val) => handleStatusChange(q._id, val)}
                         options={STATUS_OPTIONS.map((s) => ({
                           value: s,
@@ -257,12 +316,14 @@ export default function AdminDashboard() {
                         >
                           Message
                         </button>
-                        <button
-                          onClick={() => setActionsQuotation(q)}
-                          className="rounded-lg bg-[#202020] px-3 py-1.5 text-[12px] font-semibold text-[#F5C15C] hover:bg-black"
-                        >
-                          Quotation
-                        </button>
+                        {canSendQuotations && (
+                          <button
+                            onClick={() => setActionsQuotation(q)}
+                            className="rounded-lg bg-[#202020] px-3 py-1.5 text-[12px] font-semibold text-[#F5C15C] hover:bg-black"
+                          >
+                            Quotation
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>
