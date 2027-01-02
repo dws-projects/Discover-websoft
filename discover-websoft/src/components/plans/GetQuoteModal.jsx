@@ -2,7 +2,7 @@ import { useState } from "react";
 import { HiX, HiArrowRight } from "react-icons/hi";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
-import { submitQuotationRequest } from "../../api/quotation";
+import { submitQuotationRequest, downloadUserQuotationPdf } from "../../api/quotation";
 import {
   ECOMMERCE_HOSTING_PLANS,
   getEcommerceHostingSpecs,
@@ -39,6 +39,8 @@ export default function GetQuoteModal({ service, plan, onClose }) {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
   const [emailSent, setEmailSent] = useState(false);
+  const [createdId, setCreatedId] = useState(null);
+  const [downloading, setDownloading] = useState(false);
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -90,6 +92,7 @@ export default function GetQuoteModal({ service, plan, onClose }) {
         customerEmail: form.email,
       });
       setEmailSent(result.customerEmailSent === true);
+      setCreatedId(result?.quotation?._id || null);
       setSuccess(true);
     } catch (err) {
       setError(
@@ -150,9 +153,26 @@ export default function GetQuoteModal({ service, plan, onClose }) {
               <p className="mt-1 text-[13px] text-[#4F4A40]">
                 {emailSent ? "Please check your inbox and spam folder." : "Our team will follow up. The confirmation email could not be sent just now."}
               </p>
+              {createdId && (
+                <button
+                  type="button"
+                  disabled={downloading}
+                  onClick={async () => {
+                    setDownloading(true);
+                    try {
+                      await downloadUserQuotationPdf(createdId);
+                    } finally {
+                      setDownloading(false);
+                    }
+                  }}
+                  className="mt-4 h-[44px] w-full rounded-full bg-[#F5A623] text-[13px] font-bold text-[#202020] transition hover:bg-[#e39618] disabled:opacity-60"
+                >
+                  {downloading ? "Downloading PDF..." : "Download Quotation PDF"}
+                </button>
+              )}
               <button
                 onClick={handleReturnHome}
-                className="mt-5 h-[46px] w-full rounded-full border border-[#202020] text-[13px] font-bold tracking-[0.5px] text-[#202020] transition hover:bg-black/5"
+                className="mt-3 h-[46px] w-full rounded-full border border-[#202020] text-[13px] font-bold tracking-[0.5px] text-[#202020] transition hover:bg-black/5"
               >
                 Return to Homepage
               </button>

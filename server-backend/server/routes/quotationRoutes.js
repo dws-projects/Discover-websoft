@@ -7,7 +7,9 @@ const {
   getQuotation,
   updateQuotationStatus,
   downloadQuotationPdf,
+  downloadUserQuotationPdf,
   sendQuotationToCustomer,
+  getQuotationReports,
 } = require("../controllers/quotationController");
 const { requireAdmin } = require("../middleware/adminMiddleware");
 const { attachUserIfPresent } = require("../middleware/optionalAuthMiddleware");
@@ -16,8 +18,10 @@ const { attachUserIfPresent } = require("../middleware/optionalAuthMiddleware");
 // attachUserIfPresent links it to the account when a valid token is sent,
 // without ever blocking a guest who has none.
 router.post("/", attachUserIfPresent, createQuotation);
+router.get("/:id/user-pdf", attachUserIfPresent, downloadUserQuotationPdf);
 
 // Admin only -- viewing and managing submitted quotations
+router.get("/reports", requireAdmin, getQuotationReports);
 router.post("/admin", requireAdmin, createAdminQuotation);
 router.get("/", requireAdmin, listQuotations);
 router.get("/:id", requireAdmin, getQuotation);

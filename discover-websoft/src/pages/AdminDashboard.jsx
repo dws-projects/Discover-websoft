@@ -8,6 +8,7 @@ import {
 import AdminChatPanel from "../components/admin/AdminChatPanel";
 import QuotationActionsModal from "../components/admin/QuotationActionsModal";
 import CreateQuotationModal from "../components/admin/CreateQuotationModal";
+import QuotationReportsView from "../components/admin/QuotationReportsView";
 import CustomSelect from "../components/plans/quotation/CustomSelect";
 
 const STATUS_STYLES = {
@@ -39,6 +40,7 @@ export default function AdminDashboard() {
   const [chatQuotation, setChatQuotation] = useState(null);
   const [actionsQuotation, setActionsQuotation] = useState(null);
   const [createOpen, setCreateOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState("quotations");
 
   const loadQuotations = useCallback(async () => {
     setLoading(true);
@@ -120,6 +122,36 @@ export default function AdminDashboard() {
           </div>
         </div>
 
+        {/* Main View Switcher: Quotations | Reports & Analytics */}
+        <div className="mt-6 flex flex-wrap items-center gap-2 border-b border-[#E7CF99] pb-3">
+          <button
+            type="button"
+            onClick={() => setActiveTab("quotations")}
+            className={`rounded-xl px-4 py-2 text-[13px] font-bold transition ${
+              activeTab === "quotations"
+                ? "bg-[#202020] text-[#F5C15C]"
+                : "bg-white text-[#5b5140] hover:bg-black/5"
+            }`}
+          >
+            Quotations ({quotations.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("reports")}
+            className={`rounded-xl px-4 py-2 text-[13px] font-bold transition ${
+              activeTab === "reports"
+                ? "bg-[#202020] text-[#F5C15C]"
+                : "bg-white text-[#5b5140] hover:bg-black/5"
+            }`}
+          >
+            Reports &amp; Analytics
+          </button>
+        </div>
+
+        {activeTab === "reports" ? (
+          <QuotationReportsView />
+        ) : (
+          <>
         {/* Status filter tabs */}
         <div className="mt-6 flex flex-wrap gap-2">
           {["all", ...STATUS_OPTIONS].map((s) => (
@@ -239,6 +271,8 @@ export default function AdminDashboard() {
             </table>
           )}
         </div>
+          </>
+        )}
       </div>
 
       {chatQuotation && (

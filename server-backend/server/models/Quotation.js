@@ -61,6 +61,13 @@ const quotationSchema = new mongoose.Schema(
     // submission time) -- lets the admin see at a glance whether/when
     // they already followed up.
     lastSentAt: Date,
+
+    // Analytics & report tracking
+    source: { type: String, enum: ["user", "admin"], default: "user" },
+    autoEmailSent: { type: Boolean, default: false },
+    adminEmailCount: { type: Number, default: 0 },
+    adminPdfDownloadCount: { type: Number, default: 0 },
+    userPdfDownloadCount: { type: Number, default: 0 },
   },
   { timestamps: true }
 );

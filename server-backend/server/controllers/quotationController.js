@@ -50,6 +50,7 @@ async function createQuotation(req, res) {
 
     const quotation = await Quotation.create({
       user: req.user ? req.user._id : undefined,
+      source: "user",
       customerName: resolvedCustomerName,
       customerPhone: resolvedCustomerPhone,
       customerEmail: resolvedCustomerEmail,
@@ -81,6 +82,9 @@ async function createQuotation(req, res) {
       });
       customerEmailSent = emailStatus.customerEmailSent;
       adminEmailSent = emailStatus.adminEmailSent;
+      if (customerEmailSent) {
+        await Quotation.findByIdAndUpdate(quotation._id, { autoEmailSent: true });
+      }
       console.log("Quotation email process completed:", emailStatus);
     } catch (emailError) {
       console.error(
@@ -291,6 +295,9 @@ async function downloadQuotationPdf(req, res) {
     }
 
     const combinedPdf = await buildCombinedQuotationPdf(quotation);
+    await Quotation.findByIdAndUpdate(quotation._id, {
+      $inc: { adminPdfDownloadCount: 1 },
+    });
 
     res.setHeader("Content-Type", "application/pdf");
     res.setHeader(
@@ -357,6 +364,8 @@ async function sendQuotationToCustomer(req, res) {
         customerEmailSent: false,
       });
     }
+    quotation.adminEmailCount = (quotation.adminEmailCount || 0) + 1;
+    await quotation.save();
     res.json({ quotation, ...emailStatus });
   } catch (err) {
     res
@@ -402,6 +411,7 @@ async function createAdminQuotation(req, res) {
     }
 
     const quotation = await Quotation.create({
+      source: "admin",
       customerName,
       customerPhone,
       customerEmail,
@@ -420,6 +430,7 @@ async function createAdminQuotation(req, res) {
       grandTotal,
       adminNote: adminNote?.trim() || undefined,
       lastSentAt: shouldSendEmail ? new Date() : undefined,
+      adminEmailCount: 0,
     });
 
     if (!shouldSendEmail) {
@@ -444,11 +455,187 @@ async function createAdminQuotation(req, res) {
       });
     }
 
+    quotation.adminEmailCount = 1;
+    await quotation.save();
+
     res.status(201).json({ quotation, ...emailStatus });
   } catch (err) {
     res
       .status(500)
       .json({ message: "Could not create quotation", error: err.message });
+  }
+}
+
+// GET /api/quotations/:id/user-pdf -- public (increments user self-download counter)
+async function downloadUserQuotationPdf(req, res) {
+  try {
+    const quotation = await Quotation.findById(req.params.id).populate(
+      "user",
+      "name email phone"
+    );
+
+    if (!quotation) {
+      return res.status(404).json({ message: "Quotation not found" });
+    }
+
+    const combinedPdf = await buildCombinedQuotationPdf(quotation);
+    await Quotation.findByIdAndUpdate(quotation._id, {
+      $inc: { userPdfDownloadCount: 1 },
+    });
+
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="quotation-${quotation._id}.pdf"`
+    );
+    res.setHeader("Content-Length", combinedPdf.length);
+    res.setHeader("Cache-Control", "private, no-store");
+    res.send(combinedPdf);
+  } catch (err) {
+    res
+      .status(500)
+      .json({ message: "Could not generate PDF", error: err.message });
+  }
+}
+
+// GET /api/quotations/reports?days=30 (admin only)
+async function getQuotationReports(req, res) {
+  try {
+    const daysParam = String(req.query.days || "30").toLowerCase();
+    const filter = {};
+    if (daysParam !== "all") {
+      const days = Math.max(1, Number(daysParam) || 30);
+      const since = new Date();
+      since.setDate(since.getDate() - days);
+      filter.createdAt = { $gte: since };
+    }
+
+    const quotations = await Quotation.find(filter)
+      .select(
+        "serviceSlug planSlug planName quotationType status grandTotal planPrice subtotal source autoEmailSent adminEmailCount adminPdfDownloadCount userPdfDownloadCount lastSentAt customerEmail createdAt"
+      )
+      .lean();
+
+    let adminCreatedCount = 0;
+    let userSubmittedCount = 0;
+    let adminEmailsSent = 0;
+    let autoEmailsSent = 0;
+    let adminPdfDownloads = 0;
+    let userPdfDownloads = 0;
+    let quickQuotesCount = 0;
+    let customQuotesCount = 0;
+    let totalQuotedValue = 0;
+    let convertedValue = 0;
+
+    const statusBreakdown = {
+      pending: 0,
+      contacted: 0,
+      converted: 0,
+      closed: 0,
+    };
+    const serviceMap = new Map();
+    const dailyMap = new Map();
+
+    for (const q of quotations) {
+      const isAdminCreated = q.source === "admin";
+      if (isAdminCreated) adminCreatedCount++;
+      else userSubmittedCount++;
+
+      const emailCount =
+        typeof q.adminEmailCount === "number"
+          ? q.adminEmailCount
+          : q.lastSentAt
+          ? 1
+          : 0;
+      adminEmailsSent += emailCount;
+
+      const isAutoEmailed =
+        q.autoEmailSent === true ||
+        (!isAdminCreated && Boolean(q.customerEmail) && q.autoEmailSent === undefined);
+      if (isAutoEmailed) autoEmailsSent++;
+
+      const admPdf = Number(q.adminPdfDownloadCount) || 0;
+      const usrPdf = Number(q.userPdfDownloadCount) || 0;
+      adminPdfDownloads += admPdf;
+      userPdfDownloads += usrPdf;
+
+      if (q.quotationType === "quick_quote") quickQuotesCount++;
+      else customQuotesCount++;
+
+      const value = Number(q.grandTotal ?? q.subtotal ?? q.planPrice ?? 0) || 0;
+      totalQuotedValue += value;
+
+      if (q.status && Object.prototype.hasOwnProperty.call(statusBreakdown, q.status)) {
+        statusBreakdown[q.status]++;
+      }
+      if (q.status === "converted") {
+        convertedValue += value;
+      }
+
+      const svcKey = q.serviceSlug || "unknown";
+      const svcEntry = serviceMap.get(svcKey) || {
+        serviceSlug: svcKey,
+        count: 0,
+        adminEmailsSent: 0,
+        autoEmailsSent: 0,
+        adminPdfDownloads: 0,
+        userPdfDownloads: 0,
+        totalValue: 0,
+      };
+      svcEntry.count += 1;
+      svcEntry.adminEmailsSent += emailCount;
+      svcEntry.autoEmailsSent += isAutoEmailed ? 1 : 0;
+      svcEntry.adminPdfDownloads += admPdf;
+      svcEntry.userPdfDownloads += usrPdf;
+      svcEntry.totalValue += value;
+      serviceMap.set(svcKey, svcEntry);
+
+      if (q.createdAt) {
+        const dayKey = new Date(q.createdAt).toISOString().slice(0, 10);
+        const dayEntry = dailyMap.get(dayKey) || {
+          date: dayKey,
+          total: 0,
+          emailed: 0,
+          downloaded: 0,
+        };
+        dayEntry.total += 1;
+        dayEntry.emailed += emailCount + (isAutoEmailed ? 1 : 0);
+        dayEntry.downloaded += admPdf + usrPdf;
+        dailyMap.set(dayKey, dayEntry);
+      }
+    }
+
+    const topServices = Array.from(serviceMap.values()).sort(
+      (a, b) => b.count - a.count
+    );
+    const dailyTrend = Array.from(dailyMap.values())
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .slice(-14);
+
+    res.json({
+      summary: {
+        totalQuotations: quotations.length,
+        adminCreatedCount,
+        userSubmittedCount,
+        adminEmailsSent,
+        autoEmailsSent,
+        totalEmailsSent: adminEmailsSent + autoEmailsSent,
+        adminPdfDownloads,
+        userPdfDownloads,
+        totalPdfDownloads: adminPdfDownloads + userPdfDownloads,
+        quickQuotesCount,
+        customQuotesCount,
+        totalQuotedValue,
+        convertedValue,
+      },
+      statusBreakdown,
+      topServices,
+      dailyTrend,
+    });
+  } catch (err) {
+    res
+      .status(500)
+      .json({ message: "Could not generate reports", error: err.message });
   }
 }
 
@@ -459,5 +646,7 @@ module.exports = {
   getQuotation,
   updateQuotationStatus,
   downloadQuotationPdf,
+  downloadUserQuotationPdf,
   sendQuotationToCustomer,
+  getQuotationReports,
 };

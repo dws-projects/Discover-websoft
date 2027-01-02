@@ -50,6 +50,13 @@ export async function fetchQuotations() {
   return data.quotations;
 }
 
+export async function fetchQuotationReports(days = "30") {
+  const { data } = await adminClient.get("/quotations/reports", {
+    params: { days },
+  });
+  return data;
+}
+
 export async function fetchQuotation(id) {
   const { data } = await adminClient.get(`/quotations/${id}`);
   return data.quotation;

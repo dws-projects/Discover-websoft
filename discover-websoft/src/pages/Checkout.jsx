@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { HiArrowLeft } from "react-icons/hi";
 import { useAuth } from "../context/AuthContext";
-import { submitQuotationRequest } from "../api/quotation";
+import { submitQuotationRequest, downloadUserQuotationPdf } from "../api/quotation";
 import { getGstBreakdown } from "../utils/gst";
 import { clearCart } from "../features/cart/cartSlice";
 import { isValidEmail } from "../utils/validation";
@@ -47,6 +47,8 @@ export default function Checkout() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
   const [allEmailsSent, setAllEmailsSent] = useState(true);
+  const [submittedQuotes, setSubmittedQuotes] = useState([]);
+  const [downloadingId, setDownloadingId] = useState(null);
 
   // Empty cart -- either a direct link/refresh, already checked out, or
   // navigated here without adding anything via "Confirm Selection" first.
@@ -106,6 +108,7 @@ export default function Checkout() {
       // just gathered under a single checkout step so the person only
       // enters their details and pincode once.
       let emailsSent = true;
+      const created = [];
       for (const item of items) {
         const itemGst = getGstBreakdown(pincode, item.price || 0);
 
@@ -126,8 +129,12 @@ export default function Checkout() {
           grandTotal: itemGst.grandTotal,
         });
         emailsSent = emailsSent && result.customerEmailSent === true;
+        if (result?.quotation?._id) {
+          created.push({ id: result.quotation._id, planName: item.name });
+        }
       }
 
+      setSubmittedQuotes(created);
       setAllEmailsSent(emailsSent);
       dispatch(clearCart());
       setSuccess(true);
@@ -154,6 +161,30 @@ export default function Checkout() {
             : "Your request was received, but we could not email every quotation. Our team will follow up."}
           </p>
         </div>
+        {submittedQuotes.length > 0 && (
+          <div className="mt-4 flex flex-wrap justify-center gap-2.5">
+            {submittedQuotes.map((q) => (
+              <button
+                key={q.id}
+                type="button"
+                disabled={downloadingId === q.id}
+                onClick={async () => {
+                  setDownloadingId(q.id);
+                  try {
+                    await downloadUserQuotationPdf(q.id);
+                  } finally {
+                    setDownloadingId(null);
+                  }
+                }}
+                className="h-[42px] rounded-xl bg-[#F5A623] px-5 text-[13px] font-bold text-[#202020] hover:bg-[#e39618] disabled:opacity-60"
+              >
+                {downloadingId === q.id
+                  ? "Downloading..."
+                  : `Download PDF${submittedQuotes.length > 1 ? ` (${q.planName})` : ""}`}
+              </button>
+            ))}
+          </div>
+        )}
         <button
           onClick={() => navigate("/shop")}
           className="mt-6 h-[46px] rounded-xl bg-[#202020] px-8 text-[13px] font-bold tracking-[1px] text-[#F7D38A]"
